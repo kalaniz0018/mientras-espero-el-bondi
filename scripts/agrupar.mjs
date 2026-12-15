@@ -137,7 +137,7 @@ function tokensOf(title) {
 // Umbrales. Subirlos = agrupa menos (más conservador).
 const LINK_MIN = 0.42; // parecido mínimo entre dos titulares para considerarlos el mismo hecho
 const PAIR_FLOOR = 0.3; // dentro de una historia, ningún par puede parecerse menos que esto
-const MIN_SHARED = 3; // palabras con contenido en común, como mínimo
+const MIN_SHARED = 5; // palabras con contenido en común, como mínimo (con 4 se colaban hechos distintos)
 const MAX_HOURS_APART = 30; // dos notas del mismo hecho no deberían estar tan separadas
 
 /**
