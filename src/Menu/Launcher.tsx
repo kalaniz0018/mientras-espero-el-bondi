@@ -74,7 +74,8 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
             </h2>
             <button
               onClick={() => setIsOpen(false)}
-              className="text-gray-300 hover:text-white text-xl"
+              aria-label="Cerrar menú"
+              className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-xl text-gray-300 hover:bg-white/10 hover:text-white"
             >
               ✕
             </button>
@@ -91,11 +92,16 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
         </div>
       )}
 
-      {/* Mobile: drawer con sidebar vertical */}
+      {/* Mobile: pantalla completa con pestañas arriba, cómodas para el pulgar */}
       {isMobile && (
-        <div className="fixed top-0 right-0 h-full w-[92vw] sm:w-80 bg-gray-800 text-gray-100 z-50 flex flex-col">
-          <div className="flex items-center justify-between px-4 py-4 border-b border-gray-700">
-            <h2 className="font-semibold text-lg capitalize">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú"
+          className="fixed inset-0 bg-gray-800 text-gray-100 z-50 flex flex-col"
+        >
+          <div className="flex items-center justify-between pl-4 pr-2 py-2 border-b border-gray-700">
+            <h2 className="font-semibold text-lg">
               {activePanel === "config"
                 ? "Configuración"
                 : activePanel === "user"
@@ -106,44 +112,44 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
             </h2>
             <button
               onClick={() => setIsOpen(false)}
-              className="text-gray-300 hover:text-white text-xl"
+              aria-label="Cerrar menú"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-xl text-gray-300 hover:bg-white/10 hover:text-white"
             >
               ✕
             </button>
           </div>
 
-          <div className="flex flex-1 min-h-0">
-            <aside className="w-28 shrink-0 border-r border-gray-700 flex flex-col gap-2 py-4 px-2">
-              {(["config", "user", "theme", "about"] as Panel[]).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActivePanel(tab)}
-                  className={`flex items-center gap-2 w-full rounded-md px-3 py-2 text-sm transition ${
-                    activePanel === tab
-                      ? "bg-emerald-600 text-white"
-                      : "text-gray-300 hover:bg-gray-700"
-                  }`}
-                >
-                  {tab === "config"
-                    ? "Config"
-                    : tab === "user"
-                    ? "Usuario"
-                    : tab === "theme"
-                    ? "Tema"
-                    : "Acerca"}
-                </button>
-              ))}
-            </aside>
+          <nav className="grid grid-cols-4 gap-1 border-b border-gray-700 px-2 py-2" aria-label="Secciones del menú">
+            {(["config", "user", "theme", "about"] as Panel[]).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActivePanel(tab)}
+                aria-current={activePanel === tab ? "page" : undefined}
+                className={`min-h-[44px] rounded-lg px-1 text-sm font-medium transition ${
+                  activePanel === tab
+                    ? "bg-emerald-600 text-white"
+                    : "text-gray-300 hover:bg-gray-700"
+                }`}
+              >
+                {tab === "config"
+                  ? "Config"
+                  : tab === "user"
+                  ? "Usuario"
+                  : tab === "theme"
+                  ? "Tema"
+                  : "Acerca"}
+              </button>
+            ))}
+          </nav>
 
-            <main className="flex-1 min-w-0 overflow-y-auto">
-              {activePanel === "config" && (
-                <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
-              )}
-              {activePanel === "user" && <UserPanel />}
-              {activePanel === "theme" && <ThemePanel />}
-              {activePanel === "about" && <AboutPanel />}
-            </main>
-          </div>
+          <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+            {activePanel === "config" && (
+              <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
+            )}
+            {activePanel === "user" && <UserPanel />}
+            {activePanel === "theme" && <ThemePanel />}
+            {activePanel === "about" && <AboutPanel />}
+          </main>
         </div>
       )}
     </>
@@ -154,7 +160,7 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
 /* El Launcher ahora es el “contenedor general del menú”, 
 Abre y cierra el panel lateral.
 Sabe qué pestaña (config, usuario, tema, etc.) está activa.
-Decide si mostrar un solo panel (desktop) o el drawer vertical (mobile).
+Decide si mostrar un solo panel (desktop) o la pantalla completa con pestañas (mobile).
 
 Launcher = el cerebro del menú.
 Los paneles (SettingsPanel, UserPanel, ThemePanel, etc.) 

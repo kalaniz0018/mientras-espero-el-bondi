@@ -69,9 +69,9 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle, order, mov
           .map((w, i, list) => (
             <div
               key={w.id}
-              className="flex items-center gap-2 rounded-md bg-gray-700/30 hover:bg-gray-700/50 transition px-3 py-2"
+              className="flex items-center gap-2 rounded-md bg-gray-700/30 hover:bg-gray-700/50 transition pl-3 pr-1 py-0.5"
             >
-              <label className="flex flex-1 min-w-0 cursor-pointer items-center gap-2">
+              <label className="flex flex-1 min-w-0 min-h-[44px] cursor-pointer items-center gap-3">
                 <input
                   type="checkbox"
                   checked={draft[w.id]}

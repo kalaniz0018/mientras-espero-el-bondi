@@ -13,8 +13,8 @@ export const TemasPanel: React.FC = () => {
       <p className="mt-1 text-xs text-gray-400">Elegí cuáles ver y en qué orden. Se guarda solo.</p>
       <div className="mt-3 space-y-2">
         {temas.order.map((t, i) => (
-          <div key={t} className="flex items-center gap-2 rounded-md bg-gray-700/30 px-3 py-2">
-            <label className="flex flex-1 min-w-0 cursor-pointer items-center gap-2">
+          <div key={t} className="flex items-center gap-2 rounded-md bg-gray-700/30 pl-3 pr-1 py-0.5">
+            <label className="flex flex-1 min-w-0 min-h-[44px] cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
                 checked={temas.isShown(t)}

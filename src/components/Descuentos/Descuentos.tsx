@@ -73,7 +73,7 @@ function Modal({
           <button
             onClick={closeSafely}
             onMouseDown={(e) => e.preventDefault()}
-            className="text-gray-400 hover:text-gray-200 text-sm"
+            className="-mr-2 min-h-[44px] rounded-md px-3 text-gray-400 hover:text-gray-200 text-sm"
           >
             Cerrar
           </button>
@@ -118,7 +118,7 @@ export const Descuentos: React.FC<Props> = ({ className = "" }) => {
                 <button
                   onClick={() => setOpen(d)}
                   onMouseDown={(e) => e.preventDefault()} // evita “ghost click”
-                  className="text-emerald-300 text-xs whitespace-nowrap hover:underline ml-2"
+                  className="-my-2 -mr-2 min-h-[44px] shrink-0 rounded-md px-3 text-emerald-300 text-sm whitespace-nowrap hover:underline"
                   aria-label={`Ver detalle de ${d.comercio}`}
                 >
                   Ver más
@@ -180,7 +180,7 @@ export const Descuentos: React.FC<Props> = ({ className = "" }) => {
                   href={open.legalesUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-emerald-300 hover:underline text-xs"
+                  className="inline-flex min-h-[44px] items-center text-emerald-300 hover:underline text-sm"
                 >
                   Ver legales del comercio
                 </a>

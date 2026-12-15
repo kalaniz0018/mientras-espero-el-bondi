@@ -3,7 +3,7 @@
 import React from "react";
 
 const cls =
-  "flex h-8 w-8 items-center justify-center rounded-md text-gray-300 hover:bg-gray-600 disabled:opacity-25 disabled:hover:bg-transparent";
+  "flex h-11 w-11 items-center text-lg justify-center rounded-md text-gray-300 hover:bg-gray-600 disabled:opacity-25 disabled:hover:bg-transparent";
 
 export const OrderButtons: React.FC<{ onUp?: () => void; onDown?: () => void; name: string }> = ({ onUp, onDown, name }) => (
   <span className="flex shrink-0">

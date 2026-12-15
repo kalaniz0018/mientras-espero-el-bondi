@@ -73,7 +73,7 @@ export const ChipScroller: React.FC<{ children: React.ReactNode; label: string; 
             e.preventDefault();
           }
         }}
-        className="-mx-1 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative -mx-1 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{ touchAction: "pan-x pan-y" }}
       >
         {children}
@@ -84,7 +84,7 @@ export const ChipScroller: React.FC<{ children: React.ReactNode; label: string; 
           type="button"
           aria-label="Ver anteriores"
           onClick={() => scrollBy(-1)}
-          className="absolute inset-y-0 left-0 flex w-10 items-center justify-start bg-gradient-to-r from-gray-800 via-gray-800/90 to-transparent pl-0.5 text-lg text-gray-300"
+          className="absolute inset-y-0 left-0 flex w-11 items-center justify-start bg-gradient-to-r from-gray-800 via-gray-800/90 to-transparent pl-0.5 text-lg text-gray-300"
         >
           ‹
         </button>
@@ -94,7 +94,7 @@ export const ChipScroller: React.FC<{ children: React.ReactNode; label: string; 
           type="button"
           aria-label="Ver más"
           onClick={() => scrollBy(1)}
-          className="absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-gray-800 via-gray-800/90 to-transparent pr-0.5 text-lg text-gray-300"
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-end bg-gradient-to-l from-gray-800 via-gray-800/90 to-transparent pr-0.5 text-lg text-gray-300"
         >
           ›
         </button>

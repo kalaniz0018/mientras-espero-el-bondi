@@ -94,7 +94,7 @@ export const ResumenMode: React.FC<Props> = ({ picked, showStatus, onSeen, onClo
           <button
             type="button"
             onClick={onClose}
-            className="-mr-2 rounded-full px-3 py-1 text-sm text-gray-300 hover:bg-white/10"
+            className="-mr-2 min-h-[44px] rounded-full px-4 text-sm text-gray-300 hover:bg-white/10"
             aria-label="Cerrar resumen"
           >
             Cerrar ✕

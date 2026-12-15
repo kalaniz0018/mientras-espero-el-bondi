@@ -44,7 +44,7 @@ export const Horoscopo: React.FC<HoroscopoProps> = ({ className = "" }) => {
             id="signo"
             value={signoSel}
             onChange={(e) => setSignoSel(e.target.value)}
-            className="w-full sm:w-auto rounded-md bg-gray-800 text-gray-100 border border-white/10 px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-emerald-400"
+            className="w-full sm:w-auto rounded-md bg-gray-800 text-gray-100 border border-white/10 px-3 min-h-[44px] text-base sm:text-sm outline-none focus:ring-1 focus:ring-emerald-400"
           >
             {signos.map((nombre) => (
               <option key={nombre} value={nombre}>
@@ -57,7 +57,7 @@ export const Horoscopo: React.FC<HoroscopoProps> = ({ className = "" }) => {
           <div className="flex items-center gap-1 sm:ml-auto">
             <button
               onClick={() => setTab("hoy")}
-              className={`px-2 py-1 text-xs rounded-md border ${
+              className={`min-h-[44px] px-4 text-sm rounded-md border ${
                 tab === "hoy"
                   ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
                   : "bg-gray-800 text-gray-300 border-white/10 hover:bg-gray-700"
@@ -67,7 +67,7 @@ export const Horoscopo: React.FC<HoroscopoProps> = ({ className = "" }) => {
             </button>
             <button
               onClick={() => setTab("semana")}
-              className={`px-2 py-1 text-xs rounded-md border ${
+              className={`min-h-[44px] px-4 text-sm rounded-md border ${
                 tab === "semana"
                   ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
                   : "bg-gray-800 text-gray-300 border-white/10 hover:bg-gray-700"
