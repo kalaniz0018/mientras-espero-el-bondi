@@ -25,7 +25,9 @@ export const SOURCES = [
   { id: "pagina12", name: "Página/12", feeds: ["https://www.pagina12.com.ar/arc/outboundfeeds/rss/portada/?outputType=xml"], site: "https://www.pagina12.com.ar" },
   { id: "eldestape", name: "El Destape", feeds: ["https://www.eldestapeweb.com/adjuntos/177/rss/home.xml"], site: "https://www.eldestapeweb.com" },
   { id: "c5n", name: "C5N", feeds: ["https://www.c5n.com/rss/pages/home.xml", "https://www.c5n.com/rss/pages/ultimas-noticias.xml"], youtube: ["@c5n", "@C5N"] },
-  { id: "izquierdadiario", name: "La Izquierda Diario", feeds: ["https://www.laizquierdadiario.com/spip.php?page=backend"], site: "https://www.laizquierdadiario.com" },
+  // En pausa (dic 2026): su robots.txt dice que prohíbe juntar contenido de forma
+  // automática salvo para buscadores o con permiso escrito. Ver docs/derechos-feeds.md.
+  // { id: "izquierdadiario", name: "La Izquierda Diario", feeds: ["https://www.laizquierdadiario.com/spip.php?page=backend"], site: "https://www.laizquierdadiario.com" },
   { id: "chequeado", name: "Chequeado", feeds: ["https://chequeado.com/feed/?post_type=nota"], site: "https://chequeado.com" },
   { id: "noticiasargentinas", name: "Noticias Argentinas", feeds: ["https://noticiasargentinas.com/rss", "https://noticiasargentinas.com/feed"], site: "https://noticiasargentinas.com" },
   { id: "perfil", name: "Perfil", feeds: ["https://www.perfil.com/feed"], site: "https://www.perfil.com" },

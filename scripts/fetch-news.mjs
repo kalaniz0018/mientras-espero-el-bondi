@@ -14,17 +14,21 @@ import { writeFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { SOURCES } from "./news-sources.mjs";
+import { buildResumen } from "./agrupar.mjs";
 
 const args = process.argv.slice(2);
 const REPORT = args.includes("--report");
 const OUT = args.find((a) => !a.startsWith("--")) ?? "public/news.json";
 
-const PER_SOURCE = 6; // titulares por medio
-const MAX_AGE_DAYS = { news: 3, stream: 10 }; // descartar lo muy viejo
+// Titulares por medio. Para "Tu resumen de hoy" hacen falta varios por medio
+// (para poder agrupar la misma noticia contada por distintos medios).
+const PER_SOURCE = { news: 25, stream: 6 };
+const MAX_AGE_DAYS = { news: 2, stream: 10 }; // descartar lo muy viejo
 const MIN_OK_SOURCES = 3; // si responden menos, algo anda mal: no publicar
 const TIMEOUT_MS = 15_000;
-const UA =
-  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 mientras-espero-el-bondi";
+// Nos presentamos con nombre propio (no como un navegador): somos un lector de RSS
+// que lee cada feed una vez cada ~15 minutos. Ver docs/derechos-feeds.md.
+const UA = "mientras-espero-el-bondi/1.0 (lector RSS; +https://github.com/kalaniz0018/mientras-espero-el-bondi)";
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -58,6 +62,8 @@ const clean = (s) =>
     .replace(/&#0?39;|&apos;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
+const categoriesOf = (x) =>
+  [...new Set(arr(x).map((c) => clean(text(c))).filter((c) => c && c.length <= 40))].slice(0, 4);
 const toIso = (s) => {
   if (!s) return null;
   const d = new Date(text(s));
@@ -73,6 +79,9 @@ function parseFeed(xml) {
       title: clean(text(it.title)),
       url: text(it.link) || text(it.guid),
       publishedAt: toIso(it.pubDate ?? it["dc:date"] ?? it.published),
+      // Secciones que declara el propio medio (ej. "Economía"). Solo sirven para
+      // ubicar la noticia en un tema; no se muestran.
+      categories: categoriesOf(it.category ?? it["dc:subject"]),
     }));
   }
   const entries = doc?.feed?.entry;
@@ -84,6 +93,7 @@ function parseFeed(xml) {
         title: clean(text(e.title)),
         url: alt?.["@_href"] ?? text(alt),
         publishedAt: toIso(e.published ?? e.updated),
+        categories: categoriesOf(arr(e.category).map((c) => c?.["@_term"] ?? c)),
       };
     });
   }
@@ -140,7 +150,7 @@ async function loadSource(src) {
         .filter((it) => !src.exclude || !src.exclude.test(it.url))
         .filter((it) => !it.publishedAt || Date.parse(it.publishedAt) >= maxAge)
         .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
-        .slice(0, PER_SOURCE);
+        .slice(0, PER_SOURCE[kind]);
       if (fresh.length === 0) throw new Error(`feed sin titulares recientes (${items.length} en total)`);
       return { ok: true, kind, feedUrl: info.url, channelTitle: info.channelTitle, items: fresh, tries };
     } catch (err) {
@@ -178,10 +188,27 @@ if (okCount < MIN_OK_SOURCES) {
   process.exit(1);
 }
 
+const { stories, watch } = buildResumen(items);
+console.log(`Historias: ${stories.length} (${stories.filter((s) => s.items.length > 1).length} con más de un medio) · para ver: ${watch.length}`);
+
+if (REPORT) {
+  // Para revisar a ojo que el agrupado no mezcle hechos distintos.
+  console.log("\n--- Historias con más de un medio ---");
+  for (const s of stories.filter((s) => s.items.length > 1)) {
+    console.log(`\n[${s.topic}] ${s.title}`);
+    for (const it of s.items) console.log(`   · ${it.source}: ${it.title}`);
+  }
+  const porTema = {};
+  for (const s of stories) porTema[s.topic] = (porTema[s.topic] ?? 0) + 1;
+  console.log("\nHistorias por tema:", JSON.stringify(porTema));
+}
+
 const out = {
+  version: 2,
   generatedAt: new Date().toISOString(),
   sources: results.map((r) => ({ id: r.src.id, name: r.src.name, kind: r.kind, ok: r.ok })),
-  items,
+  stories,
+  watch,
 };
 await mkdir(dirname(OUT), { recursive: true });
 await writeFile(OUT, JSON.stringify(out));
