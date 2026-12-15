@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [ master ]
+  # Refresca los titulares del widget Noticias cada 15 minutos
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,6 +28,8 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build
+      # Junta los RSS de los medios y los publica como dist/news.json
+      - run: node scripts/fetch-news.mjs dist/news.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

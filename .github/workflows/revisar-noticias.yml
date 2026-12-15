@@ -1,0 +1,20 @@
+name: Revisar feeds de noticias
+
+# Corre en cada pull request que toque la lista de medios o el script,
+# y muestra en el log qué medios responden y cuáles no.
+on:
+  pull_request:
+    paths: [ "scripts/**" ]
+  workflow_dispatch:
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - run: node scripts/fetch-news.mjs /tmp/news.json --report
