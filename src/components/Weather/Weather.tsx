@@ -4,21 +4,38 @@ import { Card } from "../UI/Card";
 import { normalizeWeather } from "./WeatherLogic";
 import { pickWeatherIcon } from "./WeatherIcons";
 import { buildWeatherMessage } from "./WeatherMessages";
-import { getMockWeatherFor } from "../../mocks/mockWather";
+import { useCachedFetch } from "../../hooks/useCachedFetch";
+import { CLIMA_CACHE_KEY, CLIMA_TTL_MS, fetchClima } from "../../services/clima";
+import { DataNotice, Loading } from "../UI/DataNotice";
 
 type WeatherProps = { className?: string };
 
 export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
-  //para forzar un caso
-    //const data = normalizeWeather(getMockWeatherFor(6));
-  const data = normalizeWeather(getMockWeatherFor(new Date())); 
+  // Datos reales de Open-Meteo (con caché corto en localStorage)
+  const { data: raw, failed, savedAt, retry } = useCachedFetch(
+    CLIMA_CACHE_KEY,
+    CLIMA_TTL_MS,
+    fetchClima
+  );
 
+  if (!raw) {
+    return (
+      <div className={className}>
+        <Card title="Clima" icon="🌡️">
+          {failed ? <DataNotice showingCached={false} savedAt={null} onRetry={retry} /> : <Loading />}
+        </Card>
+      </div>
+    );
+  }
+
+  const data = normalizeWeather(raw);
   const icon = pickWeatherIcon(data.condition);
   const message = buildWeatherMessage(data);
 
   return (
     <div className={className}>
       <Card title="Clima" icon={icon}>
+        {failed && <DataNotice showingCached savedAt={savedAt} onRetry={retry} />}
         {/* Ubicación */}
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-semibold">{data.location}</span>
