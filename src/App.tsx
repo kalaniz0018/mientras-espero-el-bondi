@@ -8,7 +8,7 @@ function App() {
     document.documentElement.classList.add("dark");
   }, []);
 
-  const { visibleById, order, toggle, reset } = useDashboardPrefs();
+  const { visibleById, order, toggle, reset, move } = useDashboardPrefs();
 
   const fullDate = new Date().toLocaleDateString("es-AR", {
     weekday: "long",
@@ -59,7 +59,7 @@ function App() {
         </div>
       </main>
 
-      <Launcher visibleById={visibleById} toggle={toggle} reset={reset} />
+      <Launcher visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
     </div>
   );
 }

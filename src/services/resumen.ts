@@ -6,10 +6,10 @@
 //  - Relevancia: cuántos medios la cubren cuenta, pero con techo (5 medios ya es
 //    el máximo), así que una noticia muy repetida no tapa todo lo demás.
 //  - Tema: lo de "estilo de vida" casi nunca entra al resumen.
-//  - Preferencias: si elegiste temas, solo esos.
+//  - Preferencias: solo el tema elegido y los medios que activaste.
 //  - Diversidad: cada historia del mismo tema o del mismo medio que ya entró
 //    le resta puntos a la siguiente.
-// Y una regla fija: el tiempo elegido es un MÁXIMO. Si no hay suficientes
+// Y una regla fija: la cantidad es un MÁXIMO. Si no hay suficientes
 // historias que valgan la pena, el resumen es más corto. Nunca se rellena.
 import type { Story, TopicId } from "./noticias";
 import type { StoryStatus } from "../hooks/useVisitas";
@@ -27,11 +27,8 @@ export const TOPIC_LABEL: Record<TopicId, string> = {
   otros: "Varios",
 };
 
-/** Las fichas que se pueden elegir */
-export const CHIP_TOPICS: TopicId[] = ["economia", "politica", "deportes", "espectaculos"];
-
-export type Minutes = 1 | 3 | 5;
-export const MAX_STORIES: Record<Minutes, number> = { 1: 3, 3: 7, 5: 10 };
+/** Máximo de historias al tocar "Empezar". Es un tope: nunca se rellena. */
+export const RESUMEN_MAX = 7;
 
 const TOPIC_WEIGHT: Record<TopicId, number> = {
   politica: 1,
@@ -110,7 +107,7 @@ export function pickResumen(ranked: Ranked[], max: number): Ranked[] {
         bestIdx = idx;
       }
     });
-    if (bestIdx < 0 || best < MIN_SCORE * 0.8) break; // no rellenar
+    if (bestIdx < 0) break; // la lista ya solo tiene historias que valen la pena: no se rellena
     const [r] = pool.splice(bestIdx, 1);
     picked.push(r);
     perTopic.set(r.story.topic, (perTopic.get(r.story.topic) ?? 0) + 1);
@@ -146,4 +143,23 @@ export function cuando(iso: string | null, now = Date.now()): string | null {
   ayer.setDate(hoy.getDate() - 1);
   if (d.toDateString() === ayer.toDateString()) return `ayer ${hora}`;
   return `${d.toLocaleDateString("es-AR", { day: "numeric", month: "short" })} ${hora}`;
+}
+
+/** Saca de cada historia los medios que ocultaste. Si no queda ninguno, la historia se va. */
+export function filtrarFuentes(stories: Story[], hidden: string[]): Story[] {
+  if (hidden.length === 0) return stories;
+  const out: Story[] = [];
+  for (const s of stories) {
+    const items = s.items.filter((i) => !hidden.includes(i.sourceId));
+    if (items.length === 0) continue;
+    if (items.length === s.items.length) {
+      out.push(s);
+      continue;
+    }
+    const dates = items.map((i) => i.publishedAt).filter((d): d is string => !!d).sort();
+    // Si el titular principal era de un medio oculto, usamos el de otro medio.
+    const title = items.some((i) => i.title === s.title) ? s.title : items[0].title;
+    out.push({ ...s, items, title, firstAt: dates[0] ?? null, lastAt: dates[dates.length - 1] ?? null });
+  }
+  return out;
 }

@@ -1,6 +1,7 @@
 // src/widgets/registry.ts
 import { Weather } from "../components/Weather/Weather";
 import { News } from "../components/News/News";
+import { ParaVer } from "../components/ParaVer/ParaVer";
 import { NextFeriado } from "../components/NextFeriado/NextFeriado";
 import { Dolar } from "../components/Dolar/Dolar";
 import { Descuentos } from "../components/Descuentos/Descuentos";
@@ -13,6 +14,7 @@ export type WidgetId =
   | "clima"
   | "dolar"
   | "news"
+  | "paraver"
   | "feriado"
   | "descuentos"
   | "efemerides"
@@ -33,6 +35,7 @@ export const WIDGETS: WidgetDef[] = [
   { id: "horoscopo", label: "Horóscopo", component: Horoscopo },
   { id: "clima", label: "Clima", component: Weather },
   { id: "news", label: "Noticias", component: News },
+  { id: "paraver", label: "Para ver (streaming)", component: ParaVer },
   { id: "descuentos", label: "Descuentos", component: Descuentos },
   { id: "recordatorio", label: "Recordatorio", component: Recordatorio },
   { id: "efemerides", label: "Efemérides", component: Efemerides },

@@ -11,6 +11,8 @@ type Props = {
   visibleById: Record<WidgetId, boolean>;
   toggle: (id: WidgetId) => void;
   reset: () => void;
+  order: WidgetId[];
+  move: (id: WidgetId, dir: -1 | 1) => void;
 };
 
 declare global {
@@ -19,7 +21,7 @@ declare global {
   }
 }
 
-export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
+export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, move }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<Panel>("config");
   const [isMobile, setIsMobile] = useState(false);
@@ -80,7 +82,7 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
 
           <div className="flex-1 min-h-0 overflow-y-auto">
             {activePanel === "config" && (
-              <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} />
+              <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
             )}
             {activePanel === "user" && <UserPanel />}
             {activePanel === "theme" && <ThemePanel />}
@@ -135,7 +137,7 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
 
             <main className="flex-1 min-w-0 overflow-y-auto">
               {activePanel === "config" && (
-                <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} />
+                <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
               )}
               {activePanel === "user" && <UserPanel />}
               {activePanel === "theme" && <ThemePanel />}
