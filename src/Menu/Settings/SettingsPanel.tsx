@@ -1,11 +1,16 @@
 // src/Menu/Settings/SettingsPanel.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import { WIDGETS, type WidgetId } from "../../widgets/registry";
+import { FuentesPanel } from "./FuentesPanel";
+import { TemasPanel } from "./TemasPanel";
+import { OrderButtons } from "./OrderButtons";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
   toggle: (id: WidgetId) => void;
   reset: () => void; // no lo usamos directo (el reset es sobre el borrador)
+  order: WidgetId[];
+  move: (id: WidgetId, dir: -1 | 1) => void;
 };
 
 // Defaults calculados desde el registro
@@ -16,7 +21,7 @@ function computeDefaults(): Record<WidgetId, boolean> {
   return Object.fromEntries(entries) as Record<WidgetId, boolean>;
 }
 
-export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle /* reset */ }) => {
+export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle, order, move }) => {
   // Borrador local (no afecta el tablero hasta “Guardar cambios”)
   const [draft, setDraft] = useState<Record<WidgetId, boolean>>(visibleById);
 
@@ -54,26 +59,34 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle /* reset */
   return (
     <div className="p-4 text-gray-100">
       <p className="text-gray-400 mb-3 text-base sm:text-sm">
-        Elegí qué widgets mostrar:
+        Elegí qué widgets mostrar. Con las flechas cambiás el orden.
       </p>
 
       <div className="space-y-2">
-        {WIDGETS.map((w) => (
-          <label
-            key={w.id}
-            className="flex items-center justify-between rounded-md
-              bg-gray-700/30 hover:bg-gray-700/50 transition
-              px-4 py-3 sm:px-3 sm:py-2"
-          >
-            <span className="text-base sm:text-sm">{w.label}</span>
-            <input
-              type="checkbox"
-              checked={draft[w.id]}
-              onChange={() => toggleDraft(w.id)}
-              className="accent-emerald-500 cursor-pointer h-5 w-5 sm:h-4 sm:w-4"
-            />
-          </label>
-        ))}
+        {order
+          .map((id) => WIDGETS.find((w) => w.id === id))
+          .filter((w): w is (typeof WIDGETS)[number] => !!w)
+          .map((w, i, list) => (
+            <div
+              key={w.id}
+              className="flex items-center gap-2 rounded-md bg-gray-700/30 hover:bg-gray-700/50 transition px-3 py-2"
+            >
+              <label className="flex flex-1 min-w-0 cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={draft[w.id]}
+                  onChange={() => toggleDraft(w.id)}
+                  className="accent-emerald-500 cursor-pointer h-5 w-5 sm:h-4 sm:w-4 shrink-0"
+                />
+                <span className="text-sm leading-tight">{w.label}</span>
+              </label>
+              <OrderButtons
+                onUp={i > 0 ? () => move(w.id, -1) : undefined}
+                onDown={i < list.length - 1 ? () => move(w.id, 1) : undefined}
+                name={w.label}
+              />
+            </div>
+          ))}
       </div>
 
       {/* Mensaje de validación */}
@@ -103,6 +116,9 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle /* reset */
           Restaurar por defecto (borrador)
         </button>
       </div>
+
+      <TemasPanel />
+      <FuentesPanel />
     </div>
   );
 };

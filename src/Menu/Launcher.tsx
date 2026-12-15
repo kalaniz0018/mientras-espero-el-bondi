@@ -11,6 +11,8 @@ type Props = {
   visibleById: Record<WidgetId, boolean>;
   toggle: (id: WidgetId) => void;
   reset: () => void;
+  order: WidgetId[];
+  move: (id: WidgetId, dir: -1 | 1) => void;
 };
 
 declare global {
@@ -19,7 +21,7 @@ declare global {
   }
 }
 
-export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
+export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, move }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<Panel>("config");
   const [isMobile, setIsMobile] = useState(false);
@@ -59,7 +61,7 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
 
       {/* Desktop: panel individual */}
       {!isMobile && (
-        <div className="fixed top-0 right-0 h-full w-80 bg-gray-800 text-gray-100 z-50 shadow-lg">
+        <div className="fixed top-0 right-0 h-full w-80 bg-gray-800 text-gray-100 z-50 shadow-lg flex flex-col">
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-700">
             <h2 className="font-semibold text-lg capitalize">
               {activePanel === "config"
@@ -78,18 +80,20 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
             </button>
           </div>
 
-          {activePanel === "config" && (
-            <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} />
-          )}
-          {activePanel === "user" && <UserPanel />}
-          {activePanel === "theme" && <ThemePanel />}
-          {activePanel === "about" && <AboutPanel />}
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            {activePanel === "config" && (
+              <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
+            )}
+            {activePanel === "user" && <UserPanel />}
+            {activePanel === "theme" && <ThemePanel />}
+            {activePanel === "about" && <AboutPanel />}
+          </div>
         </div>
       )}
 
       {/* Mobile: drawer con sidebar vertical */}
       {isMobile && (
-        <div className="fixed top-0 right-0 h-full w-[92vw] sm:w-80 bg-gray-800 text-gray-100 z-50">
+        <div className="fixed top-0 right-0 h-full w-[92vw] sm:w-80 bg-gray-800 text-gray-100 z-50 flex flex-col">
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-700">
             <h2 className="font-semibold text-lg capitalize">
               {activePanel === "config"
@@ -108,8 +112,8 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
             </button>
           </div>
 
-          <div className="flex h-full">
-            <aside className="w-32 border-r border-gray-700 flex flex-col gap-2 py-4 px-2">
+          <div className="flex flex-1 min-h-0">
+            <aside className="w-28 shrink-0 border-r border-gray-700 flex flex-col gap-2 py-4 px-2">
               {(["config", "user", "theme", "about"] as Panel[]).map((tab) => (
                 <button
                   key={tab}
@@ -131,9 +135,9 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset }) => {
               ))}
             </aside>
 
-            <main className="flex-1 overflow-y-auto p-4">
+            <main className="flex-1 min-w-0 overflow-y-auto">
               {activePanel === "config" && (
-                <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} />
+                <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
               )}
               {activePanel === "user" && <UserPanel />}
               {activePanel === "theme" && <ThemePanel />}

@@ -29,7 +29,11 @@ export function useDashboardPrefs() {
           if (id in parsed.visibleById)
             synced.visibleById[id as WidgetId] = parsed.visibleById[id];
         }
-        synced.order = parsed.order ?? synced.order;
+        // Orden guardado, sin ids viejos, y con los widgets nuevos al final
+        if (Array.isArray(parsed.order)) {
+          const known = parsed.order.filter((id: WidgetId) => id in synced.visibleById);
+          synced.order = [...known, ...synced.order.filter((id) => !known.includes(id))];
+        }
         return synced;
       }
     } catch {
@@ -58,5 +62,16 @@ export function useDashboardPrefs() {
 
   const reset = () => setPrefs(buildDefaults());
 
-  return { ...prefs, setVisible, toggle, reset };
+  /** Sube (-1) o baja (+1) un widget en el tablero */
+  const move = (id: WidgetId, dir: -1 | 1) =>
+    setPrefs((p) => {
+      const order = [...p.order];
+      const i = order.indexOf(id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= order.length) return p;
+      [order[i], order[j]] = [order[j], order[i]];
+      return { ...p, order };
+    });
+
+  return { ...prefs, setVisible, toggle, reset, move };
 }
