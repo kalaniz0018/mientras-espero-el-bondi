@@ -8,12 +8,13 @@
 //    "Ya estás al día". Sin scroll infinito.
 // Solo se muestra nombre del medio + titular + enlace al original. Sin fotos,
 // sin texto copiado, sin etiquetas políticas.
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "../UI/Card";
 import { DataNotice, Loading } from "../UI/DataNotice";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { useVisitas } from "../../hooks/useVisitas";
-import { NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias, type Headline, type TopicId } from "../../services/noticias";
+import { useFuentes } from "../../hooks/useFuentes";
+import { NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias, type Headline, type Story, type TopicId } from "../../services/noticias";
 import {
   CHIP_TOPICS,
   MAX_STORIES,
@@ -65,8 +66,146 @@ function usePrefs() {
 // ---------------------------------------------------------------------------
 
 const LIST_FIRST = 6; // historias visibles de entrada en la vista rápida
+const LIST_STEP = 5; // cuántas más suma cada "Ver más"
 const LIST_MAX = 20; // tope: esto no es un scroll infinito
-const WATCH_MAX = 8;
+const WATCH_FIRST = 3;
+const WATCH_STEP = 3;
+const WATCH_MAX = 9;
+
+/** Saca de cada historia los medios que ocultaste. Si no queda ninguno, la historia se va. */
+function filtrarFuentes(stories: Story[], hidden: string[]): Story[] {
+  if (hidden.length === 0) return stories;
+  const out: Story[] = [];
+  for (const s of stories) {
+    const items = s.items.filter((i) => !hidden.includes(i.sourceId));
+    if (items.length === 0) continue;
+    if (items.length === s.items.length) {
+      out.push(s);
+      continue;
+    }
+    const dates = items.map((i) => i.publishedAt).filter((d): d is string => !!d).sort();
+    // Si el titular principal era de un medio oculto, usamos el de otro medio.
+    const title = items.some((i) => i.title === s.title) ? s.title : items[0].title;
+    out.push({ ...s, items, title, firstAt: dates[0] ?? null, lastAt: dates[dates.length - 1] ?? null });
+  }
+  return out;
+}
+
+/**
+ * Fichas en una fila que se desliza de costado: con el dedo, con la rueda del mouse
+ * o arrastrando. Una flecha y un degradé avisan que hay más a la derecha.
+ */
+const ChipScroller: React.FC<{ children: React.ReactNode; label: string }> = ({ children, label }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    update();
+    // La rueda del mouse (vertical) mueve las fichas de costado
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || el.scrollWidth <= el.clientWidth) return;
+      const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0;
+      if (atStart || atEnd) return; // dejamos que la página siga bajando
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("resize", update);
+    };
+  }, [update]);
+
+  const scrollBy = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * 160, behavior: "smooth" });
+
+  return (
+    <div className="relative mt-4">
+      <div
+        ref={ref}
+        role="group"
+        aria-label={label}
+        onScroll={update}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" || !ref.current) return;
+          drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || !ref.current) return;
+          const dx = e.clientX - d.x;
+          if (Math.abs(dx) > 5) d.moved = true;
+          if (d.moved) ref.current.scrollLeft = d.left - dx;
+        }}
+        onPointerUp={() => setTimeout(() => (drag.current = null), 0)}
+        onPointerLeave={() => (drag.current = null)}
+        onClickCapture={(e) => {
+          // Si fue un arrastre, no cuenta como toque en una ficha
+          if (drag.current?.moved) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }}
+        className="-mx-1 flex snap-x gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{ touchAction: "pan-x pan-y" }}
+      >
+        {children}
+        <span className="w-6 shrink-0" aria-hidden />
+      </div>
+      {edges.left && (
+        <button
+          type="button"
+          aria-label="Ver temas anteriores"
+          onClick={() => scrollBy(-1)}
+          className="absolute inset-y-0 left-0 flex w-10 items-center justify-start bg-gradient-to-r from-gray-800 via-gray-800/90 to-transparent pl-0.5 text-lg text-gray-300"
+        >
+          ‹
+        </button>
+      )}
+      {edges.right && (
+        <button
+          type="button"
+          aria-label="Ver más temas"
+          onClick={() => scrollBy(1)}
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-gray-800 via-gray-800/90 to-transparent pr-0.5 text-lg text-gray-300"
+        >
+          ›
+        </button>
+      )}
+    </div>
+  );
+};
+
+/** "Ver más" de a poco, y "Ver menos" cuando ya está todo */
+const MoreButton: React.FC<{ shown: number; total: number; first: number; onChange: (n: number) => void; step: number }> = ({
+  shown,
+  total,
+  first,
+  onChange,
+  step,
+}) => {
+  if (total <= first) return null;
+  const quedan = total - shown;
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(quedan > 0 ? Math.min(total, shown + step) : first)}
+      className="mt-2 w-full rounded-lg py-2.5 text-sm font-semibold text-emerald-400 hover:bg-white/5"
+    >
+      {quedan > 0 ? `Ver ${Math.min(step, quedan)} más` : "Ver menos"}
+    </button>
+  );
+};
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -107,6 +246,7 @@ const StoryRow: React.FC<{
 };
 
 const ParaVer: React.FC<{ items: Headline[] }> = ({ items }) => {
+  const [shown, setShown] = useState(WATCH_FIRST);
   // El último video de cada canal, para que ninguno tape a los demás.
   const latest = useMemo(() => {
     const byChannel = new Map<string, Headline>();
@@ -127,7 +267,7 @@ const ParaVer: React.FC<{ items: Headline[] }> = ({ items }) => {
         </span>
       </summary>
       <ul className="divide-y divide-gray-700/50 border-t border-gray-700/50">
-        {latest.map((h) => (
+        {latest.slice(0, shown).map((h) => (
           <li key={h.url}>
             <a
               href={h.url}
@@ -144,6 +284,9 @@ const ParaVer: React.FC<{ items: Headline[] }> = ({ items }) => {
           </li>
         ))}
       </ul>
+      <div className="px-2 pb-1">
+        <MoreButton shown={shown} total={latest.length} first={WATCH_FIRST} step={WATCH_STEP} onChange={setShown} />
+      </div>
     </details>
   );
 };
@@ -153,10 +296,21 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   const visitas = useVisitas();
   const [prefs, setPrefs] = usePrefs();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [shownCount, setShownCount] = useState(LIST_FIRST);
+  const fuentes = useFuentes();
   const [resumenOpen, setResumenOpen] = useState(false);
 
-  const feed = remote.data;
+  const raw = remote.data;
+  // Lo que elegiste en Configuración: solo esos medios y canales.
+  const feed = useMemo(
+    () =>
+      raw && {
+        ...raw,
+        stories: filtrarFuentes(raw.stories, fuentes.hidden),
+        watch: raw.watch.filter((h) => !fuentes.hidden.includes(h.sourceId)),
+      },
+    [raw, fuentes.hidden]
+  );
   const ranked = useMemo(
     () => (feed ? rankStories(feed.stories, prefs.topics, visitas.statusOf, Date.now()) : []),
     [feed, prefs.topics, visitas.statusOf]
@@ -182,14 +336,17 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   const list = order
     .map((id) => byId.get(id))
     .filter((r): r is Ranked => !!r)
-    .slice(0, expanded ? LIST_MAX : LIST_FIRST);
+    .slice(0, shownCount);
+  const listTotal = Math.min(order.length, LIST_MAX);
   const medios = feed?.sources.filter((s) => s.ok).length ?? 0;
   const updated = feed?.generatedAt
     ? new Date(feed.generatedAt).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })
     : null;
 
-  const toggleTopic = (t: TopicId) =>
+  const toggleTopic = (t: TopicId) => {
+    setShownCount(LIST_FIRST);
     setPrefs({ topics: prefs.topics.includes(t) ? prefs.topics.filter((x) => x !== t) : [...prefs.topics, t] });
+  };
 
   return (
     <div className={className}>
@@ -245,12 +402,15 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
             </div>
 
             {/* Temas */}
-            <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Temas">
+            <ChipScroller label="Temas">
               <button
                 type="button"
                 aria-pressed={prefs.topics.length === 0}
-                onClick={() => setPrefs({ topics: [] })}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-sm transition ${prefs.topics.length === 0 ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-gray-600 text-gray-300"}`}
+                onClick={() => {
+                  setShownCount(LIST_FIRST);
+                  setPrefs({ topics: [] });
+                }}
+                className={`shrink-0 snap-start rounded-full border px-3 py-1.5 text-sm transition ${prefs.topics.length === 0 ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-gray-600 text-gray-300"}`}
               >
                 Todo
               </button>
@@ -262,17 +422,21 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleTopic(t)}
-                    className={`shrink-0 rounded-full border px-3 py-1.5 text-sm transition ${on ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-gray-600 text-gray-300"}`}
+                    className={`shrink-0 snap-start rounded-full border px-3 py-1.5 text-sm transition ${on ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-gray-600 text-gray-300"}`}
                   >
                     {TOPIC_LABEL[t]}
                   </button>
                 );
               })}
-            </div>
+            </ChipScroller>
 
             {/* Vista rápida */}
             {list.length === 0 ? (
-              <p className="px-2 py-6 text-sm text-gray-400">No hay historias de hoy para estos temas.</p>
+              <p className="px-2 py-6 text-sm text-gray-400">
+                {raw && raw.stories.length > 0 && feed && feed.stories.length === 0
+                  ? "Desactivaste todos los medios. Podés elegirlos en Configuración."
+                  : "No hay historias de hoy para estos temas."}
+              </p>
             ) : (
               <ul className="mt-2 divide-y divide-gray-700/40">
                 {list.map((r) => (
@@ -291,15 +455,13 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                 ))}
               </ul>
             )}
-            {ranked.length > LIST_FIRST && (
-              <button
-                type="button"
-                onClick={() => setExpanded((v) => !v)}
-                className="mt-2 px-2 text-xs font-semibold text-emerald-400 hover:underline underline-offset-2"
-              >
-                {expanded ? "Ver menos" : `Ver todas (${Math.min(ranked.length, LIST_MAX)})`}
-              </button>
-            )}
+            <MoreButton
+              shown={Math.min(shownCount, listTotal)}
+              total={listTotal}
+              first={LIST_FIRST}
+              step={LIST_STEP}
+              onChange={setShownCount}
+            />
 
             <ParaVer items={feed.watch} />
           </>

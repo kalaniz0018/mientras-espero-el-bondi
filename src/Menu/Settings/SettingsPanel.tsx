@@ -1,6 +1,7 @@
 // src/Menu/Settings/SettingsPanel.tsx
 import React, { useEffect, useMemo, useState } from "react";
 import { WIDGETS, type WidgetId } from "../../widgets/registry";
+import { FuentesPanel } from "./FuentesPanel";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
@@ -103,6 +104,8 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle /* reset */
           Restaurar por defecto (borrador)
         </button>
       </div>
+
+      <FuentesPanel />
     </div>
   );
 };
