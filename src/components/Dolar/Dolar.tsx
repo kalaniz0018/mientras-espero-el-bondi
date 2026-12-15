@@ -1,6 +1,9 @@
 // src/components/Dolar/Dolar.tsx
 import React from "react";
 import { Card } from "../UI/Card";
+import { DataNotice, Loading } from "../UI/DataNotice";
+import { useCachedFetch } from "../../hooks/useCachedFetch";
+import { DOLAR_CACHE_KEY, DOLAR_TTL_MS, fetchDolar } from "../../services/dolar";
 
 /** ---- Tipos ---- */
 type Rate = {
@@ -13,7 +16,7 @@ type Rate = {
 
 type DolarProps = {
   className?: string;
-  rates?: Rate[];        // si no viene, usamos mock local
+  rates?: Rate[];        // si no viene, se traen de DolarAPI
   updatedAtText?: string; // ej: "actualizado hace 5 min"
 };
 
@@ -91,13 +94,24 @@ const RateRow: React.FC<{ rate: Rate; highlight?: boolean }> = ({ rate, highligh
 };
 
 export const Dolar: React.FC<DolarProps> = ({ className = "", rates, updatedAtText }) => {
-  // Mock por defecto (podés reemplazarlo por datos reales cuando tengas API)
-  const data: Rate[] =
-    rates ??
-    [
-      { name: "Blue", buy: 1300, sell: 1320, changePct: +2.13, href: "https://dolarito.ar" },
-      { name: "Oficial", buy: 880, sell: 900, changePct: -0.37, href: "https://dolarito.ar" },
-    ];
+  // Datos reales de DolarAPI (con caché corto en localStorage)
+  const remote = useCachedFetch(DOLAR_CACHE_KEY, DOLAR_TTL_MS, fetchDolar);
+  const data: Rate[] = rates ?? remote.data ?? [];
+
+  const lastUpdate = remote.data
+    ?.map((r) => r.updatedAt)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  const autoUpdatedText = lastUpdate
+    ? `Actualizado ${new Date(lastUpdate).toLocaleString("es-AR", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      })} · DolarAPI`
+    : undefined;
+  const shownUpdatedText = updatedAtText ?? (rates ? undefined : autoUpdatedText);
 
   const blue = data.find((r) => r.name.toLowerCase() === "blue");
   const oficial = data.find((r) => r.name.toLowerCase() === "oficial");
@@ -108,9 +122,19 @@ export const Dolar: React.FC<DolarProps> = ({ className = "", rates, updatedAtTe
   return (
     <div className={className}>
       <Card title="Cotización del Dólar" icon="💵">
+        {/* Aviso si falla la conexión */}
+        {!rates && remote.failed && (
+          <DataNotice
+            showingCached={!!remote.data}
+            savedAt={remote.savedAt}
+            onRetry={remote.retry}
+          />
+        )}
+        {!rates && !remote.data && !remote.failed && <Loading />}
+
         {/* Texto de actualización (opcional) */}
-        {updatedAtText && (
-          <div className="mb-2 text-xs text-gray-400">{updatedAtText}</div>
+        {shownUpdatedText && (
+          <div className="mb-2 text-xs text-gray-400">{shownUpdatedText}</div>
         )}
 
         {/* Lista de tasas (Blue destacado arriba) */}

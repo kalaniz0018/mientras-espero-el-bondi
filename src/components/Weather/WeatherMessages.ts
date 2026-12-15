@@ -10,7 +10,7 @@ export const buildWeatherMessage = (w: WeatherData): string => {
     (forecast?.some(f => typeof f.pop === "number" && f.pop >= 60) ?? false);
 
   if (/tormenta|thunder|electrica/i.test(condition)) return "⚡ Mejor moverte con cuidado: hay tormenta.";
-  if (/lluvia|rain/i.test(condition) || highRainChance) return "☔ Llevá paraguas por si acaso.";
+  if (/lluvia|llovizna|rain/i.test(condition) || highRainChance) return "☔ Llevá paraguas por si acaso.";
   if (/nieve|snow/i.test(condition)) return "❄️ Abrigate bien, va a estar helado.";
   if (/niebla|fog/i.test(condition)) return "🌫️ Manejá con cuidado, hay niebla.";
   if (/viento|wind/i.test(condition) || (typeof windKmh === "number" && windKmh >= 30)) return "💨 Día ventoso: cerrá bien la campera.";

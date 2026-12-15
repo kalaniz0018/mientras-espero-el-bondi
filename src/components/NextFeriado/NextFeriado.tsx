@@ -1,6 +1,8 @@
 import React from "react";
 import { Card } from "../UI/Card";
-import { mockFeriado } from "../../mocks/mockData";
+import { useCachedFetch } from "../../hooks/useCachedFetch";
+import { FERIADOS_CACHE_KEY, FERIADOS_TTL_MS, fetchFeriados } from "../../services/feriados";
+import { DataNotice, Loading } from "../UI/DataNotice";
 
 import { pickFeriadoIcon } from "./FeriadoIcons";
 import { buildFeriadoMessage, buildFeriadoTitle } from "./FeriadoMessages";
@@ -14,8 +16,24 @@ type NextFeriadoProps = {
 export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
   const today = atMidnight(new Date());
 
-  const data = getNextFeriadoData(mockFeriado, today);
-  if (!data) return null;
+  // Feriados reales (año actual + siguiente) de ArgentinaDatos, con caché de 1 día.
+  // La clave incluye el año para que en enero se vuelvan a pedir.
+  const { data: feriados, failed, savedAt, retry } = useCachedFetch(
+    `${FERIADOS_CACHE_KEY}-${today.getFullYear()}`,
+    FERIADOS_TTL_MS,
+    fetchFeriados
+  );
+
+  const data = feriados && feriados.length > 0 ? getNextFeriadoData(feriados, today) : null;
+  if (!data) {
+    return (
+      <div className={className}>
+        <Card title="Próximo feriado" icon="📅">
+          {failed ? <DataNotice showingCached={false} savedAt={null} onRetry={retry} /> : <Loading />}
+        </Card>
+      </div>
+    );
+  }
 
   const {
     next,
@@ -50,6 +68,7 @@ export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
   return (
     <div className={className}>
       <Card title={cardTitle} icon={icon}>
+        {failed && <DataNotice showingCached savedAt={savedAt} onRetry={retry} />}
         {/* HERO */}
         {isOngoing && isStartToday ? (
           // Día 1: banner festivo, SIN repetir el nombre (ya está en el título)
