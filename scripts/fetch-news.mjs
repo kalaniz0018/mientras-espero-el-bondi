@@ -116,7 +116,6 @@ async function youtubeFeed(handle) {
 }
 
 async function loadSource(src) {
-  const kind = src.youtube || src.channelId ? "stream" : "news";
   const tries = [];
   const attempts = [];
 
@@ -125,18 +124,20 @@ async function loadSource(src) {
     attempts.push(async () => ({
       url: `https://www.youtube.com/feeds/videos.xml?channel_id=${src.channelId}`,
     }));
+  if (src.site) attempts.push(async () => ({ url: await discoverFeed(src.site) }));
   for (const h of src.youtube ?? []) attempts.push(() => youtubeFeed(h));
-  if (src.site && !src.youtube) attempts.push(async () => ({ url: await discoverFeed(src.site) }));
 
   for (const attempt of attempts) {
     let info;
     try {
       info = await attempt();
+      const kind = info.url.includes("youtube.com/") ? "stream" : "news";
       const items = parseFeed(await getText(info.url));
       const maxAge = Date.now() - MAX_AGE_DAYS[kind] * 86_400_000;
       const fresh = items
         .filter((it) => it.title && /^https?:\/\//.test(it.url))
         .filter((it) => !it.url.includes("/shorts/")) // los Shorts de YouTube no suman
+        .filter((it) => !src.exclude || !src.exclude.test(it.url))
         .filter((it) => !it.publishedAt || Date.parse(it.publishedAt) >= maxAge)
         .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
         .slice(0, PER_SOURCE);
@@ -146,7 +147,7 @@ async function loadSource(src) {
       tries.push(`${info?.url ?? "?"} → ${err.message}`);
     }
   }
-  return { ok: false, kind, items: [], tries };
+  return { ok: false, kind: src.youtube && !src.feeds ? "stream" : "news", items: [], tries };
 }
 
 const results = await Promise.all(SOURCES.map(async (s) => ({ src: s, ...(await loadSource(s)) })));
