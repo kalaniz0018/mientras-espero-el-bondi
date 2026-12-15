@@ -66,7 +66,7 @@ export const ParaVer: React.FC<{ className?: string }> = ({ className = "" }) =>
                   target="_blank"
                   rel="noopener noreferrer"
                   draggable={false}
-                  className="flex min-h-[8.5rem] w-56 shrink-0 snap-start flex-col rounded-xl border border-gray-700/60 bg-gray-900/50 p-3 hover:border-gray-500"
+                  className="relative flex min-h-[8.5rem] w-56 shrink-0 snap-start flex-col rounded-xl border border-gray-700/60 bg-gray-900/50 p-3 hover:border-gray-500"
                 >
                   <span className="text-xs font-semibold text-emerald-300">{h.source}</span>
                   <span className="mt-1 line-clamp-3 text-sm leading-snug text-gray-100 break-words">{h.title}</span>

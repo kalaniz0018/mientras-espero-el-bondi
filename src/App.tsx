@@ -34,7 +34,7 @@ function App() {
 
           <button
             onClick={() => window.openSettings?.("config")}
-            className="sm:hidden text-2xl px-2 py-1 hover:text-white text-gray-300"
+            className="sm:hidden -mr-2 flex h-11 w-11 items-center justify-center text-2xl hover:text-white text-gray-300"
             aria-label="Abrir menú"
           >
             ☰

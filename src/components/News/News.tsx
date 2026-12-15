@@ -163,7 +163,7 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                         type="button"
                         aria-pressed={on}
                         onClick={() => elegirTema(t)}
-                        className={`relative shrink-0 snap-start rounded-full border px-3 py-1.5 text-sm transition ${on ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-gray-600 text-gray-300"}`}
+                        className={`relative min-h-[44px] shrink-0 snap-start rounded-full border px-4 text-sm transition ${on ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-gray-600 text-gray-300"}`}
                       >
                         {TOPIC_LABEL[t]}
                         {!on && temasConNuevas.has(t) && (

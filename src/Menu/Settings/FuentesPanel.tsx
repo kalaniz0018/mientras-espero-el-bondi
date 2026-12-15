@@ -28,14 +28,14 @@ const Grupo: React.FC<{
         <button
           type="button"
           onClick={() => setShown(ids, true)}
-          className="rounded-md bg-gray-700/60 px-3 py-1.5 font-semibold hover:bg-gray-700"
+          className="min-h-[44px] rounded-md bg-gray-700/60 px-4 font-semibold hover:bg-gray-700"
         >
           Todos
         </button>
         <button
           type="button"
           onClick={() => setShown(ids, false)}
-          className="rounded-md bg-gray-700/60 px-3 py-1.5 font-semibold hover:bg-gray-700"
+          className="min-h-[44px] rounded-md bg-gray-700/60 px-4 font-semibold hover:bg-gray-700"
         >
           Ninguno
         </button>
@@ -49,7 +49,7 @@ const Grupo: React.FC<{
               type="button"
               aria-pressed={on}
               onClick={() => setShown([f.id], !on)}
-              className={`rounded-full border px-3 py-1.5 text-sm transition ${
+              className={`min-h-[44px] rounded-full border px-4 text-sm transition ${
                 on
                   ? "border-emerald-400 bg-emerald-400/10 text-emerald-100"
                   : "border-gray-600 text-gray-400 line-through decoration-gray-500"
