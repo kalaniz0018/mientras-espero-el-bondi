@@ -1,194 +1,238 @@
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { Card } from "../UI/Card";
-import { mockDescuentos, type Descuento } from "../../mocks/mockDescuentos";
+import { useEffect, useRef, useState } from "react";
+import datos from "../../data/descuentos.json";
+import { Panel } from "./Panel";
+import {
+  categorias, coincide, compraParaTope, fechaCorta, guardarPreferencias, hoyEnArgentina,
+  leerPreferencias, medioDePago, pesos, sinFiltros, textoDias, vigente,
+  type Preferencias, type Promocion,
+} from "./promociones";
+import "./Descuentos.css";
 
-type Props = { className?: string };
+const catalogo: Promocion[] = datos;
+const medios = [...new Set(catalogo.map(medioDePago))].sort();
+const zonas = [...new Set(catalogo.flatMap(p => p.zonas))].sort();
 
-/* ===========================
-   Modal básico via Portal
-   - Bloquea scroll
-   - Captura clicks del backdrop
-   - Cierra con Esc
-=========================== */
-function Modal({
-  title,
-  subtitle,
-  onClose,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  // Bloquear scroll de body mientras el modal está abierto
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+const iconos = {
+  carrito: "M2 3h3l3 13h11l3-9H6M9 20a1 1 0 1 0 0 .1M18 20a1 1 0 1 0 0 .1",
+  filtros: "M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  calculo: "M5 2h14v20H5zM8 7h8m-8 5h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1",
+  enlace: "M14 3h7v7m-9 2 9-9m-12 2H3v16h16v-6",
+  verificado: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6",
+};
 
-  // Cerrar con tecla ESC
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  // Para evitar “click-through” al cerrar
-  const closeSafely = () => setTimeout(onClose, 0);
-
-  const modalUI = (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      // usamos onMouseDown (no onClick) para capturar antes
-      onMouseDown={(e) => {
-        // si el click fue en el backdrop, cerramos
-        if (e.target === e.currentTarget) {
-          e.stopPropagation();
-          closeSafely();
-        }
-      }}
-      className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-4"
-    >
-      <div
-        // detener eventos dentro del contenido
-        onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl bg-gray-900 border border-white/10 p-4 shadow-2xl"
-      >
-        <div className="flex items-center justify-between gap-3 mb-2">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-100">{title}</h3>
-            {subtitle ? (
-              <p className="text-sm text-emerald-300">{subtitle}</p>
-            ) : null}
-          </div>
-          <button
-            onClick={closeSafely}
-            onMouseDown={(e) => e.preventDefault()}
-            className="-mr-2 min-h-[44px] rounded-md px-3 text-gray-400 hover:text-gray-200 text-sm"
-          >
-            Cerrar
-          </button>
-        </div>
-
-        <div className="space-y-3 text-sm text-gray-200">{children}</div>
-      </div>
-    </div>
+function Icono({ nombre }: { nombre: keyof typeof iconos }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={iconos[nombre]} />
+    </svg>
   );
-
-  // Portal: elimina cualquier conflicto de z-index/stacking context
-  return createPortal(modalUI, document.body);
 }
 
-/* Etiqueta “pill” reutilizable */
-function Badge({ label }: { label: string }) {
+function Marca({ promo }: { promo: Promocion }) {
+  const [fallo, setFallo] = useState(false);
   return (
-    <span className="inline-flex items-center rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2 py-0.5 text-[11px] font-medium">
-      {label}
+    <span className="descuentos-marca">
+      {promo.logo && !fallo ? (
+        <img src={import.meta.env.BASE_URL + "descuentos/" + promo.logo}
+          alt="" draggable={false} onError={() => setFallo(true)} />
+      ) : <span aria-hidden="true">{promo.comercio[0]}</span>}
+      {promo.comercio}
     </span>
   );
 }
 
-/* ===========================
-   Card: Descuentos del Día
-=========================== */
-export const Descuentos: React.FC<Props> = ({ className = "" }) => {
-  const [open, setOpen] = useState<Descuento | null>(null);
+function Detalle({ promo, cerrar }: { promo: Promocion; cerrar: () => void }) {
+  const compra = compraParaTope(promo);
+  const reintegro = promo.tipo === "reintegro";
+  const campos = [
+    ["Medio de pago", medioDePago(promo)],
+    [promo.tope ? "Tope " + promo.periodo : "Tope", promo.tope ? pesos(promo.tope) : promo.periodo],
+    ["Días", textoDias(promo.dias)],
+    ["Válido hasta", fechaCorta(promo.hasta)],
+  ];
+  return (
+    <Panel cerrar={cerrar} titulo={<Marca promo={promo} />}>
+      <p className="mb-4 text-2xl font-extrabold text-green-400">{promo.porcentaje}% de {promo.tipo}</p>
+      <dl className="grid grid-cols-2 gap-2">
+        {campos.map(([nombre, valor]) => (
+          <div key={nombre} className="rounded-xl bg-white/5 p-3 text-sm">
+            <dt className="mb-1 text-slate-300">{nombre}</dt>
+            <dd className="font-semibold">{valor}</dd>
+          </div>
+        ))}
+      </dl>
+      {compra && promo.tope ? (
+        <div className="mt-3 flex items-center gap-3 rounded-xl border border-green-400/30 bg-green-400/10 p-3 text-green-400">
+          <Icono nombre="calculo" />
+          <p className="flex-1 text-sm font-semibold text-white">
+            Con una compra de <strong className="text-green-400">{pesos(compra)}</strong>{" "}
+            {reintegro ? "recibís" : "ahorrás"} <strong className="text-green-400">{pesos(promo.tope)}</strong>
+            {reintegro && " de reintegro"}.
+            <span className="block text-xs font-normal text-slate-300">Si tenés todo el tope disponible.</span>
+          </p>
+        </div>
+      ) : null}
+      <p className="mt-3 text-sm text-slate-200">{promo.condiciones[0]}</p>
+      <details className="text-sm">
+        <summary className="cursor-pointer py-3 font-semibold text-green-400">Ver condiciones</summary>
+        {promo.condiciones.slice(1).map(texto => <p className="mb-2" key={texto}>{texto}</p>)}
+        <p className="mb-2">Zona: {promo.zonas.join(", ") || "Argentina"}. Consultá puntos adheridos.</p>
+      </details>
+      <div className="mb-4 flex items-center gap-2 text-sm text-slate-300">
+        <Icono nombre="verificado" /> Verificado el {fechaCorta(promo.verificada)}
+      </div>
+      <a className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-400 font-bold text-gray-950 hover:bg-green-300"
+        href={promo.url} target="_blank" rel="noopener noreferrer">
+        Ver promoción oficial <Icono nombre="enlace" />
+      </a>
+    </Panel>
+  );
+}
+
+type PropsFiltros = {
+  valor: Preferencias;
+  guardar: (valor: Preferencias) => void;
+  cerrar: () => void;
+};
+
+function Filtros({ valor, guardar, cerrar }: PropsFiltros) {
+  const [borrador, cambiar] = useState(valor);
+  const opciones = [...new Set([...medios, ...valor.medios])];
+  return (
+    <Panel cerrar={cerrar} titulo="Mis medios">
+      <label className="mt-2 block text-sm">Ubicación
+        <select className="mt-1 block min-h-11 w-full rounded-lg bg-slate-700 px-3 text-base"
+          value={borrador.zona} onChange={e => cambiar({ ...borrador, zona: e.target.value })}>
+          <option value="">Todas las zonas</option>
+          {zonas.map(zona => <option key={zona}>{zona}</option>)}
+        </select>
+      </label>
+      <p className="my-3 text-sm text-slate-300">Elegí tus medios de pago y beneficios. Si no marcás ninguno, ves todos.</p>
+      {opciones.map(medio => (
+        <label key={medio} className="flex min-h-11 cursor-pointer items-center gap-3 border-t border-white/10 py-1 text-sm">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-green-400"
+            checked={borrador.medios.includes(medio)}
+            onChange={e => cambiar({ ...borrador, medios: e.target.checked
+              ? [...borrador.medios, medio] : borrador.medios.filter(m => m !== medio) })} />
+          {medio}
+        </label>
+      ))}
+      <div className="sticky bottom-0 flex gap-3 bg-slate-800 py-2">
+        <button type="button" className="min-h-11 text-sm text-green-400" onClick={() => cambiar(sinFiltros)}>Limpiar filtros</button>
+        <button type="button" className="min-h-11 flex-1 rounded-xl bg-green-400 font-bold text-gray-950"
+          onClick={() => guardar(borrador)}>Guardar cambios</button>
+      </div>
+    </Panel>
+  );
+}
+
+function Carrusel({ promos, abrir }: { promos: Promocion[]; abrir: (id: string) => void }) {
+  const fila = useRef<HTMLDivElement>(null);
+  const [pagina, ir] = useState(0);
+  const [puntos, setPuntos] = useState<number[]>([]);
+
+  useEffect(() => {
+    const el = fila.current!;
+    const actualizar = () => {
+      const maximo = el.scrollWidth - el.clientWidth;
+      const posiciones = Array.from(el.children, tarjeta =>
+        Math.min(maximo, (tarjeta as HTMLElement).offsetLeft));
+      setPuntos([...new Set(posiciones)]);
+    };
+    const observador = new ResizeObserver(actualizar);
+    observador.observe(el);
+    return () => observador.disconnect();
+  }, []);
 
   return (
-    <div className={className}>
-      <Card title="Descuentos del Día" icon="🛒">
-        <ul className="text-sm">
-          {mockDescuentos.map((d, idx) => (
-            <li key={d.id} className="py-2 first:pt-0 last:pb-0">
-              <div className="flex items-start gap-3 rounded-md px-2 py-2 hover:bg-white/5 transition">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-100">{d.comercio}</p>
-                  <p className="text-gray-300">{d.resumen}</p>
-                </div>
-
-                <button
-                  onClick={() => setOpen(d)}
-                  onMouseDown={(e) => e.preventDefault()} // evita “ghost click”
-                  className="-my-2 -mr-2 min-h-[44px] shrink-0 rounded-md px-3 text-emerald-300 text-sm whitespace-nowrap hover:underline"
-                  aria-label={`Ver detalle de ${d.comercio}`}
-                >
-                  Ver más
-                </button>
-              </div>
-
-              {idx < mockDescuentos.length - 1 && (
-                <div className="mt-2 h-px bg-gray-700/20" />
-              )}
-            </li>
+    <>
+      <div ref={fila} className="descuentos-fila" role="group" aria-label="Promociones"
+        onScroll={e => {
+          const x = e.currentTarget.scrollLeft;
+          ir(puntos.reduce((mejor, punto, i) => Math.abs(punto - x) < Math.abs(puntos[mejor] - x) ? i : mejor, 0));
+        }}>
+        {promos.map(p => (
+          <button type="button" className="descuentos-tarjeta" key={p.id} aria-haspopup="dialog" onClick={() => abrir(p.id)}>
+            <Marca promo={p} />
+            <span className="descuentos-beneficio"><strong>{p.porcentaje}%</strong>de {p.tipo}</span>
+            <b>{p.entidad}</b>
+            <span className="text-slate-200">{p.medio}</span>
+            <span className="descuentos-tope">{p.tope ? "Tope " + pesos(p.tope) : p.periodo === "Sin tope" ? p.periodo : "Consultar tope"}</span>
+          </button>
+        ))}
+      </div>
+      {puntos.length > 1 && (
+        <div className="descuentos-puntos">
+          {puntos.map((left, i) => (
+            <button type="button" key={left} aria-label={"Ver grupo " + (i + 1)}
+              aria-current={pagina === i} onClick={() => fila.current?.scrollTo({ left })} />
           ))}
-        </ul>
-
-        {/* Modal detallado */}
-        {open &&
-          <Modal
-            title={open.comercio}
-            subtitle={open.titulo}
-            onClose={() => setOpen(null)}
-          >
-            <div className="flex flex-wrap gap-2">
-              <Badge label="Días" />
-              <p className="text-gray-300">{open.dias.join(", ")}</p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <Badge label="Medios" />
-              <p className="text-gray-300">{open.medios.join(" • ")}</p>
-            </div>
-
-            {open.topeReintegro && (
-              <div className="flex flex-wrap gap-2">
-                <Badge label="Tope" />
-                <p className="text-gray-300">{open.topeReintegro}</p>
-              </div>
-            )}
-
-            {open.vigencia && (
-              <div className="flex flex-wrap gap-2">
-                <Badge label="Vigencia" />
-                <p className="text-gray-300">{open.vigencia}</p>
-              </div>
-            )}
-
-            {open.condiciones?.length ? (
-              <div>
-                <p className="font-medium text-emerald-300 mb-1">Condiciones</p>
-                <ul className="list-disc list-inside text-gray-300 space-y-1">
-                  {open.condiciones.map((c, i) => (
-                    <li key={i}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            {open.legalesUrl && (
-              <div>
-                <a
-                  href={open.legalesUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center text-emerald-300 hover:underline text-sm"
-                >
-                  Ver legales del comercio
-                </a>
-              </div>
-            )}
-          </Modal>
-        }
-      </Card>
-    </div>
+        </div>
+      )}
+    </>
   );
-};
+}
+
+export function Descuentos({ className = "" }: { className?: string }) {
+  const [fecha, setFecha] = useState(hoyEnArgentina);
+  const [preferencias, setPreferencias] = useState(leerPreferencias);
+  const [categoria, elegir] = useState("");
+  const [abierta, abrir] = useState("");
+  const [filtros, mostrarFiltros] = useState(false);
+  const [temporal, setTemporal] = useState(false);
+
+  useEffect(() => {
+    const actualizar = () => setFecha(hoyEnArgentina());
+    const medianoche = Date.parse(fecha + "T00:00:00-03:00") + 86400000;
+    const timer = window.setTimeout(actualizar, Math.max(0, medianoche - Date.now() + 50));
+    document.addEventListener("visibilitychange", actualizar);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", actualizar);
+    };
+  }, [fecha]);
+
+  const hoy = catalogo.filter(p => vigente(p, fecha));
+  const visibles = hoy.filter(p => coincide(p, preferencias));
+  const seleccion = categoria || visibles[0]?.categoria || categorias[0];
+  const promos = visibles.filter(p => p.categoria === seleccion);
+  const detalle = promos.find(p => p.id === abierta);
+  const filtrado = preferencias.medios.length > 0 || !!preferencias.zona;
+  const ocultas = hoy.some(p => p.categoria === seleccion);
+  const guardar = (valor: Preferencias) => {
+    setPreferencias(valor);
+    setTemporal(!guardarPreferencias(valor));
+    mostrarFiltros(false);
+    elegir(seleccion);
+  };
+
+  return (
+    <section className={"descuentos " + className} aria-label="Descuentos de hoy">
+      <div className="descuentos-titulo">
+        <h2><Icono nombre="carrito" />Descuentos de hoy</h2>
+        <button type="button" onClick={() => mostrarFiltros(true)} aria-haspopup="dialog">
+          <Icono nombre="filtros" />Mis medios{filtrado && <span aria-label="Filtros activos">●</span>}
+        </button>
+      </div>
+      <div className="descuentos-categorias" role="group" aria-label="Categorías de descuentos">
+        {categorias.map(nombre => (
+          <button type="button" key={nombre} aria-pressed={seleccion === nombre} onClick={() => elegir(nombre)}>
+            <span>{nombre}</span>
+          </button>
+        ))}
+      </div>
+      {temporal && <p role="status" className="p-2 text-xs">Los filtros se aplicaron solo para esta visita.</p>}
+      {promos.length ? (
+        <Carrusel key={promos.map(p => p.id).join(",")} promos={promos} abrir={abrir} />
+      ) : (
+        <div className="p-4 text-center text-sm text-slate-300" role="status">
+          {ocultas ? "No hay promos con estos filtros." : "Hoy no hay promos verificadas en " + seleccion + "."}
+          {ocultas && <button type="button" className="mx-auto block min-h-11 text-green-400" onClick={() => guardar(sinFiltros)}>Limpiar filtros</button>}
+        </div>
+      )}
+      {filtros && <Filtros valor={preferencias} guardar={guardar} cerrar={() => mostrarFiltros(false)} />}
+      {detalle && <Detalle promo={detalle} cerrar={() => abrir("")} />}
+    </section>
+  );
+}
