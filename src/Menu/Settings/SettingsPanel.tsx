@@ -16,12 +16,17 @@ type Props = {
 // Defaults calculados desde el registro
 function computeDefaults(): Record<WidgetId, boolean> {
   const entries = WIDGETS.map(
-    (w) => [w.id, w.defaults?.visible ?? true] as const
+    (w) => [w.id, w.defaults?.visible ?? true] as const,
   );
   return Object.fromEntries(entries) as Record<WidgetId, boolean>;
 }
 
-export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle, order, move }) => {
+export const SettingsPanel: React.FC<Props> = ({
+  visibleById,
+  toggle,
+  order,
+  move,
+}) => {
   // Borrador local (no afecta el tablero hasta “Guardar cambios”)
   const [draft, setDraft] = useState<Record<WidgetId, boolean>>(visibleById);
 
@@ -33,7 +38,7 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle, order, mov
   // Cantidad seleccionada en el borrador
   const selectedCount = useMemo(
     () => Object.values(draft).filter(Boolean).length,
-    [draft]
+    [draft],
   );
 
   // Cambiar un checkbox en el borrador
@@ -46,6 +51,9 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle, order, mov
     setDraft(computeDefaults());
   };
 
+  // Aviso "Guardado ✓" que se muestra un ratito después de guardar
+  const [guardado, setGuardado] = useState(false);
+
   // Guardar: diffs entre borrador y estado real → aplicar con toggle()
   const saveChanges = () => {
     (Object.keys(draft) as WidgetId[]).forEach((id) => {
@@ -53,7 +61,8 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle, order, mov
         toggle(id);
       }
     });
-    // Opcional: podríamos mostrar un toast o cerrar el panel desde afuera
+    setGuardado(true);
+    setTimeout(() => setGuardado(false), 2000);
   };
 
   return (
@@ -101,11 +110,13 @@ export const SettingsPanel: React.FC<Props> = ({ visibleById, toggle, order, mov
           onClick={saveChanges}
           disabled={selectedCount === 0}
           className={`w-full font-medium rounded-md py-3 sm:py-2 text-base sm:text-sm
-            ${selectedCount === 0
-              ? "bg-gray-600 text-gray-300 cursor-not-allowed"
-              : "bg-emerald-600 hover:bg-emerald-700"}`}
+            ${
+              selectedCount === 0
+                ? "bg-gray-600 text-gray-300 cursor-not-allowed"
+                : "bg-emerald-600 hover:bg-emerald-700"
+            }`}
         >
-          Guardar cambios
+          {guardado ? "Guardado ✓" : "Guardar cambios"}
         </button>
 
         <button
