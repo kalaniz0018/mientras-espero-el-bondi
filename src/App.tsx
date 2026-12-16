@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useDashboardPrefs } from "./hooks/useDashboardPrefs";
+import { useColumnas } from "./hooks/useColumnas";
 import { WIDGETS } from "./widgets/registry";
 import { Launcher } from "./Menu/Launcher";
 
@@ -9,6 +10,12 @@ function App() {
   }, []);
 
   const { visibleById, order, toggle, reset, move } = useDashboardPrefs();
+  const columnas = useColumnas();
+
+  const visibles = order.filter((id) => visibleById[id] && WIDGETS.some((w) => w.id === id));
+  const grupos = Array.from({ length: columnas }, (_, c) =>
+    visibles.filter((_, i) => i % columnas === c)
+  );
 
   const fullDate = new Date().toLocaleDateString("es-AR", {
     weekday: "long",
@@ -48,13 +55,17 @@ function App() {
             {fullDate}
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-6">
-            {order.map((id) => {
-              const widget = WIDGETS.find((w) => w.id === id);
-              if (!widget || !visibleById[id]) return null;
-              const Component = widget.component;
-              return <Component key={id} />;
-            })}
+          <div className="flex items-start gap-4">
+            {grupos.map((ids, c) => (
+              <div key={c} className="flex min-w-0 flex-1 flex-col gap-6">
+                {ids.map((id) => {
+                  const widget = WIDGETS.find((w) => w.id === id);
+                  if (!widget) return null;
+                  const Component = widget.component;
+                  return <Component key={id} />;
+                })}
+              </div>
+            ))}
           </div>
         </div>
       </main>
