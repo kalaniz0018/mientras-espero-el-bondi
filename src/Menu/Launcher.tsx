@@ -156,13 +156,3 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
   );
 };
 
-
-/* El Launcher ahora es el “contenedor general del menú”, 
-Abre y cierra el panel lateral.
-Sabe qué pestaña (config, usuario, tema, etc.) está activa.
-Decide si mostrar un solo panel (desktop) o la pantalla completa con pestañas (mobile).
-
-Launcher = el cerebro del menú.
-Los paneles (SettingsPanel, UserPanel, ThemePanel, etc.) 
-son como “pantallitas” que el launcher muestra según la pestaña elegida.
-*/
