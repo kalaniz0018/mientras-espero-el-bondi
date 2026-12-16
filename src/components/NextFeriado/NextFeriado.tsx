@@ -1,143 +1,151 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card } from "../UI/Card";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { FERIADOS_CACHE_KEY, FERIADOS_TTL_MS, fetchFeriados } from "../../services/feriados";
 import { DataNotice, Loading } from "../UI/DataNotice";
-
-import { pickFeriadoIcon } from "./FeriadoIcons";
-import { buildFeriadoMessage, buildFeriadoTitle } from "./FeriadoMessages";
-import { getNextFeriadoData } from "./FeriadoLogic";
-import { atMidnight, formatLargo } from "./FeriadoDate";
+import { getNextFeriadoData, sumarFinDeAnio } from "./FeriadoLogic";
+import { formatLargo, hoyEnArgentina } from "./FeriadoDate";
+import {
+  etapaFeriado,
+  fraseFeriado,
+  imagenFeriado,
+  temaFeriado,
+  type Etapa,
+  type TemaFeriado,
+} from "./FeriadoTemas";
+import "./NextFeriado.css";
 
 type NextFeriadoProps = {
   className?: string;
 };
 
-export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
-  const today = atMidnight(new Date());
+const TAMANIO: Record<Etapa, string> = {
+  lejos: "w-11 h-11 text-4xl",
+  cerca: "w-12 h-12 text-[2.6rem]",
+  casi: "w-14 h-14 text-5xl",
+  hoy: "w-14 h-14 text-5xl",
+};
 
-  // Feriados reales (año actual + siguiente) de ArgentinaDatos, con caché de 1 día.
-  // La clave incluye el año para que en enero se vuelvan a pedir.
+const CONFETI = [
+  { top: "0%", left: "0%", color: "bg-emerald-300", size: "w-1.5 h-1.5", delay: "0s" },
+  { top: "78%", left: "3%", color: "bg-sky-300", size: "w-1 h-1", delay: "0.6s" },
+  { top: "-6%", left: "12%", color: "bg-gray-300 dark:bg-white", size: "w-1 h-1", delay: "1.2s" },
+  { top: "96%", left: "11%", color: "bg-emerald-300", size: "w-1 h-1", delay: "1.8s" },
+  { top: "0%", right: "2%", color: "bg-sky-300", size: "w-1.5 h-1.5", delay: "0.3s" },
+  { top: "82%", right: "0%", color: "bg-emerald-300", size: "w-1 h-1", delay: "0.9s" },
+  { top: "18%", right: "12%", color: "bg-gray-300 dark:bg-white", size: "w-1 h-1", delay: "1.5s" },
+  { top: "92%", right: "10%", color: "bg-sky-300", size: "w-1 h-1", delay: "2.1s" },
+];
+
+const Ilustracion: React.FC<{ tema: TemaFeriado; etapa: Etapa }> = ({ tema, etapa }) => {
+  const [sinImagen, setSinImagen] = useState(false);
+  const brilla = tema.festivo && etapa !== "lejos";
+
+  return (
+    <div className={`relative shrink-0 flex items-center justify-center ${TAMANIO[etapa]}`}>
+      {brilla && (
+        <span
+          aria-hidden="true"
+          className="feriado-brillo absolute -inset-2 rounded-full bg-emerald-400/20 blur-md"
+        />
+      )}
+      {sinImagen ? (
+        <span aria-hidden="true" className="relative leading-none">
+          {tema.emoji}
+        </span>
+      ) : (
+        <img
+          src={imagenFeriado(tema.id)}
+          alt=""
+          onError={() => setSinImagen(true)}
+          className="relative w-full h-full object-contain"
+        />
+      )}
+    </div>
+  );
+};
+
+export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
+  const today = hoyEnArgentina();
+
   const { data: feriados, failed, savedAt, retry } = useCachedFetch(
     `${FERIADOS_CACHE_KEY}-${today.getFullYear()}`,
     FERIADOS_TTL_MS,
     fetchFeriados
   );
 
-  const data = feriados && feriados.length > 0 ? getNextFeriadoData(feriados, today) : null;
+  const data =
+    feriados && feriados.length > 0
+      ? getNextFeriadoData(sumarFinDeAnio(feriados, today.getFullYear()), today)
+      : null;
+
   if (!data) {
     return (
       <div className={className}>
-        <Card title="Próximo feriado" icon="📅">
+        <Card title="Próximo feriado" icon="🗓️">
           {failed ? <DataNotice showingCached={false} savedAt={null} onRetry={retry} /> : <Loading />}
         </Card>
       </div>
     );
   }
 
-  const {
-    next,
-    isOngoing,
-    isStartToday,
-    isLastDay,
-    durationDays,
-    hasMultipleDays,
-    daysToStart,
-    daysToEnd,
-  } = data;
-
-  // Héroe (número o banner)
-  const heroNumber = isOngoing ? daysToEnd : Math.max(1, daysToStart);
-  const heroUnit =
-    heroNumber === 1 ? (isOngoing ? "día de feriado" : "día") : (isOngoing ? "días de feriado" : "días");
-
-  const icon = pickFeriadoIcon(next.name, next.start);
-  const cardTitle = buildFeriadoTitle({ isOngoing, isStartToday, name: next.name });
-  const subMessage = buildFeriadoMessage({
-    isOngoing,
-    isStartToday,
-    isLastDay,
-    name: next.name,
-    durationDays,
-  });
-
-  // Si el título ya muestra el nombre (hoy o en curso), evitamos repetirlo en chips
-  const titleShowsName = /¡Hoy es|🎉/.test(cardTitle);
-  const showNameChip = !titleShowsName; // sólo cuando el título es “Próximo feriado”
+  const { next, isOngoing, daysToStart, durationDays } = data;
+  const tema = temaFeriado(next.name);
+  const etapa = etapaFeriado(daysToStart, isOngoing);
+  const frase = fraseFeriado(tema, etapa, daysToStart);
+  const conConfeti = tema.festivo && (etapa === "casi" || etapa === "hoy");
+  const fecha =
+    durationDays > 1
+      ? `${formatLargo(next.start)} al ${formatLargo(next.end)}`
+      : formatLargo(next.start);
 
   return (
     <div className={className}>
-      <Card title={cardTitle} icon={icon}>
+      <Card title="Próximo feriado" icon="🗓️">
         {failed && <DataNotice showingCached savedAt={savedAt} onRetry={retry} />}
-        {/* HERO */}
-        {isOngoing && isStartToday ? (
-          // Día 1: banner festivo, SIN repetir el nombre (ya está en el título)
-          <div className="mb-3 rounded-lg p-3 bg-gradient-to-r from-emerald-500/15 to-teal-500/10 border border-emerald-600/30">
-            <div className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2">
-              <span>🎉</span>
-              <span>¡Es hoy!</span>
+
+        <div className="relative flex items-center gap-3 mt-2">
+          {conConfeti && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {CONFETI.map((p, i) => (
+                <span
+                  key={i}
+                  className={`feriado-punto absolute rounded-full ${p.color} ${p.size}`}
+                  style={{ top: p.top, left: p.left, right: p.right, animationDelay: p.delay }}
+                />
+              ))}
             </div>
-            {hasMultipleDays && (
-              <p className="text-emerald-600 dark:text-emerald-400 text-sm mt-1">
-                {durationDays} {durationDays === 1 ? "día" : "días"}
+          )}
+
+          <Ilustracion key={tema.id} tema={tema} etapa={etapa} />
+
+          <div className="relative min-w-0 flex-1">
+            <p className="font-semibold leading-tight line-clamp-2">{next.name}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{fecha}</p>
+            <p className="mt-0.5 text-sm text-gray-700 dark:text-gray-300">{frase}</p>
+          </div>
+
+          <div className="relative shrink-0 text-center">
+            {etapa === "hoy" ? (
+              <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                {tema.festivo ? "¡Hoy!" : "Hoy"}
               </p>
+            ) : (
+              <>
+                <p
+                  className={`${
+                    etapa === "casi" ? "text-5xl" : "text-4xl"
+                  } font-extrabold leading-none tabular-nums text-emerald-600 dark:text-emerald-400`}
+                >
+                  {daysToStart}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {daysToStart === 1 ? "día" : "días"}
+                </p>
+              </>
             )}
           </div>
-        ) : isOngoing ? (
-          // En curso (no día 1): número grande restante
-          <div className="flex items-baseline gap-3 mb-3">
-            <span className="text-5xl sm:text-6xl font-extrabold leading-none tracking-tight">
-              {daysToEnd}
-            </span>
-            <span className="text-sm sm:text-base text-emerald-600 dark:text-emerald-400">
-              {isLastDay
-                ? "último día de feriado"
-                : daysToEnd === 1
-                ? "día de feriado restante"
-                : "días de feriado restantes"}
-            </span>
-          </div>
-        ) : (
-          // Futuro: countdown
-          <div className="flex items-baseline gap-3 mb-3">
-            <span className="text-8xl font-extrabold leading-none tracking-tight">
-              {heroNumber}
-            </span>
-            <span className="text-sm sm:text-base text-gray-600 dark:text-gray-300">
-              {heroUnit} {heroNumber === 1 ? "restante" : "restantes"}
-            </span>
-          </div>
-        )}
-
-        {/* Chips útiles (sin repetir el nombre si ya está en el título) */}
-        <div className="flex items-center gap-2 mb-2">
-          {showNameChip && (
-            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-100">
-              {next.name}
-            </span>
-          )}
-          {hasMultipleDays && (
-            <span className="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-200">
-              finde largo
-            </span>
-          )}
         </div>
-
-        {/* Mensaje humano/contextual */}
-        {subMessage && (
-          <p className="text-emerald-600 dark:text-emerald-400 text-sm mb-2">
-            {subMessage}
-          </p>
-        )}
-
-        {/* Fecha o rango */}
-        <p className="text-sm text-gray-700 dark:text-gray-300">
-          {hasMultipleDays
-            ? `${formatLargo(next.start)} – ${formatLargo(next.end)} (${durationDays} ${
-                durationDays === 1 ? "día" : "días"
-              })`
-            : formatLargo(next.start)}
-        </p>
       </Card>
     </div>
   );

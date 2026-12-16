@@ -1,0 +1,35 @@
+.feriado-punto {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feriado-brillo {
+    animation: feriado-latido 3s ease-in-out infinite;
+  }
+
+  .feriado-punto {
+    animation: feriado-titila 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes feriado-latido {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes feriado-titila {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
