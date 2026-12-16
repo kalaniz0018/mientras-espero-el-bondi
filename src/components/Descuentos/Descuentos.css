@@ -1,115 +1,61 @@
 .descuentos {
-  --menta: #4ade80;
+  --menta: theme(colors.emerald.400);
   container-type: inline-size;
   min-width: 0;
-  padding: 6px 0 12px;
-  background: #101e30;
-  color: #f8fafc;
-  border-radius: 14px;
-  align-self: start;
-  overflow: hidden;
-  box-shadow: 0 2px 6px #0002;
 }
 
-.descuentos-titulo, .descuentos-titulo h2, .descuentos-titulo button,
-.descuentos-categorias, .descuentos-marca, .descuentos-puntos {
+.descuentos > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 8px;
+}
+
+.descuentos-medios svg { width: 16px; }
+
+.descuentos-marca, .descuentos-puntos {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-}
-
-.descuentos-titulo {
-  justify-content: space-between;
-  padding-inline: 12px;
-}
-
-.descuentos-titulo h2 {
-  font-size: clamp(.94rem, 4.65cqw, 1.125rem);
-  letter-spacing: -.035em;
-  font-weight: 750;
-}
-
-.descuentos-titulo button, .descuentos-titulo svg {
-  color: var(--menta);
-}
-
-.descuentos-titulo button {
-  min-height: 44px;
-  font-weight: 600;
-  font-size: .82rem;
-  gap: 4px;
-}
-
-.descuentos-titulo button svg { width: 17px; }
-.descuentos-titulo button span { font-size: 9px; }
-
-.descuentos-categorias, .descuentos-fila {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-}
-
-.descuentos-categorias::-webkit-scrollbar, .descuentos-fila::-webkit-scrollbar { display: none; }
-
-.descuentos-categorias {
-  margin-inline: 11px;
-  gap: 5px;
-}
-
-.descuentos-categorias button {
-  min-height: 44px;
-  flex: 1 0 auto;
-  scroll-snap-align: start;
-}
-
-.descuentos-categorias span {
-  display: block;
-  padding: 7px 9px;
-  font-size: .813rem;
-  border-radius: 24px;
-  background: #213248;
-}
-
-.descuentos-categorias [aria-pressed=true] span {
-  color: #05291b;
-  background: var(--menta);
-  font-weight: 700;
 }
 
 .descuentos-fila {
   position: relative;
   display: flex;
-  gap: 9px;
-  margin: 6px 0 0 11px;
-  padding-right: 11px;
+  gap: 8px;
+  margin-top: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
 }
 
+.descuentos-fila::-webkit-scrollbar { display: none; }
+
 .descuentos-tarjeta {
-  flex: 0 0 max(148px, 42cqw);
+  flex: 1 0 max(140px, 45%);
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   scroll-snap-align: start;
-  background: linear-gradient(140deg, #203349, #19293d);
-  border: 1px solid #ffffff0e;
-  border-radius: 14px;
-  padding: 9px 8px 8px;
-  font-size: .81rem;
+  background: theme(colors.gray.900 / 40%);
+  border: 1px solid theme(colors.gray.700);
+  border-radius: 12px;
+  padding: 12px 8px;
+  font-size: .875rem;
   line-height: 1.3;
-  letter-spacing: -.02em;
 }
 
-.descuentos-tarjeta:only-child { flex-grow: 1; }
-.descuentos-tarjeta:active { background: #2a415b; }
+.descuentos-tarjeta:active { background: theme(colors.gray.700); }
 .descuentos button:focus-visible { outline: 2px solid var(--menta); outline-offset: -2px; }
 
 .descuentos-marca {
   font-weight: 700;
-  justify-content: center;
-  font-size: .93rem;
-  letter-spacing: -.03em;
+  font-size: .875rem;
 }
 
 .descuentos-marca img, .descuentos-marca span {
@@ -119,14 +65,14 @@
   background: white;
   border-radius: 7px;
   padding: 2px;
-  color: #13233a;
+  color: theme(colors.gray.900);
   text-align: center;
 }
 
 .descuentos-beneficio {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--menta);
-  margin: 5px 0 4px;
+  margin: 10px 0 8px;
   font-size: .87rem;
 }
 
@@ -137,17 +83,16 @@
   letter-spacing: -.045em;
 }
 
-.descuentos-tarjeta b { font-size: .9rem; }
+.descuentos-tarjeta b { font-weight: 600; }
 .descuentos-tope {
   font-weight: 700;
-  margin-top: 7px;
-  padding-top: 6px;
-  border-top: 1px dashed #7890a9;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed theme(colors.gray.600);
 }
 
 .descuentos-puntos {
   margin: 0 auto -12px;
-  justify-content: center;
   overflow-x: auto;
   scrollbar-width: none;
   gap: 0;
@@ -165,7 +110,7 @@
   height: 8px;
   width: 8px;
   border-radius: 8px;
-  background: #586d85;
+  background: theme(colors.gray.500);
 }
 
 .descuentos-puntos [aria-current=true]::before { background: var(--menta); }
@@ -176,14 +121,14 @@
   max-width: 100%;
   max-height: 92vh;
   max-height: 92dvh;
-  background: #1e293b;
+  background: theme(colors.gray.800);
   color: white;
   border-radius: 24px 24px 0 0;
   overscroll-behavior: contain;
   color-scheme: dark;
 }
 
-.descuentos-panel::backdrop { background: #020617a8; backdrop-filter: blur(5px); }
+.descuentos-panel::backdrop { background: theme(colors.gray.950 / 65%); backdrop-filter: blur(5px); }
 .descuentos-panel .descuentos-marca { font-size: 1.25rem; gap: 10px; }
 .descuentos-panel img { height: 40px; width: 42px; }
 @media (min-width: 640px) {
@@ -196,8 +141,9 @@
 @media (prefers-reduced-motion: reduce) {
   .descuentos-fila { scroll-behavior: auto; }
 }
-@container (max-width: 320px) {
-  .descuentos-titulo h2 svg { display: none; }
-  .descuentos-titulo button { font-size: .76rem; }
-  .descuentos-titulo { padding-inline: 9px; }
+@container (max-width: 22rem) {
+  .descuentos-medios { font-size: .75rem; }
+  .descuentos-tarjeta .descuentos-marca { font-size: .8125rem; gap: 4px; }
+  .descuentos-tarjeta img { width: 26px; height: 26px; }
+  .descuentos-medios svg { display: none; }
 }
