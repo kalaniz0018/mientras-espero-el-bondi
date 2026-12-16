@@ -13,7 +13,7 @@ const LOCATION = {
   lon: -58.3816,
 };
 
-export const CLIMA_CACHE_KEY = "clima-caba";
+export const CLIMA_CACHE_KEY = "clima-caba@v2";
 export const CLIMA_TTL_MS = 15 * 60_000;
 
 type OpenMeteoResponse = {

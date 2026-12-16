@@ -11,20 +11,21 @@ export const ConsejoClima: React.FC<{ horas?: HoraClima[] }> = ({ horas }) => {
 
   return (
     <div className="flex items-center gap-3 mb-2">
-      {mostrarImagen && (
-        <img
-          key={consejo.id}
-          src={imagenConsejo(consejo.id)}
-          alt=""
-          width={48}
-          height={48}
-          onError={() => setSinImagen(consejo.id)}
-          className="shrink-0 w-12 h-12 object-contain"
-        />
-      )}
+      {mostrarImagen &&
+        React.createElement("img", {
+          key: consejo.id,
+          src: imagenConsejo(consejo.id),
+          alt: "",
+          width: 48,
+          height: 48,
+          onError: () => setSinImagen(consejo.id),
+          className: "shrink-0 w-12 h-12 object-contain",
+        })}
       <div className="min-w-0">
         <p className="text-sm font-semibold leading-snug">{consejo.frase}</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{consejo.razon}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {consejo.razon}
+        </p>
       </div>
     </div>
   );
