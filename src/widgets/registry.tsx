@@ -33,7 +33,7 @@ export type WidgetDef = {
 // Registro único de widgets
 export const WIDGETS: WidgetDef[] = [
    { id: "dolar", label: "Cotización del Dólar", component: Dolar },
-  { id: "inflacion", label: "Inflación y alquiler", component: Inflacion },
+  { id: "inflacion", label: "Inflación", component: Inflacion },
   { id: "feriado", label: "Próximo Feriado", component: NextFeriado },
   { id: "horoscopo", label: "Horóscopo", component: Horoscopo },
   { id: "clima", label: "Clima", component: Weather },

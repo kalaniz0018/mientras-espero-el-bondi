@@ -37,7 +37,7 @@ export const Inflacion: React.FC<{ className?: string }> = ({
 
   return (
     <div className={className}>
-      <Card title="Inflación y alquiler" icon="📈">
+      <Card title="Inflación" icon="📈">
         {remote.failed && (
           <DataNotice
             showingCached={!!dato}
@@ -65,14 +65,6 @@ export const Inflacion: React.FC<{ className?: string }> = ({
             </p>
           </>
         )}
-
-        <p className="mt-4 text-sm text-gray-300">Tu alquiler</p>
-        <button
-          type="button"
-          className="mt-2 h-12 w-full rounded-lg bg-green-400 font-bold text-gray-900 transition hover:bg-green-300 focus:outline-none focus:ring-2 focus:ring-green-400/50"
-        >
-          Calcular mi ajuste
-        </button>
 
         <p className="mt-3 text-center text-xs text-gray-500">Fuente: INDEC</p>
       </Card>
