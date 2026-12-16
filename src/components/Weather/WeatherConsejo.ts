@@ -43,7 +43,10 @@ const ahoraEnArgentina = () => {
     hourCycle: "h23",
   }).formatToParts(new Date());
   const v = (tipo: string) => p.find((x) => x.type === tipo)?.value ?? "00";
-  return { dia: `${v("year")}-${v("month")}-${v("day")}`, hora: Number(v("hour")) };
+  return {
+    dia: `${v("year")}-${v("month")}-${v("day")}`,
+    hora: Number(v("hour")),
+  };
 };
 
 const sumarUnDia = (dia: string) => {
@@ -85,7 +88,11 @@ const tramo = (horas: HoraClima[], cumple: (h: HoraClima) => boolean) => {
   if (inicio === -1) return null;
   let fin = inicio;
   while (fin + 1 < horas.length && cumple(horas[fin + 1])) fin++;
-  return { desde: horaDe(horas[inicio]), hasta: horaDe(horas[fin]) + 1, horas: horas.slice(inicio, fin + 1) };
+  return {
+    desde: horaDe(horas[inicio]),
+    hasta: horaDe(horas[fin]) + 1,
+    horas: horas.slice(inicio, fin + 1),
+  };
 };
 
 const elegir = (horas: HoraClima[], horaActual: number | null): Consejo => {
@@ -183,10 +190,21 @@ const elegir = (horas: HoraClima[], horaActual: number | null): Consejo => {
   };
 };
 
-const paraManiana = (c: Consejo): Consejo => {
+const DIAS = [
+  "Domingo",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+];
+
+const paraManiana = (c: Consejo, dia: string): Consejo => {
+  const nombre = DIAS[new Date(`${dia}T12:00:00Z`).getUTCDay()];
   const frase = c.frase.startsWith("Hoy ")
-    ? c.frase.replace("Hoy ", "Mañana ")
-    : `Mañana, ${c.frase.charAt(0).toLowerCase()}${c.frase.slice(1)}`;
+    ? c.frase.replace("Hoy ", `${nombre} `)
+    : `${nombre}, ${c.frase.charAt(0).toLowerCase()}${c.frase.slice(1)}`;
   return { ...c, frase };
 };
 
@@ -196,13 +214,17 @@ export const consejoDelMomento = (horas?: HoraClima[]): Consejo | null => {
 
   if (hora >= UMBRALES.horaManiana) {
     const maniana = sumarUnDia(dia);
-    const deManiana = horas.filter((h) => h.t.startsWith(maniana) && horaDe(h) >= 6);
+    const deManiana = horas.filter(
+      (h) => h.t.startsWith(maniana) && horaDe(h) >= 6,
+    );
     if (deManiana.length === 0) return null;
-    return paraManiana(elegir(deManiana, null));
+    return paraManiana(elegir(deManiana, null), maniana);
   }
 
   const desdeAhora = `${dia}T${String(hora).padStart(2, "0")}`;
-  const restoDeHoy = horas.filter((h) => h.t.startsWith(dia) && h.t.slice(0, 13) >= desdeAhora);
+  const restoDeHoy = horas.filter(
+    (h) => h.t.startsWith(dia) && h.t.slice(0, 13) >= desdeAhora,
+  );
   if (restoDeHoy.length === 0) return null;
   return elegir(restoDeHoy, hora);
 };
