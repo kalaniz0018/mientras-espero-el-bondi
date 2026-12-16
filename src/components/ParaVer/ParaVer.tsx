@@ -1,51 +1,92 @@
-// src/components/ParaVer/ParaVer.tsx
-// "Para ver": lo último de los canales de streaming, en tarjetas que se deslizan
-// de costado. Cada tarjeta abre el video en el canal original. Sin miniaturas,
-// sin reproducir nada acá: solo canal, título y hace cuánto.
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Card } from "../UI/Card";
 import { DataNotice, Loading } from "../UI/DataNotice";
-import { ChipScroller } from "../UI/ChipScroller";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { useFuentes } from "../../hooks/useFuentes";
-import { NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias, type Headline } from "../../services/noticias";
+import {
+  NOTICIAS_CACHE_KEY,
+  NOTICIAS_TTL_MS,
+  fetchNoticias,
+  type Headline,
+} from "../../services/noticias";
 import { cuando } from "../../services/resumen";
 
 const FIRST = 5;
 const STEP = 5;
 
-/** Primero el video más nuevo de cada canal, después el segundo de cada uno, y así. */
 function mezclarPorCanal(items: Headline[]): Headline[] {
   const porCanal = new Map<string, Headline[]>();
-  const byDate = (a: Headline, b: Headline) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
+  const byDate = (a: Headline, b: Headline) =>
+    (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
   for (const h of [...items].sort(byDate)) {
     porCanal.set(h.sourceId, [...(porCanal.get(h.sourceId) ?? []), h]);
   }
   const listas = [...porCanal.values()];
   const out: Headline[] = [];
   for (let ronda = 0; listas.some((l) => l.length > ronda); ronda++) {
-    out.push(...listas.map((l) => l[ronda]).filter(Boolean).sort(byDate));
+    out.push(
+      ...listas
+        .map((l) => l[ronda])
+        .filter(Boolean)
+        .sort(byDate),
+    );
   }
   return out;
 }
 
-export const ParaVer: React.FC<{ className?: string }> = ({ className = "" }) => {
-  const remote = useCachedFetch(NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias);
+export const ParaVer: React.FC<{ className?: string }> = ({
+  className = "",
+}) => {
+  const remote = useCachedFetch(
+    NOTICIAS_CACHE_KEY,
+    NOTICIAS_TTL_MS,
+    fetchNoticias,
+  );
   const { hidden } = useFuentes();
   const [shown, setShown] = useState(FIRST);
 
   const videos = useMemo(
-    () => mezclarPorCanal((remote.data?.watch ?? []).filter((h) => !hidden.includes(h.sourceId))),
-    [remote.data, hidden]
+    () =>
+      mezclarPorCanal(
+        (remote.data?.watch ?? []).filter((h) => !hidden.includes(h.sourceId)),
+      ),
+    [remote.data, hidden],
   );
   const visibles = videos.slice(0, shown);
   const quedan = videos.length - visibles.length;
+  const fila = useRef<HTMLDivElement>(null);
+  const [actual, setActual] = useState(0);
+  const [alFinal, setAlFinal] = useState(false);
+
+  const paso = () => {
+    const primera = fila.current?.firstElementChild as HTMLElement | null;
+    return primera ? primera.offsetWidth + 12 : 0;
+  };
+
+  const alDeslizar = () => {
+    const el = fila.current;
+    if (!el || !paso()) return;
+    const fin = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    setAlFinal(fin);
+    setActual(
+      fin
+        ? visibles.length - 1
+        : Math.min(Math.round(el.scrollLeft / paso()), visibles.length - 1),
+    );
+  };
+
+  const mover = (dir: 1 | -1) =>
+    fila.current?.scrollBy({ left: dir * paso(), behavior: "smooth" });
 
   return (
     <div className={className}>
       <Card title="Para ver" icon="📺">
         {remote.failed && (
-          <DataNotice showingCached={!!remote.data} savedAt={remote.savedAt} onRetry={remote.retry} />
+          <DataNotice
+            showingCached={!!remote.data}
+            savedAt={remote.savedAt}
+            onRetry={remote.retry}
+          />
         )}
         {!remote.data && !remote.failed && <Loading />}
         {remote.data && videos.length === 0 && (
@@ -57,35 +98,86 @@ export const ParaVer: React.FC<{ className?: string }> = ({ className = "" }) =>
         )}
         {videos.length > 0 && (
           <>
-            <p className="text-xs text-gray-400">Lo último de los canales de streaming</p>
-            <ChipScroller label="Videos" className="mt-3" step={250}>
-              {visibles.map((h) => (
-                <a
-                  key={h.url}
-                  href={h.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  draggable={false}
-                  className="relative flex min-h-[8.5rem] w-56 shrink-0 snap-start flex-col rounded-xl border border-gray-700/60 bg-gray-900/50 p-3 hover:border-gray-500"
-                >
-                  <span className="text-xs font-semibold text-emerald-300">{h.source}</span>
-                  <span className="mt-1 line-clamp-3 text-sm leading-snug text-gray-100 break-words">{h.title}</span>
-                  <span className="mt-auto pt-2 text-xs text-gray-400">
-                    {cuando(h.publishedAt) ?? ""} <span aria-hidden>↗</span>
-                    <span className="sr-only">(abre el video en otra pestaña)</span>
-                  </span>
-                </a>
-              ))}
-              {quedan > 0 && (
+            <p className="text-xs text-gray-400">
+              Lo último de los canales de streaming
+            </p>
+            <div className="relative mt-3">
+              <div
+                ref={fila}
+                onScroll={alDeslizar}
+                role="group"
+                aria-label="Videos"
+                className="relative -mx-1 flex snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {visibles.map((h) => (
+                  <div
+                    key={h.url}
+                    className="relative flex w-[85%] shrink-0 snap-start snap-always flex-col rounded-xl border border-gray-700/60 bg-gray-900/50 p-3 sm:w-64"
+                  >
+                    <span className="text-xs text-gray-400">
+                      <span className="font-semibold text-emerald-300">
+                        {h.source}
+                      </span>
+                      {cuando(h.publishedAt)
+                        ? ` · ${cuando(h.publishedAt)}`
+                        : ""}
+                    </span>
+                    <span className="mb-3 mt-1 text-sm leading-snug text-gray-100 break-words">
+                      {h.title}
+                    </span>
+                    <a
+                      href={h.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      draggable={false}
+                      aria-label={`Ver "${h.title}" en ${h.source} (abre en otra pestaña)`}
+                      className="mt-auto inline-flex min-h-[44px] items-center justify-center self-start rounded-lg bg-emerald-500/15 px-5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                    >
+                      Ver ▶
+                    </a>
+                  </div>
+                ))}
+                {quedan > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShown((n) => n + STEP)}
+                    className="flex w-28 shrink-0 snap-start items-center justify-center rounded-xl border border-dashed border-gray-600 text-sm font-semibold text-emerald-400 hover:bg-white/5"
+                  >
+                    Ver {Math.min(STEP, quedan)} más
+                  </button>
+                )}
+              </div>
+              {actual > 0 && (
                 <button
                   type="button"
-                  onClick={() => setShown((n) => n + STEP)}
-                  className="flex w-28 shrink-0 snap-start items-center justify-center rounded-xl border border-dashed border-gray-600 text-sm font-semibold text-emerald-400 hover:bg-white/5"
+                  aria-label="Ver anteriores"
+                  onClick={() => mover(-1)}
+                  className="absolute inset-y-0 left-0 hidden w-11 items-center justify-start bg-gradient-to-r from-gray-800 via-gray-800/90 to-transparent pl-0.5 text-lg text-gray-300 sm:flex"
                 >
-                  Ver {Math.min(STEP, quedan)} más
+                  ‹
                 </button>
               )}
-            </ChipScroller>
+              {!alFinal && (
+                <button
+                  type="button"
+                  aria-label="Ver más"
+                  onClick={() => mover(1)}
+                  className="absolute inset-y-0 right-0 hidden w-11 items-center justify-end bg-gradient-to-l from-gray-800 via-gray-800/90 to-transparent pr-0.5 text-lg text-gray-300 sm:flex"
+                >
+                  ›
+                </button>
+              )}
+            </div>
+            {visibles.length > 1 && (
+              <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
+                {visibles.map((h, i) => (
+                  <span
+                    key={h.url}
+                    className={`h-2 w-2 rounded-full ${i === actual ? "bg-emerald-400" : "bg-gray-600"}`}
+                  />
+                ))}
+              </div>
+            )}
           </>
         )}
       </Card>
