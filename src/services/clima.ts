@@ -2,12 +2,19 @@
 // Clima de Buenos Aires desde Open-Meteo (https://open-meteo.com), pública y sin clave.
 // Devuelve el mismo formato "crudo" que usaban los mocks, así el widget no cambia.
 import { getJson } from "../hooks/useCachedFetch";
-import type { RawWeatherData, Daypart } from "../components/Weather/WeatherTypes";
+import type {
+  RawWeatherData,
+  Daypart,
+} from "../components/Weather/WeatherTypes";
 
-const LOCATION = { name: "Ciudad de Buenos Aires", lat: -34.6037, lon: -58.3816 };
+const LOCATION = {
+  name: "Ciudad de Buenos Aires",
+  lat: -34.6037,
+  lon: -58.3816,
+};
 
 export const CLIMA_CACHE_KEY = "clima-caba";
-export const CLIMA_TTL_MS = 15 * 60_000; // 15 minutos
+export const CLIMA_TTL_MS = 15 * 60_000;
 
 type OpenMeteoResponse = {
   current: {
@@ -19,9 +26,13 @@ type OpenMeteoResponse = {
     is_day: number;
   };
   hourly: {
-    time: string[]; // "YYYY-MM-DDTHH:mm" en hora de Buenos Aires
+    time: string[];
     temperature_2m: number[];
     precipitation_probability: (number | null)[];
+    weather_code: (number | null)[];
+    uv_index: (number | null)[];
+    apparent_temperature: (number | null)[];
+    wind_gusts_10m: (number | null)[];
   };
   daily: {
     uv_index_max: (number | null)[];
@@ -33,15 +44,10 @@ const URL =
   "https://api.open-meteo.com/v1/forecast" +
   `?latitude=${LOCATION.lat}&longitude=${LOCATION.lon}` +
   "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
-  "&hourly=temperature_2m,precipitation_probability" +
+  "&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,apparent_temperature,wind_gusts_10m" +
   "&daily=uv_index_max,precipitation_probability_max" +
-  "&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=1&wind_speed_unit=kmh";
+  "&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=2&wind_speed_unit=kmh";
 
-/**
- * Código WMO -> texto en castellano.
- * Las palabras clave (soleado, nublado, lluvia, tormenta, niebla, nieve)
- * son las que ya usan WeatherIcons y WeatherMessages.
- */
 export function describeWeatherCode(code: number, isDay = true): string {
   if (code === 0) return isDay ? "Soleado" : "Despejado";
   if (code === 1 || code === 2) return "Parcialmente nublado";
@@ -64,12 +70,14 @@ const DAYPARTS: Array<{ period: Daypart; from: number; to: number }> = [
 
 export async function fetchClima(signal: AbortSignal): Promise<RawWeatherData> {
   const r = await getJson<OpenMeteoResponse>(URL, signal);
-  if (!r?.current || !r?.hourly?.time) throw new Error("Respuesta inesperada de Open-Meteo");
+  if (!r?.current || !r?.hourly?.time)
+    throw new Error("Respuesta inesperada de Open-Meteo");
 
+  const hoy = r.hourly.time[0]?.slice(0, 10);
   const forecast = DAYPARTS.map(({ period, from, to }) => {
     const idx = r.hourly.time
-      .map((t, i) => ({ h: Number(t.slice(11, 13)), i }))
-      .filter(({ h }) => h >= from && h < to)
+      .map((t, i) => ({ d: t.slice(0, 10), h: Number(t.slice(11, 13)), i }))
+      .filter(({ d, h }) => d === hoy && h >= from && h < to)
       .map(({ i }) => i);
     if (idx.length === 0) return null;
     const temps = idx.map((i) => r.hourly.temperature_2m[i]);
@@ -88,11 +96,22 @@ export async function fetchClima(signal: AbortSignal): Promise<RawWeatherData> {
     location: LOCATION.name,
     temperature: r.current.temperature_2m,
     feelsLike: r.current.apparent_temperature,
-    condition: describeWeatherCode(r.current.weather_code, r.current.is_day === 1),
+    condition: describeWeatherCode(
+      r.current.weather_code,
+      r.current.is_day === 1,
+    ),
     precipitationProb: r.daily?.precipitation_probability_max?.[0] ?? undefined,
     windKmh: r.current.wind_speed_10m,
     uvIndex: r.daily?.uv_index_max?.[0] ?? undefined,
     humidity: r.current.relative_humidity_2m,
     forecast,
+    hours: r.hourly.time.map((t, i) => ({
+      t,
+      pop: r.hourly.precipitation_probability[i] ?? undefined,
+      code: r.hourly.weather_code?.[i] ?? undefined,
+      uv: r.hourly.uv_index?.[i] ?? undefined,
+      feels: r.hourly.apparent_temperature?.[i] ?? undefined,
+      gust: r.hourly.wind_gusts_10m?.[i] ?? undefined,
+    })),
   };
 }

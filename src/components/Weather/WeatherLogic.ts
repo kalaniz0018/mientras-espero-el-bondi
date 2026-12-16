@@ -1,5 +1,5 @@
-// src/components/Weather/WeatherLogic.ts
 import type {
+  HoraClima,
   RawWeatherData,
   WeatherData,
   WeatherForecastItem,
@@ -25,11 +25,11 @@ export const normalizeWeather = (raw: RawWeatherData): WeatherData => {
             min: toNum(f.min),
             max: toNum(f.max),
             pop: f.pop !== undefined ? toNum(f.pop) : undefined,
-          })
+          }),
         )
         .filter((f) => !Number.isNaN(f.min) && !Number.isNaN(f.max))
         .sort(
-          (a, b) => ORDER.indexOf(a.period) - ORDER.indexOf(b.period) // ← orden garantizado
+          (a, b) => ORDER.indexOf(a.period) - ORDER.indexOf(b.period), // ← orden garantizado
         )
     : undefined;
 
@@ -46,5 +46,6 @@ export const normalizeWeather = (raw: RawWeatherData): WeatherData => {
     uvIndex: raw.uvIndex !== undefined ? toNum(raw.uvIndex) : undefined,
     humidity: raw.humidity !== undefined ? toNum(raw.humidity) : undefined,
     forecast,
+    hours: Array.isArray(raw.hours) ? (raw.hours as HoraClima[]) : undefined,
   };
 };
