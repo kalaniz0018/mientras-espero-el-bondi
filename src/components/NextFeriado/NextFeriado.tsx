@@ -104,7 +104,7 @@ export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
       <Card title="Próximo feriado" icon="🗓️">
         {failed && <DataNotice showingCached savedAt={savedAt} onRetry={retry} />}
 
-        <div className="relative flex items-center gap-3 mt-2">
+        <div className="relative flex items-center gap-3 mt-2 sm:mt-0">
           {conConfeti && (
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
               {CONFETI.map((p, i) => (
@@ -122,7 +122,7 @@ export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
           <div className="relative min-w-0 flex-1">
             <p className="font-semibold leading-tight line-clamp-2">{next.name}</p>
             <p className="text-sm text-gray-500 dark:text-gray-400">{fecha}</p>
-            <p className="mt-0.5 text-sm text-gray-700 dark:text-gray-300">{frase}</p>
+            <p className="mt-0.5 sm:mt-0 text-sm text-gray-700 dark:text-gray-300">{frase}</p>
           </div>
 
           <div className="relative shrink-0 text-center">
