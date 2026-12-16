@@ -38,7 +38,7 @@ function Marca({ promo }: { promo: Promocion }) {
         <img src={import.meta.env.BASE_URL + "descuentos/" + promo.logo}
           alt="" draggable={false} onError={() => setFallo(true)} />
       ) : <span aria-hidden="true">{promo.comercio[0]}</span>}
-      {promo.comercio}
+      <span>{promo.comercio}</span>
     </span>
   );
 }
@@ -216,7 +216,7 @@ export function Descuentos({ className = "" }: { className?: string }) {
           <Icono nombre="filtros" />Mis medios{filtrado && <span aria-label="Filtros activos" className="text-xs">●</span>}
         </button>
         <div className="mt-2 w-full min-w-0">
-          <ChipScroller label="Categorías de descuentos" className="mt-0">
+          <ChipScroller label="Categorías de descuentos" className="descuentos-categorias mt-0">
             {categorias.map(nombre => (
               <button key={nombre} type="button" aria-pressed={seleccion === nombre} onClick={() => elegir(nombre)}
                 className="min-h-[44px] shrink-0 snap-start rounded-full border border-gray-600 px-4 text-sm text-gray-300 transition aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/10 aria-pressed:text-emerald-200">
