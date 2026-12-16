@@ -56,7 +56,7 @@ const Hecho: React.FC<{ item: Efemeride; hoy: Date }> = ({ item, hoy }) => (
           aria-hidden="true"
           className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-sm font-bold text-emerald-700 transition group-hover:bg-emerald-100 dark:bg-emerald-400/15 dark:text-emerald-300 dark:group-hover:bg-emerald-400/25"
         >
-          ↗
+                    &#8599;&#xFE0E;
         </span>
       </a>
     )}
