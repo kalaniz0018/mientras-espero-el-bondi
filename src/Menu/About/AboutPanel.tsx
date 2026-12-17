@@ -1,12 +1,44 @@
 import React from "react";
 
+const POR_QUE_EXISTE = "Acá va por qué existe la app. Escribilo vos.";
+
+const FUENTES = [
+  { dato: "Dólar", fuente: "DolarAPI" },
+  { dato: "Feriados e inflación", fuente: "ArgentinaDatos" },
+  { dato: "Clima", fuente: "Open-Meteo" },
+  { dato: "Efemérides", fuente: "Wikipedia" },
+  { dato: "Noticias", fuente: "Los medios, desde sus feeds públicos" },
+  { dato: "Para ver", fuente: "Los canales de YouTube de cada streaming" },
+  { dato: "Descuentos", fuente: "Cargados a mano" },
+];
+
 export const AboutPanel: React.FC = () => (
-  <div className="p-4 text-gray-100 text-sm">
-    <p>
-      <strong>Mientras Espero el Bondi</strong> — proyecto personal 🚌
-    </p>
-    <p className="text-gray-400 text-xs mt-2">
-      Versión 1.0 — Desarrollado con ❤️ por Karina Alaniz
-    </p>
+  <div className="space-y-6 p-4 text-sm text-gray-100">
+    <section className="space-y-2">
+      <p className="text-base font-semibold">
+        Todo lo que te importa. En lo que tarda en llegar el bondi.
+      </p>
+      <p className="text-gray-300">{POR_QUE_EXISTE}</p>
+    </section>
+
+    <section className="space-y-2">
+      <h3 className="font-semibold">De dónde salen los datos</h3>
+      <ul className="space-y-1 text-gray-300">
+        {FUENTES.map((f) => (
+          <li key={f.dato}>
+            <span className="text-gray-100">{f.dato}:</span> {f.fuente}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section className="space-y-2">
+      <h3 className="font-semibold">Qué se guarda en tu celu</h3>
+      <p className="text-gray-300">
+        Tus preferencias, lo que anotás en "Para hoy" y algunos datos para que
+        la app cargue rápido. Todo queda en este navegador. No hay cuenta ni
+        login, y no nos llega nada.
+      </p>
+    </section>
   </div>
 );

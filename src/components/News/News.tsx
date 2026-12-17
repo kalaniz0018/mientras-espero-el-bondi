@@ -1,12 +1,3 @@
-// src/components/News/News.tsx
-// "Tu resumen de hoy": todo lo que te importa, en lo que tarda en llegar el bondi.
-//
-// - Siempre hay un tema elegido (abre en el último que miraste; la primera vez, Economía).
-// - Arranca con 3 historias y "Ver más" suma de a poco. Nada de scroll infinito.
-// - Puntito verde en lo nuevo desde tu última visita.
-// - "Empezar" recorre las mejores historias del tema, una por pantalla.
-// Solo se muestra nombre del medio + titular + enlace al original. Sin fotos,
-// sin texto copiado, sin etiquetas políticas. El streaming está en su propio widget.
 import React, { useMemo, useRef, useState } from "react";
 import { Card } from "../UI/Card";
 import { DataNotice, Loading } from "../UI/DataNotice";
@@ -16,7 +7,12 @@ import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { useVisitas } from "../../hooks/useVisitas";
 import { useFuentes } from "../../hooks/useFuentes";
 import { useTemas } from "../../hooks/useTemas";
-import { NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias, type TopicId } from "../../services/noticias";
+import {
+  NOTICIAS_CACHE_KEY,
+  NOTICIAS_TTL_MS,
+  fetchNoticias,
+  type TopicId,
+} from "../../services/noticias";
 import {
   RESUMEN_MAX,
   TOPIC_LABEL,
@@ -34,7 +30,8 @@ const LIST_FIRST = 3; // historias visibles de entrada
 const LIST_STEP = 3; // cuántas más suma cada "Ver más"
 const LIST_MAX = 15; // tope: esto no es un scroll infinito
 
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+const plural = (n: number, uno: string, varios: string) =>
+  `${n} ${n === 1 ? uno : varios}`;
 
 const StoryRow: React.FC<{
   r: Ranked;
@@ -56,9 +53,14 @@ const StoryRow: React.FC<{
         className={`w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${dim ? "opacity-60" : ""}`}
       >
         <span className="flex items-start gap-2">
-          <span className="min-w-0 flex-1 font-semibold leading-snug break-words">{s.title}</span>
+          <span className="min-w-0 flex-1 font-semibold leading-snug break-words">
+            {s.title}
+          </span>
           {nueva && (
-            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400" title={etiqueta}>
+            <span
+              className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"
+              title={etiqueta}
+            >
               <span className="sr-only">{etiqueta}</span>
             </span>
           )}
@@ -78,7 +80,11 @@ const StoryRow: React.FC<{
 };
 
 export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
-  const remote = useCachedFetch(NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias);
+  const remote = useCachedFetch(
+    NOTICIAS_CACHE_KEY,
+    NOTICIAS_TTL_MS,
+    fetchNoticias,
+  );
   const visitas = useVisitas();
   const fuentes = useFuentes();
   const temas = useTemas();
@@ -89,10 +95,14 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   const raw = remote.data;
   const tema = temas.actual;
   // Solo los medios que activaste en Configuración.
-  const stories = useMemo(() => (raw ? filtrarFuentes(raw.stories, fuentes.hidden) : []), [raw, fuentes.hidden]);
+  const stories = useMemo(
+    () => (raw ? filtrarFuentes(raw.stories, fuentes.hidden) : []),
+    [raw, fuentes.hidden],
+  );
   const ranked = useMemo(
-    () => (tema ? rankStories(stories, [tema], visitas.statusOf, Date.now()) : []),
-    [stories, tema, visitas.statusOf]
+    () =>
+      tema ? rankStories(stories, [tema], visitas.statusOf, Date.now()) : [],
+    [stories, tema, visitas.statusOf],
   );
   const picked = useMemo(() => pickResumen(ranked, RESUMEN_MAX), [ranked]);
   const showStatus = visitas.hasHistory;
@@ -104,19 +114,28 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   const order = useMemo(
     () =>
       [...rankedRef.current]
-        .sort((a, b) => Number(a.status === "vista") - Number(b.status === "vista"))
+        .sort(
+          (a, b) => Number(a.status === "vista") - Number(b.status === "vista"),
+        )
         .map((r) => r.story.id),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [stories, tema]
+    [stories, tema],
   );
   const byId = new Map(ranked.map((r) => [r.story.id, r]));
   const all = order.map((id) => byId.get(id)).filter((r): r is Ranked => !!r);
   const listTotal = Math.min(all.length, LIST_MAX);
   const list = all.slice(0, Math.min(shownCount, listTotal));
 
-  const medios = raw?.sources.filter((s) => s.ok && s.kind === "news" && !fuentes.hidden.includes(s.id)).length ?? 0;
+  const medios =
+    raw?.sources.filter(
+      (s) => s.ok && s.kind === "news" && !fuentes.hidden.includes(s.id),
+    ).length ?? 0;
   const updated = raw?.generatedAt
-    ? new Date(raw.generatedAt).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })
+    ? new Date(raw.generatedAt).toLocaleTimeString("es-AR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })
     : null;
 
   // Temas con algo nuevo (para el puntito en la ficha)
@@ -138,7 +157,13 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   return (
     <div className={className}>
       <Card title="Tu resumen de hoy" icon="📰">
-        {remote.failed && <DataNotice showingCached={!!raw} savedAt={remote.savedAt} onRetry={remote.retry} />}
+        {remote.failed && (
+          <DataNotice
+            showingCached={!!raw}
+            savedAt={remote.savedAt}
+            onRetry={remote.retry}
+          />
+        )}
         {!raw && !remote.failed && <Loading />}
 
         {raw && (
@@ -150,7 +175,9 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
             )}
 
             {temas.visibles.length === 0 ? (
-              <p className="px-2 py-6 text-sm text-gray-400">No elegiste ningún tema. Podés elegirlos en Configuración.</p>
+              <p className="px-2 py-6 text-sm text-gray-400">
+                No elegiste ningún tema. Podés elegirlos en Configuración.
+              </p>
             ) : (
               <>
                 {/* Temas: siempre hay uno elegido */}
@@ -167,7 +194,10 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                       >
                         {TOPIC_LABEL[t]}
                         {!on && temasConNuevas.has(t) && (
-                          <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
+                          <span
+                            className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400"
+                            aria-hidden
+                          />
                         )}
                       </button>
                     );
@@ -213,7 +243,8 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                     onClick={() => setResumenOpen(true)}
                     className="mt-3 w-full rounded-xl bg-emerald-500 py-3 font-semibold text-gray-950 hover:bg-emerald-400"
                   >
-                    Empezar · {plural(picked.length, "historia", "historias")} de {TOPIC_LABEL[tema]}
+                    Empezar · {plural(picked.length, "historia", "historias")}{" "}
+                    de {TOPIC_LABEL[tema]}
                   </button>
                 )}
               </>

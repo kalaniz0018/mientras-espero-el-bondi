@@ -1,4 +1,3 @@
-// src/components/Weather/Weather.tsx
 import React from "react";
 import { Card } from "../UI/Card";
 import { normalizeWeather } from "./WeatherLogic";
@@ -50,7 +49,6 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
           <span className="text-sm font-semibold">{data.location}</span>
         </div>
 
-        {/* Temp principal */}
         <div className="flex items-baseline gap-2 mb-1">
           <span className="text-3xl font-extrabold leading-none">
             {Math.round(data.temperature)}°C
@@ -62,13 +60,11 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
           )}
         </div>
 
-        {/* Condición como pill */}
         <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-100 mb-2">
           {data.condition}
         </div>
         <ConsejoClima horas={data.hours} />
-        {/* Pronóstico en chips */}
-        {/* Pronóstico: mañana / tarde / noche, uno por línea */}
+
         {data.forecast && data.forecast.length > 0 && (
           <div className="flex flex-col gap-2 mb-2">
             {data.forecast.map((f, idx) => {
@@ -88,7 +84,6 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
                   {showPop && (
                     <>
                       <span className="mx-1">•</span>
-                      {/* texto neutral: precip. (no “lluvia” fijo) */}
                       <span>{Math.round(f.pop!)}% precip.</span>
                     </>
                   )}

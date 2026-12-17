@@ -1,6 +1,3 @@
-// src/services/clima.ts
-// Clima de Buenos Aires desde Open-Meteo (https://open-meteo.com), pública y sin clave.
-// Devuelve el mismo formato "crudo" que usaban los mocks, así el widget no cambia.
 import { getJson } from "../hooks/useCachedFetch";
 import type {
   RawWeatherData,

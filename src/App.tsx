@@ -3,6 +3,7 @@ import { useDashboardPrefs } from "./hooks/useDashboardPrefs";
 import { useColumnas } from "./hooks/useColumnas";
 import { WIDGETS } from "./widgets/registry";
 import { Launcher } from "./Menu/Launcher";
+import { SECCIONES } from "./Menu/secciones";
 
 function App() {
   useEffect(() => {
@@ -12,9 +13,11 @@ function App() {
   const { visibleById, order, toggle, reset, move } = useDashboardPrefs();
   const columnas = useColumnas();
 
-  const visibles = order.filter((id) => visibleById[id] && WIDGETS.some((w) => w.id === id));
+  const visibles = order.filter(
+    (id) => visibleById[id] && WIDGETS.some((w) => w.id === id),
+  );
   const grupos = Array.from({ length: columnas }, (_, c) =>
-    visibles.filter((_, i) => i % columnas === c)
+    visibles.filter((_, i) => i % columnas === c),
   );
 
   const fullDate = new Date().toLocaleDateString("es-AR", {
@@ -32,11 +35,17 @@ function App() {
             Mientras espero el 🚌
           </div>
 
-        <nav className="hidden sm:flex items-center gap-6 text-sm">
-            <button onClick={() => window.openSettings?.("config")} className="hover:text-emerald-400 transition">Config</button>
-            <button onClick={() => window.openSettings?.("user")} className="hover:text-emerald-400 transition">Usuario</button>
-            <button onClick={() => window.openSettings?.("theme")} className="hover:text-emerald-400 transition">Tema</button>
-            <button onClick={() => window.openSettings?.("about")} className="hover:text-emerald-400 transition">Acerca</button>
+          <nav className="hidden sm:flex items-center gap-6 text-sm">
+            {SECCIONES.map(({ id, corto, Icono }) => (
+              <button
+                key={id}
+                onClick={() => window.openSettings?.(id)}
+                className="flex min-h-[44px] items-center gap-1.5 hover:text-emerald-400 transition"
+              >
+                <Icono className="h-4 w-4" />
+                {corto}
+              </button>
+            ))}
           </nav>
 
           <button
@@ -70,7 +79,13 @@ function App() {
         </div>
       </main>
 
-      <Launcher visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
+      <Launcher
+        visibleById={visibleById}
+        toggle={toggle}
+        reset={reset}
+        order={order}
+        move={move}
+      />
     </div>
   );
 }

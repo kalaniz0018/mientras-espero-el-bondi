@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { SettingsPanel } from "./Settings/SettingsPanel";
-import { UserPanel } from "./User/UserPanel";
-import { ThemePanel } from "./Theme/Theme";
 import { AboutPanel } from "./About/AboutPanel";
+import { ContactoPanel } from "./Contacto/ContactoPanel";
+import { SECCIONES, type Panel } from "./secciones";
 import { type WidgetId } from "../widgets/registry";
-
-type Panel = "config" | "user" | "theme" | "about";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
@@ -21,7 +19,13 @@ declare global {
   }
 }
 
-export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, move }) => {
+export const Launcher: React.FC<Props> = ({
+  visibleById,
+  toggle,
+  reset,
+  order,
+  move,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<Panel>("config");
   const [isMobile, setIsMobile] = useState(false);
@@ -35,7 +39,8 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
   }, []);
 
   useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+    const handleEsc = (e: KeyboardEvent) =>
+      e.key === "Escape" && setIsOpen(false);
     window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
   }, []);
@@ -52,6 +57,8 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
 
   if (!isOpen) return null;
 
+  const titulo = SECCIONES.find((s) => s.id === activePanel)?.titulo ?? "Menú";
+
   return (
     <>
       <div
@@ -63,15 +70,7 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
       {!isMobile && (
         <div className="fixed top-0 right-0 h-full w-80 bg-gray-800 text-gray-100 z-50 shadow-lg flex flex-col">
           <div className="flex items-center justify-between px-4 py-4 border-b border-gray-700">
-            <h2 className="font-semibold text-lg capitalize">
-              {activePanel === "config"
-                ? "Configuración"
-                : activePanel === "user"
-                ? "Usuario"
-                : activePanel === "theme"
-                ? "Apariencia"
-                : "Acerca de"}
-            </h2>
+            <h2 className="font-semibold text-lg capitalize">{titulo}</h2>
             <button
               onClick={() => setIsOpen(false)}
               aria-label="Cerrar menú"
@@ -83,16 +82,20 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
 
           <div className="flex-1 min-h-0 overflow-y-auto">
             {activePanel === "config" && (
-              <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
+              <SettingsPanel
+                visibleById={visibleById}
+                toggle={toggle}
+                reset={reset}
+                order={order}
+                move={move}
+              />
             )}
-            {activePanel === "user" && <UserPanel />}
-            {activePanel === "theme" && <ThemePanel />}
             {activePanel === "about" && <AboutPanel />}
+            {activePanel === "contacto" && <ContactoPanel />}
           </div>
         </div>
       )}
 
-      {/* Mobile: pantalla completa con pestañas arriba, cómodas para el pulgar */}
       {isMobile && (
         <div
           role="dialog"
@@ -101,15 +104,7 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
           className="fixed inset-0 bg-gray-800 text-gray-100 z-50 flex flex-col"
         >
           <div className="flex items-center justify-between pl-4 pr-2 py-2 border-b border-gray-700">
-            <h2 className="font-semibold text-lg">
-              {activePanel === "config"
-                ? "Configuración"
-                : activePanel === "user"
-                ? "Usuario"
-                : activePanel === "theme"
-                ? "Apariencia"
-                : "Acerca de"}
-            </h2>
+            <h2 className="font-semibold text-lg">{titulo}</h2>
             <button
               onClick={() => setIsOpen(false)}
               aria-label="Cerrar menú"
@@ -119,40 +114,42 @@ export const Launcher: React.FC<Props> = ({ visibleById, toggle, reset, order, m
             </button>
           </div>
 
-          <nav className="grid grid-cols-4 gap-1 border-b border-gray-700 px-2 py-2" aria-label="Secciones del menú">
-            {(["config", "user", "theme", "about"] as Panel[]).map((tab) => (
+          <nav
+            className="grid grid-cols-3 gap-1 border-b border-gray-700 px-2 py-2"
+            aria-label="Secciones del menú"
+          >
+            {SECCIONES.map(({ id, corto, Icono }) => (
               <button
-                key={tab}
-                onClick={() => setActivePanel(tab)}
-                aria-current={activePanel === tab ? "page" : undefined}
-                className={`min-h-[44px] rounded-lg px-1 text-sm font-medium transition ${
-                  activePanel === tab
+                key={id}
+                onClick={() => setActivePanel(id)}
+                aria-current={activePanel === id ? "page" : undefined}
+                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-medium transition ${
+                  activePanel === id
                     ? "bg-emerald-600 text-white"
                     : "text-gray-300 hover:bg-gray-700"
                 }`}
               >
-                {tab === "config"
-                  ? "Config"
-                  : tab === "user"
-                  ? "Usuario"
-                  : tab === "theme"
-                  ? "Tema"
-                  : "Acerca"}
+                <Icono className="h-4 w-4 shrink-0" />
+                {corto}
               </button>
             ))}
           </nav>
 
           <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
             {activePanel === "config" && (
-              <SettingsPanel visibleById={visibleById} toggle={toggle} reset={reset} order={order} move={move} />
+              <SettingsPanel
+                visibleById={visibleById}
+                toggle={toggle}
+                reset={reset}
+                order={order}
+                move={move}
+              />
             )}
-            {activePanel === "user" && <UserPanel />}
-            {activePanel === "theme" && <ThemePanel />}
             {activePanel === "about" && <AboutPanel />}
+            {activePanel === "contacto" && <ContactoPanel />}
           </main>
         </div>
       )}
     </>
   );
 };
-
