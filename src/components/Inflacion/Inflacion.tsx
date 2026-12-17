@@ -66,7 +66,7 @@ export const Inflacion: React.FC<{ className?: string }> = ({
           </>
         )}
 
-        <p className="mt-3 text-center text-xs text-gray-500">Fuente: INDEC</p>
+        <p className="mt-3 text-center text-xs text-gray-400">Fuente: INDEC</p>
       </Card>
     </div>
   );

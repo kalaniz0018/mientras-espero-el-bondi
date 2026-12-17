@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Card } from "../UI/Card";
+import { suave } from "../UI/suave";
 import { DataNotice, Loading } from "../UI/DataNotice";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { useFuentes } from "../../hooks/useFuentes";
@@ -76,7 +77,7 @@ export const ParaVer: React.FC<{ className?: string }> = ({
   };
 
   const mover = (dir: 1 | -1) =>
-    fila.current?.scrollBy({ left: dir * paso(), behavior: "smooth" });
+    fila.current?.scrollBy({ left: dir * paso(), behavior: suave() });
 
   return (
     <div className={className}>

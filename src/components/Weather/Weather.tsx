@@ -92,7 +92,7 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
             })}
           </div>
         )}
-        <p className="text-[11px] text-gray-400 dark:text-gray-500">
+        <p className="text-[11px] text-gray-500 dark:text-gray-400">
           Datos: Open-Meteo
         </p>
       </Card>

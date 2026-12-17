@@ -113,7 +113,7 @@ export const SettingsPanel: React.FC<Props> = ({
             ${
               selectedCount === 0
                 ? "bg-gray-600 text-gray-300 cursor-not-allowed"
-                : "bg-emerald-600 hover:bg-emerald-700"
+                : "bg-emerald-700 hover:bg-emerald-800"
             }`}
         >
           {guardado ? "Guardado ✓" : "Guardar cambios"}

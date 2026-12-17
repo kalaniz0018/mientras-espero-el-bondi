@@ -125,7 +125,7 @@ export const Launcher: React.FC<Props> = ({
                 aria-current={activePanel === id ? "page" : undefined}
                 className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-medium transition ${
                   activePanel === id
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-emerald-700 text-white"
                     : "text-gray-300 hover:bg-gray-700"
                 }`}
               >

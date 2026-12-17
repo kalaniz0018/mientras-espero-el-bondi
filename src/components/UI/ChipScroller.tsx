@@ -2,6 +2,7 @@
 // Fila que se desliza de costado (fichas, tarjetas). Funciona con el dedo,
 // con la rueda del mouse y arrastrando. Flechas y degradé avisan que hay más.
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { suave } from "./suave";
 
 /**
  * Fichas en una fila que se desliza de costado: con el dedo, con la rueda del mouse
@@ -44,7 +45,7 @@ export const ChipScroller: React.FC<{ children: React.ReactNode; label: string; 
     };
   }, [update]);
 
-  const scrollBy = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * step, behavior: "smooth" });
+  const scrollBy = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * step, behavior: suave() });
 
   return (
     <div className={`relative ${className}`}>

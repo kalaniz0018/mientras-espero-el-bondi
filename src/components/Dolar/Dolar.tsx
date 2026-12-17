@@ -49,7 +49,7 @@ const Precio: React.FC<{
 }> = ({ label, value, chico }) => (
   <div className="min-w-0 text-center">
     <div
-      className={chico ? "text-[11px] text-gray-500" : "text-xs text-gray-400"}
+      className={chico ? "text-[11px] text-gray-400" : "text-xs text-gray-400"}
     >
       {label}
     </div>

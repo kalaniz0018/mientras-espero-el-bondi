@@ -41,5 +41,5 @@ export const DataNotice: React.FC<DataNoticeProps> = ({ showingCached, savedAt, 
 
 /** Texto gris de "Cargando…" para el primer pedido sin caché */
 export const Loading: React.FC = () => (
-  <div className="text-sm text-gray-500 dark:text-gray-400 animate-pulse">Cargando…</div>
+  <div className="text-sm text-gray-500 dark:text-gray-400 motion-safe:animate-pulse">Cargando…</div>
 );

@@ -58,16 +58,15 @@ const StoryRow: React.FC<{
           </span>
           {nueva && (
             <span
+              aria-hidden
               className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"
-              title={etiqueta}
-            >
-              <span className="sr-only">{etiqueta}</span>
-            </span>
+            />
           )}
         </span>
         <span className="mt-1 block text-xs text-gray-400">
           {s.items.length > 1 ? coverageText(s) : s.items[0].source}
           {cuando(s.lastAt) && <> · {cuando(s.lastAt)}</>}
+          {nueva && <span className="font-semibold text-emerald-300"> · {etiqueta}</span>}
         </span>
       </button>
       {open && (
@@ -194,10 +193,13 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                       >
                         {TOPIC_LABEL[t]}
                         {!on && temasConNuevas.has(t) && (
-                          <span
-                            className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400"
-                            aria-hidden
-                          />
+                          <>
+                            <span
+                              className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400"
+                              aria-hidden
+                            />
+                            <span className="sr-only">, con novedades</span>
+                          </>
                         )}
                       </button>
                     );

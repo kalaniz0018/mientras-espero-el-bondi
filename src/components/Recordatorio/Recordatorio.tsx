@@ -213,7 +213,7 @@ const Fila: React.FC<{
         <span
           className={`shrink-0 rounded-md px-2 py-1 text-sm font-semibold tabular-nums ${
             item.hecho
-              ? "bg-gray-700/50 text-gray-500"
+              ? "bg-gray-700/50 text-gray-400"
               : "bg-gray-700 text-gray-100"
           }`}
         >
@@ -362,7 +362,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({
 
         {pendientes.length > 0 && (
           <div className="mt-3 border-t border-gray-700 pt-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-400">
               Pendientes de ayer
             </h3>
             <ul>{pendientes.map((i) => fila("pendientes", i, true))}</ul>
