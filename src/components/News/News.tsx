@@ -50,7 +50,7 @@ const StoryRow: React.FC<{
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={`w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${dim ? "opacity-60" : ""}`}
+        className={`w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${dim ? "text-gray-300" : ""}`}
       >
         <span className="flex items-start gap-2">
           <span className="min-w-0 flex-1 font-semibold leading-snug break-words">
@@ -58,16 +58,15 @@ const StoryRow: React.FC<{
           </span>
           {nueva && (
             <span
+              aria-hidden
               className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"
-              title={etiqueta}
-            >
-              <span className="sr-only">{etiqueta}</span>
-            </span>
+            />
           )}
         </span>
         <span className="mt-1 block text-xs text-gray-400">
           {s.items.length > 1 ? coverageText(s) : s.items[0].source}
           {cuando(s.lastAt) && <> · {cuando(s.lastAt)}</>}
+          {nueva && <span className="font-semibold text-emerald-300"> · {etiqueta}</span>}
         </span>
       </button>
       {open && (
@@ -194,10 +193,13 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                       >
                         {TOPIC_LABEL[t]}
                         {!on && temasConNuevas.has(t) && (
-                          <span
-                            className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400"
-                            aria-hidden
-                          />
+                          <>
+                            <span
+                              className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-400"
+                              aria-hidden
+                            />
+                            <span className="sr-only">, con novedades</span>
+                          </>
                         )}
                       </button>
                     );

@@ -12,7 +12,7 @@ export const ContactoPanel: React.FC = () => (
     <p>¿Encontraste un problema o tenés una idea? Contanos.</p>
     <a
       href={enlace}
-      className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 font-semibold text-white hover:bg-emerald-500"
+      className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800"
     >
       <IconoContacto />
       Escribinos

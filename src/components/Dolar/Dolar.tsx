@@ -49,15 +49,15 @@ const Precio: React.FC<{
 }> = ({ label, value, chico }) => (
   <div className="min-w-0 text-center">
     <div
-      className={chico ? "text-[11px] text-gray-500" : "text-xs text-gray-400"}
+      className={chico ? "text-[0.6875rem] text-gray-400" : "text-xs text-gray-400"}
     >
       {label}
     </div>
     <div
       className={
         chico
-          ? "whitespace-nowrap text-sm font-semibold tabular-nums text-gray-300"
-          : "whitespace-nowrap font-bold tabular-nums leading-tight text-[length:clamp(0.85rem,5.4cqi,1.5rem)]"
+          ? "whitespace-nowrap text-[length:min(0.875rem,4.6cqi)] font-semibold tabular-nums text-gray-300"
+          : "whitespace-nowrap font-bold tabular-nums leading-tight text-[length:clamp(13.6px,5.4cqi,1.5rem)]"
       }
     >
       {value == null ? "–" : formatARS(value)}
@@ -95,7 +95,7 @@ const Secundario: React.FC<{
 }> = ({ rate, soloVenta, className = "" }) => (
   <div className={`flex flex-col items-center ${className}`}>
     <div className="flex items-center gap-1.5">
-      <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[11px] font-semibold text-gray-300">
+      <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-300">
         {rate.name}
       </span>
       <Variacion value={rate.changePct} className="text-xs" />
