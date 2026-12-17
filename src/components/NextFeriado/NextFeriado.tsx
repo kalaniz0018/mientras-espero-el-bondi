@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { Card } from "../UI/Card";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
-import { FERIADOS_CACHE_KEY, FERIADOS_TTL_MS, fetchFeriados } from "../../services/feriados";
+import {
+  FERIADOS_CACHE_KEY,
+  FERIADOS_TTL_MS,
+  fetchFeriados,
+} from "../../services/feriados";
 import { DataNotice, Loading } from "../UI/DataNotice";
 import { getNextFeriadoData, sumarFinDeAnio } from "./FeriadoLogic";
 import { formatLargo, hoyEnArgentina } from "./FeriadoDate";
@@ -27,22 +31,75 @@ const TAMANIO: Record<Etapa, string> = {
 };
 
 const CONFETI = [
-  { top: "0%", left: "0%", color: "bg-emerald-300", size: "w-1.5 h-1.5", delay: "0s" },
-  { top: "78%", left: "3%", color: "bg-sky-300", size: "w-1 h-1", delay: "0.6s" },
-  { top: "-6%", left: "12%", color: "bg-gray-300 dark:bg-white", size: "w-1 h-1", delay: "1.2s" },
-  { top: "96%", left: "11%", color: "bg-emerald-300", size: "w-1 h-1", delay: "1.8s" },
-  { top: "0%", right: "2%", color: "bg-sky-300", size: "w-1.5 h-1.5", delay: "0.3s" },
-  { top: "82%", right: "0%", color: "bg-emerald-300", size: "w-1 h-1", delay: "0.9s" },
-  { top: "18%", right: "12%", color: "bg-gray-300 dark:bg-white", size: "w-1 h-1", delay: "1.5s" },
-  { top: "92%", right: "10%", color: "bg-sky-300", size: "w-1 h-1", delay: "2.1s" },
+  {
+    top: "0%",
+    left: "0%",
+    color: "bg-emerald-300",
+    size: "w-1.5 h-1.5",
+    delay: "0s",
+  },
+  {
+    top: "78%",
+    left: "3%",
+    color: "bg-sky-300",
+    size: "w-1 h-1",
+    delay: "0.6s",
+  },
+  {
+    top: "-6%",
+    left: "12%",
+    color: "bg-gray-300 dark:bg-white",
+    size: "w-1 h-1",
+    delay: "1.2s",
+  },
+  {
+    top: "96%",
+    left: "11%",
+    color: "bg-emerald-300",
+    size: "w-1 h-1",
+    delay: "1.8s",
+  },
+  {
+    top: "0%",
+    right: "2%",
+    color: "bg-sky-300",
+    size: "w-1.5 h-1.5",
+    delay: "0.3s",
+  },
+  {
+    top: "82%",
+    right: "0%",
+    color: "bg-emerald-300",
+    size: "w-1 h-1",
+    delay: "0.9s",
+  },
+  {
+    top: "18%",
+    right: "12%",
+    color: "bg-gray-300 dark:bg-white",
+    size: "w-1 h-1",
+    delay: "1.5s",
+  },
+  {
+    top: "92%",
+    right: "10%",
+    color: "bg-sky-300",
+    size: "w-1 h-1",
+    delay: "2.1s",
+  },
 ];
 
-const Ilustracion: React.FC<{ tema: TemaFeriado; etapa: Etapa }> = ({ tema, etapa }) => {
+const Ilustracion: React.FC<{ tema: TemaFeriado; etapa: Etapa }> = ({
+  tema,
+  etapa,
+}) => {
   const [sinImagen, setSinImagen] = useState(false);
   const brilla = tema.festivo && etapa !== "lejos";
 
   return (
-    <div className={`relative shrink-0 flex items-center justify-center ${TAMANIO[etapa]}`}>
+    <div
+      className={`relative shrink-0 flex items-center justify-center ${TAMANIO[etapa]}`}
+    >
       {brilla && (
         <span
           aria-hidden="true"
@@ -68,10 +125,15 @@ const Ilustracion: React.FC<{ tema: TemaFeriado; etapa: Etapa }> = ({ tema, etap
 export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
   const today = hoyEnArgentina();
 
-  const { data: feriados, failed, savedAt, retry } = useCachedFetch(
+  const {
+    data: feriados,
+    failed,
+    savedAt,
+    retry,
+  } = useCachedFetch(
     `${FERIADOS_CACHE_KEY}-${today.getFullYear()}`,
     FERIADOS_TTL_MS,
-    fetchFeriados
+    fetchFeriados,
   );
 
   const data =
@@ -83,7 +145,11 @@ export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
     return (
       <div className={className}>
         <Card title="Próximo feriado" icon="🗓️">
-          {failed ? <DataNotice showingCached={false} savedAt={null} onRetry={retry} /> : <Loading />}
+          {failed ? (
+            <DataNotice showingCached={false} savedAt={null} onRetry={retry} />
+          ) : (
+            <Loading />
+          )}
         </Card>
       </div>
     );
@@ -102,16 +168,26 @@ export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
   return (
     <div className={className}>
       <Card title="Próximo feriado" icon="🗓️">
-        {failed && <DataNotice showingCached savedAt={savedAt} onRetry={retry} />}
+        {failed && (
+          <DataNotice showingCached savedAt={savedAt} onRetry={retry} />
+        )}
 
         <div className="relative flex items-center gap-3 mt-2 sm:mt-0">
           {conConfeti && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+            >
               {CONFETI.map((p, i) => (
                 <span
                   key={i}
                   className={`feriado-punto absolute rounded-full ${p.color} ${p.size}`}
-                  style={{ top: p.top, left: p.left, right: p.right, animationDelay: p.delay }}
+                  style={{
+                    top: p.top,
+                    left: p.left,
+                    right: p.right,
+                    animationDelay: p.delay,
+                  }}
                 />
               ))}
             </div>
@@ -120,9 +196,13 @@ export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
           <Ilustracion key={tema.id} tema={tema} etapa={etapa} />
 
           <div className="relative min-w-0 flex-1">
-            <p className="font-semibold leading-tight line-clamp-2">{next.name}</p>
+            <p className="font-semibold leading-tight line-clamp-2">
+              {next.name}
+            </p>
             <p className="text-sm text-gray-500 dark:text-gray-400">{fecha}</p>
-            <p className="mt-0.5 sm:mt-0 text-sm text-gray-700 dark:text-gray-300">{frase}</p>
+            <p className="mt-0.5 sm:mt-0 text-sm text-gray-700 dark:text-gray-300">
+              {frase}
+            </p>
           </div>
 
           <div className="relative shrink-0 text-center">
@@ -134,12 +214,12 @@ export const NextFeriado: React.FC<NextFeriadoProps> = ({ className = "" }) => {
               <>
                 <p
                   className={`${
-                    etapa === "casi" ? "text-5xl" : "text-4xl"
+                    etapa === "casi" ? "text-7xl" : "text-6xl"
                   } font-extrabold leading-none tabular-nums text-emerald-600 dark:text-emerald-400`}
                 >
                   {daysToStart}
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-300">
                   {daysToStart === 1 ? "día" : "días"}
                 </p>
               </>
