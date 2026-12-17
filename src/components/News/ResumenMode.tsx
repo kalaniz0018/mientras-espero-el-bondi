@@ -134,7 +134,7 @@ export const ResumenMode: React.FC<Props> = ({ picked, showStatus, onSeen, onClo
                 </span>
                 <StatusBadge status={r.status} show={showStatus && r.status !== "nueva"} />
               </div>
-              <h2 className="mt-2 text-[22px] font-bold leading-tight break-words">{r.story.title}</h2>
+              <h2 className="mt-2 text-[1.375rem] font-bold leading-tight break-words">{r.story.title}</h2>
               <p className="mt-3 text-sm text-gray-400">
                 {r.story.items.length > 1 ? "Cubren: " : "Lo publicó "}
                 <span className="text-gray-200">{coverageText(r.story)}</span>

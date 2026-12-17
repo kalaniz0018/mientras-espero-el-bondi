@@ -9,13 +9,13 @@ export const StatusBadge: React.FC<{ status: StoryStatus; show: boolean }> = ({ 
   if (!show) return null;
   if (status === "nueva")
     return (
-      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">Nueva</span>
+      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-300">Nueva</span>
     );
   if (status === "actualizada")
     return (
-      <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300">Actualizada</span>
+      <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-sky-300">Actualizada</span>
     );
-  return <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[11px] font-medium text-gray-400">Vista</span>;
+  return <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[0.6875rem] font-medium text-gray-400">Vista</span>;
 };
 
 /**
@@ -43,9 +43,9 @@ export const ComoLoCuenta: React.FC<{
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-medium text-gray-400">
                   {h.source}
-                  {cuando(h.publishedAt) && <span className="opacity-70"> · {cuando(h.publishedAt)}</span>}
+                  {cuando(h.publishedAt) && <span> · {cuando(h.publishedAt)}</span>}
                 </span>
-                <span className="mt-0.5 block text-[15px] leading-snug text-gray-100 break-words">{h.title}</span>
+                <span className="mt-0.5 block text-[0.9375rem] leading-snug text-gray-100 break-words">{h.title}</span>
               </span>
               <span aria-hidden className="mt-4 shrink-0 text-gray-500">
                 ↗

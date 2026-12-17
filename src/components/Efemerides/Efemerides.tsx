@@ -36,7 +36,7 @@ const Hecho: React.FC<{ item: Efemeride; hoy: Date }> = ({ item, hoy }) => (
           {formatearAnio(item.year)}
         </span>
         <span className="text-gray-500 dark:text-gray-400">{haceCuanto(item.year, hoy)}</span>
-        <span className="rounded-full bg-gray-100 px-1.5 py-px text-[11px] text-gray-600 dark:bg-gray-700/60 dark:text-gray-300">
+        <span className="rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] text-gray-600 dark:bg-gray-700/60 dark:text-gray-300">
           {item.categoria}
         </span>
       </p>

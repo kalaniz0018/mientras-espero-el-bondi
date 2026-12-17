@@ -4,6 +4,7 @@ import { WIDGETS, type WidgetId } from "../../widgets/registry";
 import { FuentesPanel } from "./FuentesPanel";
 import { TemasPanel } from "./TemasPanel";
 import { OrderButtons } from "./OrderButtons";
+import { LetraPanel } from "./LetraPanel";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
@@ -67,6 +68,7 @@ export const SettingsPanel: React.FC<Props> = ({
 
   return (
     <div className="p-4 text-gray-100">
+      <LetraPanel />
       <p className="text-gray-400 mb-3 text-base sm:text-sm">
         Elegí qué widgets mostrar. Con las flechas cambiás el orden.
       </p>

@@ -50,7 +50,7 @@ const StoryRow: React.FC<{
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={`w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${dim ? "opacity-60" : ""}`}
+        className={`w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${dim ? "text-gray-300" : ""}`}
       >
         <span className="flex items-start gap-2">
           <span className="min-w-0 flex-1 font-semibold leading-snug break-words">

@@ -205,7 +205,7 @@ const Fila: React.FC<{
         onClick={onEditar}
         className={`min-h-[44px] min-w-0 flex-1 break-words py-2 text-left transition-colors duration-300 ${
           chica ? "text-sm" : "text-base"
-        } ${item.hecho ? "text-gray-500 line-through" : chica ? "text-gray-400" : "text-gray-100"}`}
+        } ${item.hecho ? "text-gray-400 line-through" : chica ? "text-gray-400" : "text-gray-100"}`}
       >
         {item.texto}
       </button>
@@ -330,7 +330,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({
             placeholder="Escribí algo para hoy…"
             maxLength={120}
             aria-label="Nuevo ítem para hoy"
-            className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-white placeholder-gray-500 outline-none focus:border-emerald-400"
+            className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-white placeholder-gray-400 outline-none focus:border-emerald-400"
           />
           <HoraChip valor={hora} onChange={setHora} />
           <button
