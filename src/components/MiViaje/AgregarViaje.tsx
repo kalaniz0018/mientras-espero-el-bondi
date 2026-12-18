@@ -378,7 +378,7 @@ export const AgregarViaje: React.FC<{
                     className={`mt-2 text-sm ${error ? "font-semibold text-red-300" : "text-gray-400"}`}
                   >
                     {lleno
-                      ? "Ya elegiste 3. Quitá uno para agregar otro."
+                      ? `Ya elegiste ${MAX_FAVORITOS}. Quitá uno para agregar otro.`
                       : error || "Escribí el número o elegí una línea."}
                   </p>
 

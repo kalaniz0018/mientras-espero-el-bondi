@@ -21,7 +21,7 @@ export type EstadoViaje = {
   actualizado: number;
 };
 
-export const MAX_FAVORITOS = 3;
+export const MAX_FAVORITOS = 4;
 
 export const nombreFavorito = (f: Favorito) =>
   f.tipo === "subte"
