@@ -1,20 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Card } from "../UI/Card";
 import { MoreButton } from "../UI/MoreButton";
+import { etiquetaFecha, hoyISO } from "./fechaPendiente";
 
-type Item = { id: string; texto: string; hora: string; hecho: boolean };
+type Item = {
+  id: string;
+  texto: string;
+  hora: string;
+  hecho: boolean;
+  origen?: string;
+};
 type Guardado = { fecha: string; items: Item[]; pendientes: Item[] };
 type Lista = "items" | "pendientes";
 
 const KEY = "meeb:parahoy";
 const VISIBLES = 8;
-
-const hoyISO = () => {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
-};
 
 const nuevoId = () =>
   Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -26,14 +26,18 @@ const esItem = (x: unknown): x is Item => {
     typeof i.id === "string" &&
     typeof i.texto === "string" &&
     typeof i.hora === "string" &&
-    typeof i.hecho === "boolean"
+    typeof i.hecho === "boolean" &&
+    (i.origen === undefined || typeof i.origen === "string")
   );
 };
 
 const pasarDia = (d: Guardado): Guardado => {
   const hoy = hoyISO();
   if (d.fecha === hoy) return d;
-  const pendientes = [...d.pendientes, ...d.items].filter((i) => !i.hecho);
+  const pendientes = [
+    ...d.pendientes,
+    ...d.items.map((i) => ({ ...i, origen: i.origen ?? d.fecha })),
+  ].filter((i) => !i.hecho);
   return { fecha: hoy, items: [], pendientes };
 };
 
@@ -102,6 +106,7 @@ const HoraChip: React.FC<{ valor: string; onChange: (v: string) => void }> = ({
 const Fila: React.FC<{
   item: Item;
   chica?: boolean;
+  etiqueta?: string | null;
   saliendo: boolean;
   editando: boolean;
   onTildar: () => void;
@@ -111,6 +116,7 @@ const Fila: React.FC<{
 }> = ({
   item,
   chica,
+  etiqueta,
   saliendo,
   editando,
   onTildar,
@@ -220,6 +226,11 @@ const Fila: React.FC<{
           {item.hora}
         </span>
       )}
+      {etiqueta && (
+        <span className="ml-1 shrink-0 whitespace-nowrap rounded-full bg-gray-700 px-2 py-0.5 text-xs font-medium text-gray-300">
+          {etiqueta}
+        </span>
+      )}
     </li>
   );
 };
@@ -311,6 +322,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({
       key={item.id}
       item={item}
       chica={chica}
+      etiqueta={chica ? etiquetaFecha(item.origen, datos.fecha) : null}
       saliendo={recien.has(item.id)}
       editando={editando === item.id}
       onTildar={() => tildar(l, item)}
@@ -363,7 +375,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({
         {pendientes.length > 0 && (
           <div className="mt-3 border-t border-gray-700 pt-2">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-400">
-              Pendientes de ayer
+              Pendientes anteriores
             </h3>
             <ul>{pendientes.map((i) => fila("pendientes", i, true))}</ul>
           </div>
