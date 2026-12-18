@@ -247,7 +247,11 @@ export const AgregarViaje: React.FC<{
           ))}
         </div>
 
-        <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+        <p className="mx-4 mt-2 text-sm text-gray-300">
+          Podés elegir hasta {MAX_FAVORITOS} en total, sumando subte, colectivo y tren.
+        </p>
+
+        <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-3">
           {pestania === "subte" && (
             <>
               <h3 className="mb-2 text-base font-bold">Elegí las líneas</h3>
@@ -378,7 +382,7 @@ export const AgregarViaje: React.FC<{
                     className={`mt-2 text-sm ${error ? "font-semibold text-red-300" : "text-gray-400"}`}
                   >
                     {lleno
-                      ? `Ya elegiste ${MAX_FAVORITOS}. Quitá uno para agregar otro.`
+                      ? `Ya elegiste ${MAX_FAVORITOS} en total. Quitá uno para sumar otro.`
                       : error || "Escribí el número o elegí una línea."}
                   </p>
 
@@ -448,7 +452,9 @@ export const AgregarViaje: React.FC<{
 
         <div className="border-t border-gray-700 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           <p className="mb-2 text-center text-sm text-gray-300" aria-live="polite">
-            {elegidos.length} de {MAX_FAVORITOS} elegidos
+            {lleno
+              ? `Llegaste a ${MAX_FAVORITOS} en total. Quitá uno para sumar otro.`
+              : `${elegidos.length} de ${MAX_FAVORITOS} elegidos en total`}
           </p>
           <button
             type="button"
