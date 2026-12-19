@@ -9,7 +9,7 @@ import { Descuentos } from "../components/Descuentos/Descuentos";
 import { Efemerides } from "../components/Efemerides/Efemerides";
 /* import { Horoscopo } from "../components/Horoscopo/Horoscopo"; */
 import { Recordatorio } from "../components/Recordatorio/Recordatorio";
-import { MiViaje } from "../components/MiViaje/MiViaje";
+/* import { MiViaje } from "../components/MiViaje/MiViaje"; */
 
 // Tipos
 export type WidgetId =
@@ -22,8 +22,8 @@ export type WidgetId =
   | "descuentos"
   | "efemerides"
   /* | "horoscopo" */
-  | "recordatorio"
-  | "miviaje";
+  | "recordatorio";
+/*  | "miviaje"; */
 
 export type WidgetDef = {
   id: WidgetId;
@@ -33,7 +33,7 @@ export type WidgetDef = {
 };
 
 export const WIDGETS: WidgetDef[] = [
-  { id: "miviaje", label: "Mi viaje", component: MiViaje },
+  /*  { id: "miviaje", label: "Mi viaje", component: MiViaje }, */
   { id: "dolar", label: "Cotización del Dólar", component: Dolar },
   { id: "inflacion", label: "Inflación", component: Inflacion },
   { id: "feriado", label: "Próximo Feriado", component: NextFeriado },

@@ -7,7 +7,12 @@ type CardProps = {
   children: React.ReactNode;
 };
 
-export const Card: React.FC<CardProps> = ({ title, icon, accion, children }) => {
+export const Card: React.FC<CardProps> = ({
+  title,
+  icon,
+  accion,
+  children,
+}) => {
   const titulo = (
     <h2 className="text-lg font-bold mb-1 flex items-center gap-2">
       {icon && <span className="text-xl">{icon}</span>}
@@ -15,11 +20,13 @@ export const Card: React.FC<CardProps> = ({ title, icon, accion, children }) => 
     </h2>
   );
   return (
-    <div className="bg-white dark:bg-gray-800 text-black dark:text-white 
+    <div
+      className="bg-white dark:bg-gray-800 text-black dark:text-white 
                     p-4 rounded-xl shadow h-full min-h-[100px] 
-                    transition hover:shadow-lg hover:-translate-y-0.5">
+                    transition hover:shadow-lg hover:-translate-y-0.5"
+    >
       {accion ? (
-        <div className="mb-1 flex items-center justify-between gap-2 [&>h2]:mb-0">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 [&>h2]:mb-0">
           {titulo}
           {accion}
         </div>
