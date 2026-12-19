@@ -16,7 +16,9 @@ export type Participante = {
 };
 
 export type Detalle = {
-  tipo: "gol";
+  tipo: "gol" | "sesion";
+  nombre?: string;
+  fecha?: string | null;
   minuto: string | null;
   jugador: string | null;
   participante: string | null;
@@ -55,6 +57,29 @@ export type DatosDeporte = {
   hasta: string;
   competencias: Competencia[];
   eventos: Evento[];
+  tablas?: TablasF1 | null;
+};
+
+export type PilotoF1 = {
+  posicion: number;
+  nombre: string;
+  corto: string;
+  equipo: string;
+  puntos: number;
+  victorias: number;
+  bandera: string | null;
+  pais: string | null;
+  argentino: boolean;
+};
+
+export type TablasF1 = {
+  temporada: number;
+  ronda: number;
+  total: number;
+  terminada: boolean;
+  pilotos: PilotoF1[];
+  equipos: { posicion: number; nombre: string; puntos: number; victorias: number }[];
+  ultimaCarrera: Evento | null;
 };
 
 export const MAX_FILAS = 4;
@@ -156,7 +181,7 @@ export function textoAccesible(evento: Evento, liga: string, ahora: number) {
 
 const formatoLargo = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" });
 
-const diaMes = (fecha: string) => diaAR(fecha).split("-").reverse().slice(0, 2).map(Number).join("/");
+export const diaMes = (fecha: string) => diaAR(fecha).split("-").reverse().slice(0, 2).map(Number).join("/");
 
 export function avisoSinEventos(c: Competencia, que: "partidos" | "torneos") {
   if (c.proximo) return `No hay ${que} estos días. Próximo: ${formatoLargo.format(new Date(c.proximo))}.`;

@@ -4,6 +4,7 @@ import { ChipScroller } from "../UI/ChipScroller";
 import { Futbol } from "./Futbol";
 import { Basquet } from "./Basquet";
 import { Tenis } from "./Tenis";
+import { F1 } from "./F1";
 import { eventosFutbol, haceTexto, prioridad, traerDeporte, type DatosDeporte, type Evento } from "./datosDeportes";
 import { useLigas } from "../../hooks/useLigas";
 
@@ -13,6 +14,7 @@ type Deporte = {
   archivo: string;
   Vista: (p: { datos: DatosDeporte; ahora: number }) => ReactNode;
   eventos: (d: DatosDeporte, ligas: string[]) => Evento[];
+  siempre?: boolean;
 };
 
 const todos = (d: DatosDeporte) => d.eventos;
@@ -21,6 +23,7 @@ const DEPORTES: Deporte[] = [
   { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol, eventos: eventosFutbol },
   { id: "basquet", nombre: "Básquet", archivo: "basquet.json", Vista: Basquet, eventos: todos },
   { id: "tenis", nombre: "Tenis", archivo: "tenis.json", Vista: Tenis, eventos: todos },
+  { id: "f1", nombre: "F1", archivo: "f1.json", Vista: F1, eventos: todos, siempre: true },
 ];
 
 const AVISO = "Resultados informativos. Pueden demorar unos minutos.";
@@ -78,10 +81,10 @@ export function Deportes({ className = "" }: { className?: string }) {
   const cargados = DEPORTES.flatMap((d) => {
     const datos = carga[d.id];
     if (!datos || datos === "error" || !datos.competencias.some((c) => c.ok)) return [];
-    return [{ ...d, nivel: prioridad(d.eventos(datos, elegidas), ahora), cantidad: d.eventos(datos, elegidas).length }];
+    return [{ ...d, nivel: prioridad(d.eventos(datos, elegidas), ahora), cantidad: d.eventos(datos, elegidas).length, fijo: !!d.siempre && !!datos.tablas }];
   });
   const conEventos = cargados
-    .filter((d) => d.cantidad > 0)
+    .filter((d) => d.cantidad > 0 || d.fijo)
     .sort((a, b) => a.nivel - b.nivel || b.cantidad - a.cantidad);
   const conDatos = conEventos.length ? conEventos : cargados.slice(0, 1);
   const actual = conDatos.find((d) => d.id === ultimo) ?? conDatos[0];
