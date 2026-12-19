@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Card } from "../UI/Card";
 import { DataNotice, Loading } from "../UI/DataNotice";
 import { ChipScroller } from "../UI/ChipScroller";
-import { MoreButton } from "../UI/MoreButton";
+import { Panel } from "../UI/Panel";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { useVisitas } from "../../hooks/useVisitas";
 import { useFuentes } from "../../hooks/useFuentes";
@@ -26,9 +26,7 @@ import {
 import { ResumenMode } from "./ResumenMode";
 import { ComoLoCuenta } from "./StoryParts";
 
-const LIST_FIRST = 3; // historias visibles de entrada
-const LIST_STEP = 3; // cuántas más suma cada "Ver más"
-const LIST_MAX = 15; // tope: esto no es un scroll infinito
+const EN_CARD = 5;
 
 const plural = (n: number, uno: string, varios: string) =>
   `${n} ${n === 1 ? uno : varios}`;
@@ -88,7 +86,7 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   const fuentes = useFuentes();
   const temas = useTemas();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [shownCount, setShownCount] = useState(LIST_FIRST);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [resumenOpen, setResumenOpen] = useState(false);
 
   const raw = remote.data;
@@ -122,8 +120,22 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   );
   const byId = new Map(ranked.map((r) => [r.story.id, r]));
   const all = order.map((id) => byId.get(id)).filter((r): r is Ranked => !!r);
-  const listTotal = Math.min(all.length, LIST_MAX);
-  const list = all.slice(0, Math.min(shownCount, listTotal));
+  const list = all.slice(0, EN_CARD);
+
+  const fila = (r: Ranked) => (
+    <StoryRow
+      key={r.story.id}
+      r={r}
+      open={openId === r.story.id}
+      showStatus={showStatus}
+      onToggle={() => {
+        const opening = openId !== r.story.id;
+        setOpenId(opening ? r.story.id : null);
+        if (opening) visitas.markSeen(r.story);
+      }}
+      onSeen={() => visitas.markSeen(r.story)}
+    />
+  );
 
   const medios =
     raw?.sources.filter(
@@ -148,7 +160,6 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   }, [stories, visitas.statusOf, showStatus]);
 
   const elegirTema = (t: TopicId) => {
-    setShownCount(LIST_FIRST);
     setOpenId(null);
     temas.elegir(t);
   };
@@ -215,29 +226,19 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                   </p>
                 ) : (
                   <ul className="mt-2 divide-y divide-gray-700/40">
-                    {list.map((r) => (
-                      <StoryRow
-                        key={r.story.id}
-                        r={r}
-                        open={openId === r.story.id}
-                        showStatus={showStatus}
-                        onToggle={() => {
-                          const opening = openId !== r.story.id;
-                          setOpenId(opening ? r.story.id : null);
-                          if (opening) visitas.markSeen(r.story);
-                        }}
-                        onSeen={() => visitas.markSeen(r.story)}
-                      />
-                    ))}
+                    {list.map(fila)}
                   </ul>
                 )}
-                <MoreButton
-                  shown={list.length}
-                  total={listTotal}
-                  first={LIST_FIRST}
-                  step={LIST_STEP}
-                  onChange={setShownCount}
-                />
+                {all.length > EN_CARD && (
+                  <button
+                    type="button"
+                    onClick={() => setPanelOpen(true)}
+                    aria-haspopup="dialog"
+                    className="mt-2 min-h-[44px] w-full rounded-lg py-2.5 text-sm font-semibold text-emerald-400 hover:bg-white/5"
+                  >
+                    Ver todas ({all.length})
+                  </button>
+                )}
 
                 {picked.length > 0 && tema && (
                   <button
@@ -254,6 +255,16 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
           </>
         )}
       </Card>
+
+      {panelOpen && tema && (
+        <Panel
+          titulo={TOPIC_LABEL[tema]}
+          subtitulo={plural(all.length, "noticia de hoy", "noticias de hoy")}
+          onCerrar={() => setPanelOpen(false)}
+        >
+          <ul className="divide-y divide-gray-700/40">{all.map(fila)}</ul>
+        </Panel>
+      )}
 
       {resumenOpen && (
         <ResumenMode

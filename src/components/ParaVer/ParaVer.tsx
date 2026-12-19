@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Card } from "../UI/Card";
 import { suave } from "../UI/suave";
 import { DataNotice, Loading } from "../UI/DataNotice";
+import { Panel } from "../UI/Panel";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { useFuentes } from "../../hooks/useFuentes";
 import {
@@ -12,8 +13,7 @@ import {
 } from "../../services/noticias";
 import { cuando } from "../../services/resumen";
 
-const FIRST = 5;
-const STEP = 5;
+const EN_CARD = 6;
 
 function mezclarPorCanal(items: Headline[]): Headline[] {
   const porCanal = new Map<string, Headline[]>();
@@ -44,7 +44,7 @@ export const ParaVer: React.FC<{ className?: string }> = ({
     fetchNoticias,
   );
   const { hidden } = useFuentes();
-  const [shown, setShown] = useState(FIRST);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   const videos = useMemo(
     () =>
@@ -53,8 +53,8 @@ export const ParaVer: React.FC<{ className?: string }> = ({
       ),
     [remote.data, hidden],
   );
-  const visibles = videos.slice(0, shown);
-  const quedan = videos.length - visibles.length;
+  const visibles = videos.slice(0, EN_CARD);
+  const hayMas = videos.length > EN_CARD;
   const fila = useRef<HTMLDivElement>(null);
   const [actual, setActual] = useState(0);
   const [alFinal, setAlFinal] = useState(false);
@@ -138,13 +138,17 @@ export const ParaVer: React.FC<{ className?: string }> = ({
                     </a>
                   </div>
                 ))}
-                {quedan > 0 && (
+                {hayMas && (
                   <button
                     type="button"
-                    onClick={() => setShown((n) => n + STEP)}
-                    className="flex w-28 shrink-0 snap-start items-center justify-center rounded-xl border border-dashed border-gray-600 text-sm font-semibold text-emerald-400 hover:bg-white/5"
+                    onClick={() => setPanelOpen(true)}
+                    aria-haspopup="dialog"
+                    className="flex min-h-[44px] w-32 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-gray-600 px-2 text-center text-sm font-semibold text-emerald-400 hover:bg-white/5"
                   >
-                    Ver {Math.min(STEP, quedan)} más
+                    <span>Ver todos</span>
+                    <span className="text-xs font-normal text-gray-400">
+                      {videos.length} videos
+                    </span>
                   </button>
                 )}
               </div>
@@ -170,18 +174,51 @@ export const ParaVer: React.FC<{ className?: string }> = ({
               )}
             </div>
             {visibles.length > 1 && (
-              <div className="mt-2 flex justify-center gap-1.5" aria-hidden>
-                {visibles.map((h, i) => (
-                  <span
-                    key={h.url}
-                    className={`h-2 w-2 rounded-full ${i === actual ? "bg-emerald-400" : "bg-gray-600"}`}
-                  />
-                ))}
-              </div>
+              <p
+                className="mt-2 text-center text-xs tabular-nums text-gray-400"
+                aria-hidden
+              >
+                {actual + 1}/{visibles.length}
+              </p>
             )}
           </>
         )}
       </Card>
+
+      {panelOpen && (
+        <Panel
+          titulo="Para ver"
+          subtitulo={`${videos.length} videos de los canales de streaming`}
+          onCerrar={() => setPanelOpen(false)}
+        >
+          <ul className="divide-y divide-gray-700/40">
+            {videos.map((h) => (
+              <li key={h.url} className="flex items-center gap-3 px-1 py-3">
+                <div className="min-w-0 flex-1">
+                  <span className="text-xs text-gray-400">
+                    <span className="font-semibold text-emerald-300">
+                      {h.source}
+                    </span>
+                    {cuando(h.publishedAt) ? ` · ${cuando(h.publishedAt)}` : ""}
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-snug text-gray-100 break-words">
+                    {h.title}
+                  </span>
+                </div>
+                <a
+                  href={h.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Ver "${h.title}" en ${h.source} (abre en otra pestaña)`}
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 px-4 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                >
+                  Ver ▶
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
     </div>
   );
 };
