@@ -1,5 +1,5 @@
 import React from "react";
-import { LIGAS_FUTBOL } from "../../components/Deportes/deportes";
+import { LIGAS_FUTBOL } from "../../components/Deportes/datosDeportes";
 import { useLigas } from "../../hooks/useLigas";
 
 export const LigasPanel: React.FC = () => {

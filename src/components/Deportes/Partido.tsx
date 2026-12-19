@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ESTADO_TEXTO, diaTexto, haceTexto, horaAR, type Evento, type Participante } from "./deportes";
+import { ESTADO_TEXTO, diaTexto, haceTexto, horaAR, type Evento, type Participante } from "./datosDeportes";
 
 function Escudo({ equipo }: { equipo: Participante }) {
   const [fallo, setFallo] = useState(false);

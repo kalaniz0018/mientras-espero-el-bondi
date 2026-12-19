@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Panel } from "../UI/Panel";
 import { Encuentro, Goles } from "./Partido";
-import { LIGAS_FUTBOL, MAX_FILAS, fechaCorta, ordenar, textoAccesible, type DatosDeporte, type Evento } from "./deportes";
+import { LIGAS_FUTBOL, MAX_FILAS, fechaCorta, ordenar, textoAccesible, type DatosDeporte, type Evento } from "./datosDeportes";
 import { useLigas } from "../../hooks/useLigas";
 
 const nombreLiga = (datos: DatosDeporte, id: string) =>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { LIGAS_FUTBOL } from "../components/Deportes/deportes";
+import { LIGAS_FUTBOL } from "../components/Deportes/datosDeportes";
 
 const KEY = "meeb:deportes:ligas";
 const EVENT = "meeb:ligas";

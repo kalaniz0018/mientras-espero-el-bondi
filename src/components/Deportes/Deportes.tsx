@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Card } from "../UI/Card";
 import { ChipScroller } from "../UI/ChipScroller";
 import { Futbol } from "./Futbol";
-import { haceTexto, traerDeporte, type DatosDeporte } from "./deportes";
+import { haceTexto, traerDeporte, type DatosDeporte } from "./datosDeportes";
 
 const DEPORTES = [
   { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol },
