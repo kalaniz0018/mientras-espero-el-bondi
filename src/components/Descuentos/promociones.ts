@@ -1,6 +1,18 @@
 export const categorias = ["Todos", "Súper", "Farmacia", "Café y helado"];
 export const MAX_FILAS = 4;
 
+export const logos: Record<string, string> = {
+  Carrefour: "carrefour.svg",
+  ChangoMás: "changomas.ico",
+  Coto: "coto.ico",
+  Día: "dia.ico",
+  Disco: "disco.png",
+  Jumbo: "jumbo.png",
+  Farmacity: "farmacity.png",
+  "Café Martínez": "cafemartinez.png",
+  "Lucciano's": "luccianos.png",
+};
+
 export type Descuento = {
   id: string;
   comercio: string;
@@ -90,11 +102,14 @@ export function filtrarHoy(promos: Promos, hoy: string) {
   const descuentos = promos.descuentos
     .filter(d => !caidas.has(d.fuente) && vigenteHoy(d.desde, d.hasta, hoy) && d.porcentaje > 0 && d.porcentaje <= 100)
     .sort((a, b) => Number(a.parcial) - Number(b.parcial) || b.porcentaje - a.porcentaje || a.comercio.localeCompare(b.comercio, "es"));
+  const vistos = new Set<string>();
+  const primeros = descuentos.filter(d => !vistos.has(d.comercio) && vistos.add(d.comercio));
+  const ordenados = [...primeros, ...descuentos.filter(d => !primeros.includes(d))];
   const ofertas = promos.ofertas
     .filter(g => !caidas.has(g.fuente))
     .map(g => ({ ...g, items: g.items.filter(i => vigenteHoy(null, i.hasta, hoy)) }))
     .filter(g => g.items.length > 0);
-  return { descuentos, ofertas };
+  return { descuentos: ordenados, ofertas };
 }
 
 export function primeraFecha(items: ItemOferta[]) {

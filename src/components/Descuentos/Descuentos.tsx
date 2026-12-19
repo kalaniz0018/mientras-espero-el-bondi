@@ -3,7 +3,7 @@ import { Card } from "../UI/Card";
 import { ChipScroller } from "../UI/ChipScroller";
 import { Panel } from "./Panel";
 import {
-  MAX_FILAS, actualizado, categorias, fechaCorta, filtrarHoy, hoyEnArgentina, primeraFecha, traerPromos,
+  MAX_FILAS, actualizado, logos, categorias, fechaCorta, filtrarHoy, hoyEnArgentina, primeraFecha, traerPromos,
   type Descuento, type GrupoOfertas, type ItemOferta, type Promos,
 } from "./promociones";
 import "./Descuentos.css";
@@ -11,6 +11,15 @@ import "./Descuentos.css";
 const AVISO = "Promociones vigentes según cada comercio y MODO. Consultá las condiciones antes de comprar.";
 
 function Inicial({ nombre }: { nombre: string }) {
+  const [fallo, setFallo] = useState(false);
+  const logo = logos[nombre];
+  if (logo && !fallo) {
+    return (
+      <span className="descuentos-inicial descuentos-logo" aria-hidden="true">
+        <img src={import.meta.env.BASE_URL + "descuentos/" + logo} alt="" draggable={false} onError={() => setFallo(true)} />
+      </span>
+    );
+  }
   return <span className="descuentos-inicial" aria-hidden="true">{nombre[0]}</span>;
 }
 
@@ -43,8 +52,8 @@ function FilaDescuento({ promo, leida }: { promo: Descuento; leida: string }) {
   );
 }
 
-const resumenProductos = (items: ItemOferta[], cuantos = 3) => {
-  const nombres = items.slice(0, cuantos).map(i => i.producto).join(", ");
+const resumenProductos = (items: ItemOferta[], cuantos = 2) => {
+  const nombres = items.slice(0, cuantos).map(i => i.producto).join(" · ");
   const resto = items.length - cuantos;
   return resto > 0 ? nombres + " y " + resto + " más" : nombres;
 };
@@ -87,7 +96,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
   const leida = fechaCorta(hoyEnArgentina(new Date(promos.generado)));
   const lista = categoria === "Todos" ? descuentos : descuentos.filter(d => d.categoria === categoria);
   const totalOfertas = ofertas.reduce((n, g) => n + g.items.length, 0);
-  const hayMasOfertas = ofertas.length > MAX_FILAS || ofertas.some(g => g.items.length > 3);
+  const hayMasOfertas = ofertas.length > MAX_FILAS || ofertas.some(g => g.items.length > 2);
 
   return (
     <>

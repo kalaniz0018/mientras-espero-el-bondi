@@ -53,6 +53,17 @@
   font-weight: 700;
 }
 
+.descuentos-logo {
+  overflow: hidden;
+  background: white;
+}
+
+.descuentos-logo img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
 .descuentos-porcentaje {
   flex: none;
   align-self: center;
@@ -79,7 +90,18 @@
 .descuentos-parcial .descuentos-inicial,
 .descuentos-parcial .descuentos-porcentaje,
 .descuentos-parcial > div > p:first-child { opacity: .7; }
-.descuentos-parcial .descuentos-porcentaje { color: theme(colors.emerald.300); }
+.descuentos-parcial .descuentos-logo {
+  overflow: hidden;
+  background: white;
+}
+
+.descuentos-logo img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.descuentos-porcentaje { color: theme(colors.emerald.300); }
 
 .descuentos-ver {
   display: inline-flex;
