@@ -1,0 +1,113 @@
+import { useEffect, useState } from "react";
+import { Card } from "../UI/Card";
+import { ChipScroller } from "../UI/ChipScroller";
+import { Futbol } from "./Futbol";
+import { haceTexto, traerDeporte, type DatosDeporte } from "./datosDeportes";
+
+const DEPORTES = [
+  { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol },
+];
+
+const AVISO = "Resultados informativos. Pueden demorar unos minutos.";
+const KEY_ULTIMO = "meeb:deportes:ultimo";
+const REFRESCO_MS = 5 * 60_000;
+
+const leerUltimo = () => {
+  try {
+    return localStorage.getItem(KEY_ULTIMO);
+  } catch {
+    return null;
+  }
+};
+
+type Carga = Record<string, DatosDeporte | "error">;
+
+export function Deportes({ className = "" }: { className?: string }) {
+  const [carga, setCarga] = useState<Carga>({});
+  const [ultimo, setUltimo] = useState(leerUltimo);
+  const [ahora, setAhora] = useState(Date.now);
+
+  useEffect(() => {
+    let control = new AbortController();
+    const traer = () => {
+      control.abort();
+      control = new AbortController();
+      const { signal } = control;
+      setAhora(Date.now());
+      for (const d of DEPORTES) {
+        traerDeporte(d.archivo, signal)
+          .then((datos) => setCarga((c) => ({ ...c, [d.id]: datos })))
+          .catch(() => {
+            if (!signal.aborted) setCarga((c) => (c[d.id] && c[d.id] !== "error" ? c : { ...c, [d.id]: "error" }));
+          });
+      }
+    };
+    traer();
+    const intervalo = window.setInterval(() => {
+      if (document.visibilityState === "visible") traer();
+    }, REFRESCO_MS);
+    const reloj = window.setInterval(() => setAhora(Date.now()), 60_000);
+    const alVolver = () => {
+      if (document.visibilityState === "visible") traer();
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      control.abort();
+      clearInterval(intervalo);
+      clearInterval(reloj);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
+  }, []);
+
+  const conDatos = DEPORTES.filter((d) => {
+    const datos = carga[d.id];
+    return datos && datos !== "error" && datos.competencias.some((c) => c.ok);
+  });
+  const actual = conDatos.find((d) => d.id === ultimo) ?? conDatos[0];
+  const datos = actual ? (carga[actual.id] as DatosDeporte) : null;
+  const cargando = DEPORTES.some((d) => !carga[d.id]);
+
+  const elegir = (id: string) => {
+    setUltimo(id);
+    try {
+      localStorage.setItem(KEY_ULTIMO, id);
+    } catch {
+      return;
+    }
+  };
+
+  return (
+    <section className={"min-w-0 " + className} aria-label="Deportes">
+      <Card
+        title="Deportes"
+        icon="🏟️"
+        accion={datos ? <span className="text-xs text-gray-400">Actualizado {haceTexto(datos.generado, ahora)}</span> : undefined}
+      >
+        {actual && datos ? (
+          <>
+            <ChipScroller label="Deportes" className="mt-2">
+              {conDatos.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={d.id === actual.id}
+                  onClick={() => elegir(d.id)}
+                  className="min-h-[44px] shrink-0 snap-start whitespace-nowrap rounded-full border border-gray-600 px-4 text-sm text-gray-300 transition aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/10 aria-pressed:text-emerald-200"
+                >
+                  {d.nombre}
+                </button>
+              ))}
+            </ChipScroller>
+            <actual.Vista datos={datos} ahora={ahora} />
+            <p className="mt-3 text-xs text-gray-400">Fuente: {datos.fuente.nombre}</p>
+          </>
+        ) : (
+          <p className="py-6 text-center text-sm text-gray-300" role="status">
+            {cargando ? "Buscando resultados…" : "No pudimos traer los resultados. Probá más tarde."}
+          </p>
+        )}
+        <p className="mt-1 text-xs leading-snug text-gray-400">{AVISO}</p>
+      </Card>
+    </section>
+  );
+}

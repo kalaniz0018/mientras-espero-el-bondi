@@ -7,6 +7,7 @@ import { Dolar } from "../components/Dolar/Dolar";
 import { Inflacion } from "../components/Inflacion/Inflacion";
 import { Descuentos } from "../components/Descuentos/Descuentos";
 import { Efemerides } from "../components/Efemerides/Efemerides";
+import { Deportes } from "../components/Deportes/Deportes";
 /* import { Horoscopo } from "../components/Horoscopo/Horoscopo"; */
 import { Recordatorio } from "../components/Recordatorio/Recordatorio";
 /* import { MiViaje } from "../components/MiViaje/MiViaje"; */
@@ -21,6 +22,7 @@ export type WidgetId =
   | "feriado"
   | "descuentos"
   | "efemerides"
+  | "deportes"
   /* | "horoscopo" */
   | "recordatorio";
 /*  | "miviaje"; */
@@ -42,6 +44,7 @@ export const WIDGETS: WidgetDef[] = [
   { id: "news", label: "Noticias", component: News },
   { id: "paraver", label: "Para ver (streaming)", component: ParaVer },
   { id: "descuentos", label: "Descuentos", component: Descuentos },
+  { id: "deportes", label: "Deportes", component: Deportes },
   { id: "recordatorio", label: "Para hoy", component: Recordatorio },
   { id: "efemerides", label: "Efemérides", component: Efemerides },
 ];
