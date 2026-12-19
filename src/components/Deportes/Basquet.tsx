@@ -42,7 +42,7 @@ export function Basquet({ datos, ahora }: { datos: DatosDeporte; ahora: number }
   const nombre = (id: string) => datos.competencias.find((c) => c.id === id)?.nombre ?? id;
   const eventos = ordenar(datos.eventos.filter((e) => e.participantes.length === 2), ahora);
   const conPartidos = new Set(eventos.map((e) => e.competencia));
-  const sinPartidos = datos.competencias.filter((c) => c.ok && !conPartidos.has(c.id) && (c.id === "nba" || !eventos.length));
+  const sinPartidos = datos.competencias.filter((c) => c.ok && !conPartidos.has(c.id) && (c.id === "nba" || c.id === "ln" || !eventos.length));
   return (
     <>
       <ListaEventos
@@ -53,7 +53,7 @@ export function Basquet({ datos, ahora }: { datos: DatosDeporte; ahora: number }
         fila={(e) => <Encuentro evento={e} liga={nombre(e.competencia)} generado={datos.generado} ahora={ahora} />}
         filaPanel={(e) => {
           const contenido = <Encuentro evento={e} liga={nombre(e.competencia)} generado={datos.generado} ahora={ahora} />;
-          if (e.estado !== "en_juego" && e.estado !== "terminado") return <div className="px-2 py-2">{contenido}</div>;
+          if (!e.participantes.some((p) => p.parciales?.length)) return <div className="px-2 py-2">{contenido}</div>;
           return (
             <Desplegable etiqueta="cuartos" resumen={textoAccesible(e, nombre(e.competencia), ahora)} detalle={<Cuartos evento={e} />}>
               {contenido}

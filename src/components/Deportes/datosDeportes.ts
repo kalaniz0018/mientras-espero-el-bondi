@@ -1,4 +1,4 @@
-export type Estado = "previa" | "en_juego" | "terminado" | "postergado" | "suspendido";
+export type Estado = "previa" | "en_juego" | "terminado" | "postergado" | "suspendido" | "sin_dato";
 
 export type Participante = {
   id: string;
@@ -170,6 +170,7 @@ export const ESTADO_TEXTO = {
   terminado: "Terminado",
   postergado: "Postergado",
   suspendido: "Suspendido",
+  sin_dato: "Sin resultado",
 };
 
 export function textoAccesible(evento: Evento, liga: string, ahora: number) {
