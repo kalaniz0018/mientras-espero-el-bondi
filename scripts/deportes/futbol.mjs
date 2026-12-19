@@ -5,8 +5,9 @@ const args = process.argv.slice(2);
 const OUT = args.find((a) => !a.startsWith("--")) ?? "public/futbol.json";
 const ESTRICTO = args.includes("--estricto");
 const TIMEOUT_MS = 20_000;
-const DIAS_ATRAS = 3;
-const DIAS_ADELANTE = 7;
+const DIAS_ATRAS = 2;
+const DIAS_ADELANTE = 5;
+const PAUSA_MS = 150;
 const UA = "mientras-espero-el-bondi/1.0 (lector de resultados; +https://github.com/kalaniz0018/mientras-espero-el-bondi)";
 
 const HOSTS = ["https://site.api.espn.com", "https://site.web.api.espn.com"];
@@ -25,7 +26,8 @@ const zona = new Intl.DateTimeFormat("sv-SE", {
 });
 const diaAR = (ms) => zona.format(new Date(ms)).replaceAll("-", "");
 const ahora = Date.now();
-const rango = `${diaAR(ahora - DIAS_ATRAS * 86_400_000)}-${diaAR(ahora + DIAS_ADELANTE * 86_400_000)}`;
+const DIAS = Array.from({ length: DIAS_ATRAS + DIAS_ADELANTE + 1 }, (_, i) => diaAR(ahora + (i - DIAS_ATRAS) * 86_400_000));
+const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function pedir(url) {
   const res = await fetch(url, {
@@ -39,10 +41,10 @@ async function pedir(url) {
   return res.json();
 }
 
-async function leerLiga(liga) {
+async function leerDia(liga, dia) {
   const errores = [];
   for (const host of HOSTS) {
-    const url = `${host}/apis/site/v2/sports/soccer/${liga.id}/scoreboard?dates=${rango}&limit=200`;
+    const url = `${host}/apis/site/v2/sports/soccer/${liga.id}/scoreboard?dates=${dia}&limit=100`;
     try {
       const datos = await pedir(url);
       if (!Array.isArray(datos?.events)) throw new Error("respuesta sin partidos");
@@ -52,6 +54,22 @@ async function leerLiga(liga) {
     }
   }
   throw new Error(errores.join(" · "));
+}
+
+async function leerLiga(liga) {
+  const eventos = new Map();
+  const errores = [];
+  for (const dia of DIAS) {
+    try {
+      for (const e of await leerDia(liga, dia)) if (e?.id) eventos.set(String(e.id), e);
+    } catch (err) {
+      errores.push(`${dia}: ${err?.message ?? err}`);
+    }
+    await pausa(PAUSA_MS);
+  }
+  if (errores.length === DIAS.length) throw new Error(errores[0]);
+  if (errores.length) console.log(`      ${liga.nombre}: fallaron ${errores.length} de ${DIAS.length} días (${errores[0]})`);
+  return [...eventos.values()];
 }
 
 function estadoDe(status) {
@@ -110,8 +128,8 @@ async function main() {
     deporte: "futbol",
     generado: new Date().toISOString(),
     fuente: { nombre: "ESPN", url: "https://www.espn.com.ar/futbol/" },
-    desde: diaAR(ahora - DIAS_ATRAS * 86_400_000),
-    hasta: diaAR(ahora + DIAS_ADELANTE * 86_400_000),
+    desde: DIAS[0],
+    hasta: DIAS[DIAS.length - 1],
     competencias: [],
     eventos: [],
   };
