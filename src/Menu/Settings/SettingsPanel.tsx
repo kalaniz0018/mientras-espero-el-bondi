@@ -5,6 +5,7 @@ import { FuentesPanel } from "./FuentesPanel";
 import { TemasPanel } from "./TemasPanel";
 import { OrderButtons } from "./OrderButtons";
 import { LetraPanel } from "./LetraPanel";
+import { LigasPanel } from "./LigasPanel";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
@@ -132,6 +133,7 @@ export const SettingsPanel: React.FC<Props> = ({
 
       <TemasPanel />
       <FuentesPanel />
+      <LigasPanel />
     </div>
   );
 };

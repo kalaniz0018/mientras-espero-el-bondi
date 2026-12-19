@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "noticias": "node scripts/fetch-news.mjs public/news.json --report",
-    "descuentos": "node scripts/fetch-promos.mjs public/promos.json"
+    "descuentos": "node scripts/fetch-promos.mjs public/promos.json",
+    "deportes": "node scripts/datos.mjs deportes",
+    "datos": "node scripts/datos.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

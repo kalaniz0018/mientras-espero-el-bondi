@@ -31,6 +31,7 @@ jobs:
       # Junta los RSS de los medios y los publica como dist/news.json
       - run: node scripts/fetch-news.mjs dist/news.json
       - run: node scripts/fetch-promos.mjs dist/promos.json --previo=https://kalaniz0018.github.io/mientras-espero-el-bondi/promos.json
+      - run: node scripts/deportes/futbol.mjs dist/futbol.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
