@@ -32,7 +32,10 @@ async function pedir(url) {
     headers: { "User-Agent": UA, Accept: "application/json" },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    const cuerpo = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 120);
+    throw new Error(`HTTP ${res.status}${cuerpo ? " " + cuerpo : ""}`);
+  }
   return res.json();
 }
 

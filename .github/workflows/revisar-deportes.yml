@@ -20,12 +20,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: |
+          for q in "" "?dates=20261219" "?dates=20261216-20261226" "?limit=200" "?dates=20261216-20261226&limit=100"; do
+            echo "PRUEBA $q -> $(curl -s -o /tmp/r -w '%{http_code}' -A 'mientras-espero-el-bondi/1.0' "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard$q") $(head -c 150 /tmp/r)"
+          done
       - id: leer
         run: node scripts/deportes/futbol.mjs public/futbol.json --estricto
       - if: always() && github.ref == 'refs/heads/develop' && github.event_name != 'schedule'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node -e "process.exit(JSON.parse(require('fs').readFileSync('public/futbol.json')).competencias.some(c=>c.ok)?0:1)" || exit 0
           git add public/futbol.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Datos de fútbol de prueba para develop"
