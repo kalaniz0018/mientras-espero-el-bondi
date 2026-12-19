@@ -193,12 +193,13 @@ export function avisoSinEventos(c: Competencia, que: "partidos" | "torneos") {
   return partes.join(" ");
 }
 
-export function prioridad(eventos: Evento[], ahora: number) {
-  if (eventos.some((e) => e.estado === "en_juego")) return 0;
-  const hoy = diaAR(ahora);
-  if (eventos.some((e) => diaAR(e.fecha) === hoy)) return 1;
-  return eventos.length ? 2 : 3;
-}
-
 export const eventosFutbol = (datos: DatosDeporte, elegidas: string[]) =>
   datos.eventos.filter((e) => elegidas.includes(e.competencia) && e.participantes.length === 2);
+
+export const LISTA_DEPORTES = [
+  { id: "futbol", nombre: "Fútbol" },
+  { id: "f1", nombre: "F1" },
+  { id: "tenis", nombre: "Tenis" },
+  { id: "ajedrez", nombre: "Ajedrez" },
+  { id: "basquet", nombre: "Básquet" },
+];

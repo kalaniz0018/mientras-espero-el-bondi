@@ -6,8 +6,9 @@ import { Basquet } from "./Basquet";
 import { Tenis } from "./Tenis";
 import { F1 } from "./F1";
 import { Ajedrez } from "./Ajedrez";
-import { eventosFutbol, haceTexto, prioridad, traerDeporte, type DatosDeporte, type Evento } from "./datosDeportes";
+import { eventosFutbol, haceTexto, traerDeporte, type DatosDeporte, type Evento } from "./datosDeportes";
 import { useLigas } from "../../hooks/useLigas";
+import { useOrdenDeportes } from "../../hooks/useOrdenDeportes";
 
 type Deporte = {
   id: string;
@@ -22,10 +23,10 @@ const todos = (d: DatosDeporte) => d.eventos;
 
 const DEPORTES: Deporte[] = [
   { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol, eventos: eventosFutbol },
-  { id: "basquet", nombre: "Básquet", archivo: "basquet.json", Vista: Basquet, eventos: todos },
-  { id: "tenis", nombre: "Tenis", archivo: "tenis.json", Vista: Tenis, eventos: todos },
   { id: "f1", nombre: "F1", archivo: "f1.json", Vista: F1, eventos: todos, siempre: true },
+  { id: "tenis", nombre: "Tenis", archivo: "tenis.json", Vista: Tenis, eventos: todos },
   { id: "ajedrez", nombre: "Ajedrez", archivo: "ajedrez.json", Vista: Ajedrez, eventos: todos, siempre: true },
+  { id: "basquet", nombre: "Básquet", archivo: "basquet.json", Vista: Basquet, eventos: todos },
 ];
 
 const AVISO = "Resultados informativos. Pueden demorar unos minutos.";
@@ -80,16 +81,16 @@ export function Deportes({ className = "" }: { className?: string }) {
   }, []);
 
   const { elegidas } = useLigas();
+  const { orden } = useOrdenDeportes();
   const cargados = DEPORTES.flatMap((d) => {
     const datos = carga[d.id];
     if (!datos || datos === "error" || !datos.competencias.some((c) => c.ok)) return [];
-    return [{ ...d, nivel: prioridad(d.eventos(datos, elegidas), ahora), cantidad: d.eventos(datos, elegidas).length, fijo: !!d.siempre }];
-  });
-  const conEventos = cargados
-    .filter((d) => d.cantidad > 0 || d.fijo)
-    .sort((a, b) => a.nivel - b.nivel || b.cantidad - a.cantidad);
-  const conDatos = conEventos.length ? conEventos : cargados.slice(0, 1);
-  const actual = conDatos.find((d) => d.id === ultimo) ?? conDatos[0];
+    const eventos = d.eventos(datos, elegidas);
+    return [{ ...d, cantidad: eventos.length, enJuego: eventos.some((e) => e.estado === "en_juego"), fijo: !!d.siempre }];
+  }).sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+  const visibles = cargados.filter((d) => d.cantidad > 0 || d.fijo);
+  const conDatos = visibles.length ? visibles : cargados.slice(0, 1);
+  const actual = conDatos.find((d) => d.id === ultimo) ?? conDatos.find((d) => d.enJuego) ?? conDatos[0];
   const datos = actual ? (carga[actual.id] as DatosDeporte) : null;
   const cargando = DEPORTES.some((d) => !carga[d.id]);
 
@@ -120,7 +121,11 @@ export function Deportes({ className = "" }: { className?: string }) {
                   onClick={() => elegir(d.id)}
                   className="min-h-[44px] shrink-0 snap-start whitespace-nowrap rounded-full border border-gray-600 px-4 text-sm text-gray-300 transition aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/10 aria-pressed:text-emerald-200"
                 >
+                  {d.enJuego && (
+                    <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full bg-emerald-400 align-middle" />
+                  )}
                   {d.nombre}
+                  {d.enJuego && <span className="sr-only"> (hay algo en juego)</span>}
                 </button>
               ))}
             </ChipScroller>
