@@ -1,6 +1,7 @@
 import React from "react";
 import { LIGAS_FUTBOL } from "../../components/Deportes/datosDeportes";
 import { useLigas } from "../../hooks/useLigas";
+import { avisarGuardado } from "./guardado";
 
 export const LigasPanel: React.FC = () => {
   const { activa, cambiar, elegidas } = useLigas();
@@ -9,7 +10,7 @@ export const LigasPanel: React.FC = () => {
       <h3 className="text-base font-semibold">
         Ligas de fútbol <span className="font-normal text-gray-400">· {elegidas.length} de {LIGAS_FUTBOL.length}</span>
       </h3>
-      <p className="mt-1 text-xs text-gray-400">Tocá para activar o desactivar. Se guarda solo, en este celular.</p>
+      <p className="mt-1 text-xs text-gray-400">Tocá para activar o desactivar.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {LIGAS_FUTBOL.map((l) => {
           const on = activa(l.id);
@@ -18,7 +19,10 @@ export const LigasPanel: React.FC = () => {
               key={l.id}
               type="button"
               aria-pressed={on}
-              onClick={() => cambiar(l.id, !on)}
+              onClick={() => {
+                cambiar(l.id, !on);
+                avisarGuardado();
+              }}
               className={`min-h-[44px] rounded-full border px-4 text-sm transition ${
                 on
                   ? "border-emerald-400 bg-emerald-400/10 text-emerald-100"

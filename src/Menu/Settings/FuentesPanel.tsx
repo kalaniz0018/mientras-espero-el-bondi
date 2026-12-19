@@ -4,6 +4,7 @@
 import React from "react";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import { useFuentes } from "../../hooks/useFuentes";
+import { avisarGuardado } from "./guardado";
 import { NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias } from "../../services/noticias";
 
 type Fuente = { id: string; name: string };
@@ -67,7 +68,11 @@ const Grupo: React.FC<{
 
 export const FuentesPanel: React.FC = () => {
   const remote = useCachedFetch(NOTICIAS_CACHE_KEY, NOTICIAS_TTL_MS, fetchNoticias);
-  const { isShown, setShown } = useFuentes();
+  const { isShown, setShown: cambiar } = useFuentes();
+  const setShown = (ids: string[], shown: boolean) => {
+    cambiar(ids, shown);
+    avisarGuardado();
+  };
   const sources = remote.data?.sources ?? [];
   const byName = (a: Fuente, b: Fuente) => a.name.localeCompare(b.name, "es");
   const medios = sources.filter((s) => s.kind === "news").sort(byName);
@@ -76,7 +81,7 @@ export const FuentesPanel: React.FC = () => {
   return (
     <div className="mt-6 border-t border-gray-700 pt-5">
       <h3 className="text-base font-semibold">Noticias y streaming</h3>
-      <p className="mt-1 text-xs text-gray-400">Tocá para activar o desactivar. Se guarda solo, en este celular.</p>
+      <p className="mt-1 text-xs text-gray-400">Tocá para activar o desactivar.</p>
       {sources.length === 0 ? (
         <p className="mt-3 text-sm text-gray-400">{remote.failed ? "No pudimos cargar la lista de medios." : "Cargando…"}</p>
       ) : (
