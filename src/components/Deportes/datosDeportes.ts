@@ -9,6 +9,10 @@ export type Participante = {
   marcador: string | null;
   penales: string | null;
   ganador: boolean;
+  nota?: string | null;
+  pais?: string | null;
+  sets?: { games: number; tiebreak: number | null; gano: boolean }[];
+  parciales?: number[];
 };
 
 export type Detalle = {
@@ -24,9 +28,22 @@ export type Evento = {
   competencia: string;
   fecha: string;
   estado: Estado;
+  momento?: string | null;
+  torneo?: { nombre: string; ronda: string | null; lugar: string | null };
   participantes: Participante[];
   detalle: Detalle[];
   url: string | null;
+};
+
+export type Competencia = {
+  id: string;
+  nombre: string;
+  ok: boolean;
+  calendario?: string;
+  ultimo?: string | null;
+  ultimoNombre?: string | null;
+  proximo?: string | null;
+  terminada?: boolean;
 };
 
 export type DatosDeporte = {
@@ -36,7 +53,7 @@ export type DatosDeporte = {
   fuente: { nombre: string; url: string };
   desde: string;
   hasta: string;
-  competencias: { id: string; nombre: string; ok: boolean }[];
+  competencias: Competencia[];
   eventos: Evento[];
 };
 
@@ -136,3 +153,26 @@ export function textoAccesible(evento: Evento, liga: string, ahora: number) {
   const estado = evento.estado === "previa" ? `${diaTexto(evento.fecha, ahora)} a las ${horaAR(evento.fecha)}` : ESTADO_TEXTO[evento.estado];
   return `${local.nombre} contra ${visitante.nombre}${marcador}. ${estado}. ${liga}.`;
 }
+
+const formatoLargo = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" });
+
+const diaMes = (fecha: string) => diaAR(fecha).split("-").reverse().slice(0, 2).map(Number).join("/");
+
+export function avisoSinEventos(c: Competencia, que: "partidos" | "torneos") {
+  if (c.proximo) return `No hay ${que} estos días. Próximo: ${formatoLargo.format(new Date(c.proximo))}.`;
+  const partes = [c.terminada ? "Terminó la temporada." : `No hay ${que} estos días.`];
+  if (c.ultimo && c.ultimoNombre) partes.push(`Último torneo: ${c.ultimoNombre}, terminó el ${diaMes(c.ultimo)}.`);
+  else if (c.ultimo) partes.push(`Último partido: ${diaMes(c.ultimo)}.`);
+  partes.push("Todavía no tenemos la fecha de regreso.");
+  return partes.join(" ");
+}
+
+export function prioridad(eventos: Evento[], ahora: number) {
+  if (eventos.some((e) => e.estado === "en_juego")) return 0;
+  const hoy = diaAR(ahora);
+  if (eventos.some((e) => diaAR(e.fecha) === hoy)) return 1;
+  return eventos.length ? 2 : 3;
+}
+
+export const eventosFutbol = (datos: DatosDeporte, elegidas: string[]) =>
+  datos.eventos.filter((e) => elegidas.includes(e.competencia) && e.participantes.length === 2);

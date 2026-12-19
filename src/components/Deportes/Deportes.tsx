@@ -1,11 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Card } from "../UI/Card";
 import { ChipScroller } from "../UI/ChipScroller";
 import { Futbol } from "./Futbol";
-import { haceTexto, traerDeporte, type DatosDeporte } from "./datosDeportes";
+import { Basquet } from "./Basquet";
+import { Tenis } from "./Tenis";
+import { eventosFutbol, haceTexto, prioridad, traerDeporte, type DatosDeporte, type Evento } from "./datosDeportes";
+import { useLigas } from "../../hooks/useLigas";
 
-const DEPORTES = [
-  { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol },
+type Deporte = {
+  id: string;
+  nombre: string;
+  archivo: string;
+  Vista: (p: { datos: DatosDeporte; ahora: number }) => ReactNode;
+  eventos: (d: DatosDeporte, ligas: string[]) => Evento[];
+};
+
+const todos = (d: DatosDeporte) => d.eventos;
+
+const DEPORTES: Deporte[] = [
+  { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol, eventos: eventosFutbol },
+  { id: "basquet", nombre: "Básquet", archivo: "basquet.json", Vista: Basquet, eventos: todos },
+  { id: "tenis", nombre: "Tenis", archivo: "tenis.json", Vista: Tenis, eventos: todos },
 ];
 
 const AVISO = "Resultados informativos. Pueden demorar unos minutos.";
@@ -59,10 +74,16 @@ export function Deportes({ className = "" }: { className?: string }) {
     };
   }, []);
 
-  const conDatos = DEPORTES.filter((d) => {
+  const { elegidas } = useLigas();
+  const cargados = DEPORTES.flatMap((d) => {
     const datos = carga[d.id];
-    return datos && datos !== "error" && datos.competencias.some((c) => c.ok);
+    if (!datos || datos === "error" || !datos.competencias.some((c) => c.ok)) return [];
+    return [{ ...d, nivel: prioridad(d.eventos(datos, elegidas), ahora), cantidad: d.eventos(datos, elegidas).length }];
   });
+  const conEventos = cargados
+    .filter((d) => d.cantidad > 0)
+    .sort((a, b) => a.nivel - b.nivel || b.cantidad - a.cantidad);
+  const conDatos = conEventos.length ? conEventos : cargados.slice(0, 1);
   const actual = conDatos.find((d) => d.id === ultimo) ?? conDatos[0];
   const datos = actual ? (carga[actual.id] as DatosDeporte) : null;
   const cargando = DEPORTES.some((d) => !carga[d.id]);
