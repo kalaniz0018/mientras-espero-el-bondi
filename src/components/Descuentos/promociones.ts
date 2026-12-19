@@ -1,30 +1,55 @@
-export const categorias = ["Súper", "Comida", "Combustible", "Farmacia"];
-export const dias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+export const categorias = ["Todos", "Súper", "Farmacia", "Café y helado"];
+export const MAX_FILAS = 4;
 
-export type Promocion = {
-  id: string;
-  categoria: string;
-  comercio: string;
-  logo?: string;
-  tipo: string;
-  porcentaje: number;
-  entidad: string;
-  medio: string;
-  zonas: string[];
-  dias: number[];
-  desde: string;
-  hasta: string;
-  verificada: string;
-  tope: number | null;
-  periodo: string;
-  minimo?: number;
-  condiciones: string[];
-  url: string;
+export const logos: Record<string, string> = {
+  Carrefour: "carrefour.svg",
+  ChangoMás: "changomas.ico",
+  Coto: "coto.ico",
+  Día: "dia.ico",
+  Disco: "disco.png",
+  Jumbo: "jumbo.png",
+  Farmacity: "farmacity.png",
+  "Café Martínez": "cafemartinez.png",
+  "Lucciano's": "luccianos.png",
 };
 
-export type Preferencias = { medios: string[]; zona: string };
-export const sinFiltros: Preferencias = { medios: [], zona: "" };
-export const clave = "meeb:descuentos:v1";
+export type Descuento = {
+  id: string;
+  comercio: string;
+  categoria: string;
+  porcentaje: number;
+  tipo: string;
+  detalle: string;
+  parcial: boolean;
+  fuente: string;
+  url: string;
+  desde: string | null;
+  hasta: string | null;
+};
+
+export type ItemOferta = {
+  oferta: string;
+  producto: string;
+  extras: string[];
+  hasta: string | null;
+};
+
+export type GrupoOfertas = {
+  id: string;
+  comercio: string;
+  categoria: string;
+  fuente: string;
+  url: string;
+  items: ItemOferta[];
+};
+
+export type Promos = {
+  version: 1;
+  generado: string;
+  fuentes: { id: string; nombre: string; ok: boolean }[];
+  descuentos: Descuento[];
+  ofertas: GrupoOfertas[];
+};
 
 const formatoFecha = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "America/Argentina/Buenos_Aires",
@@ -32,51 +57,62 @@ const formatoFecha = new Intl.DateTimeFormat("sv-SE", {
   month: "2-digit",
   day: "2-digit",
 });
-const moneda = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
 
 export const hoyEnArgentina = (fecha = new Date()) => formatoFecha.format(fecha);
-export const fechaCorta = (fecha: string) => fecha.split("-").reverse().join("/");
-export const pesos = (valor: number) => "$" + moneda.format(valor);
-export const medioDePago = (promo: Promocion) => [promo.entidad, promo.medio].filter(Boolean).join(" · ");
 
-export function guardarPreferencias(preferencias: Preferencias) {
+export const fechaCorta = (fecha: string) => {
+  const [, mes, dia] = fecha.split("-");
+  return Number(dia) + "/" + Number(mes);
+};
+
+export const vigenteHoy = (desde: string | null, hasta: string | null, hoy: string) =>
+  (!desde || desde <= hoy) && (!hasta || hoy <= hasta);
+
+export function actualizado(generado: string, hoy: string) {
+  const fecha = hoyEnArgentina(new Date(generado));
+  if (fecha === hoy) return "Actualizado hoy";
+  return "Actualizado el " + fechaCorta(fecha);
+}
+
+const URL_LOCAL = import.meta.env.BASE_URL + "promos.json";
+const URL_PUBLICADA = "https://kalaniz0018.github.io/mientras-espero-el-bondi/promos.json";
+
+const esPromos = (x: unknown): x is Promos =>
+  !!x && (x as Promos).version === 1 && Array.isArray((x as Promos).descuentos) && Array.isArray((x as Promos).ofertas);
+
+async function pedir(url: string, signal: AbortSignal) {
+  const res = await fetch(url, { signal, cache: "no-cache" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const datos: unknown = await res.json();
+  if (!esPromos(datos)) throw new Error("promos.json con formato inesperado");
+  return datos;
+}
+
+export async function traerPromos(signal: AbortSignal) {
   try {
-    localStorage.setItem(clave, JSON.stringify(preferencias));
-    return true;
-  } catch {
-    return false;
+    return await pedir(URL_LOCAL, signal);
+  } catch (err) {
+    if (!import.meta.env.DEV || signal.aborted) throw err;
+    return pedir(URL_PUBLICADA, signal);
   }
 }
 
-export function leerPreferencias(): Preferencias {
-  try {
-    const valor = JSON.parse(localStorage.getItem(clave) ?? "null");
-    if (typeof valor?.zona === "string" && Array.isArray(valor.medios) &&
-        valor.medios.every((medio: unknown) => typeof medio === "string")) return valor;
-  } catch {
-    return sinFiltros;
-  }
-  return sinFiltros;
+export function filtrarHoy(promos: Promos, hoy: string) {
+  const caidas = new Set(promos.fuentes.filter(f => !f.ok).map(f => f.nombre));
+  const descuentos = promos.descuentos
+    .filter(d => !caidas.has(d.fuente) && vigenteHoy(d.desde, d.hasta, hoy) && d.porcentaje > 0 && d.porcentaje <= 100)
+    .sort((a, b) => Number(a.parcial) - Number(b.parcial) || b.porcentaje - a.porcentaje || a.comercio.localeCompare(b.comercio, "es"));
+  const vistos = new Set<string>();
+  const primeros = descuentos.filter(d => !vistos.has(d.comercio) && vistos.add(d.comercio));
+  const ordenados = [...primeros, ...descuentos.filter(d => !primeros.includes(d))];
+  const ofertas = promos.ofertas
+    .filter(g => !caidas.has(g.fuente))
+    .map(g => ({ ...g, items: g.items.filter(i => vigenteHoy(null, i.hasta, hoy)) }))
+    .filter(g => g.items.length > 0);
+  return { descuentos: ordenados, ofertas };
 }
 
-export function vigente(promo: Promocion, fecha: string) {
-  return promo.desde <= fecha && fecha <= promo.hasta &&
-    promo.verificada <= fecha && promo.dias.includes(new Date(fecha).getUTCDay()) &&
-    promo.porcentaje > 0 && promo.porcentaje <= 100 && promo.url.startsWith("https://");
-}
-
-export function coincide(promo: Promocion, { medios, zona }: Preferencias) {
-  return (!zona || !promo.zonas.length || promo.zonas.includes(zona)) &&
-    (!medios.length || medios.includes(medioDePago(promo)));
-}
-
-export function compraParaTope({ tope, porcentaje, minimo }: Promocion) {
-  if (!tope || porcentaje <= 0) return null;
-  return Math.max(minimo ?? 0, Math.ceil(tope * 10000 / porcentaje) / 100);
-}
-
-export function textoDias(numeros: number[]) {
-  if (numeros.length === 7) return "Todos los días";
-  if (numeros.length > 3) return numeros.map(n => dias[n].slice(0, 3)).join(" · ");
-  return numeros.map(n => dias[n]).join(" y ");
+export function primeraFecha(items: ItemOferta[]) {
+  const fechas = items.map(i => i.hasta).filter((f): f is string => !!f).sort();
+  return fechas[0] ?? null;
 }
