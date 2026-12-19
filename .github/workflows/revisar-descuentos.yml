@@ -1,0 +1,32 @@
+name: Revisar fuentes de descuentos
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - id: leer
+        run: node scripts/fetch-promos.mjs /tmp/promos.json --estricto
+      - if: failure() && steps.leer.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          abierto=$(gh issue list --repo "$GITHUB_REPOSITORY" --label descuentos --state open --json number --jq 'length')
+          if [ "$abierto" = "0" ]; then
+            gh label create descuentos --repo "$GITHUB_REPOSITORY" --color 34D399 --force
+            gh issue create --repo "$GITHUB_REPOSITORY" --label descuentos \
+              --title "Descuentos: una fuente dejó de responder" \
+              --body "La revisión diaria no pudo leer alguna fuente de la card Descuentos. Esa marca se ocultó sola en la app. Detalle: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "noticias": "node scripts/fetch-news.mjs public/news.json --report"
+    "noticias": "node scripts/fetch-news.mjs public/news.json --report",
+    "descuentos": "node scripts/fetch-promos.mjs public/promos.json"
   },
   "dependencies": {
     "react": "^19.1.0",

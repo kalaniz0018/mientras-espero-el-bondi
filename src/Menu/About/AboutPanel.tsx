@@ -9,7 +9,7 @@ const FUENTES = [
   { dato: "Efemérides", fuente: "Wikipedia" },
   { dato: "Noticias", fuente: "Los medios, desde sus feeds públicos" },
   { dato: "Para ver", fuente: "Los canales de YouTube de cada streaming" },
-  { dato: "Descuentos", fuente: "Cargados a mano" },
+  { dato: "Descuentos", fuente: "MODO y Carrefour, desde sus páginas públicas" },
 ];
 
 export const AboutPanel: React.FC = () => (
