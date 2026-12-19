@@ -1,29 +1,5 @@
-import { useState } from "react";
+import { Escudo } from "./Comun";
 import { ESTADO_TEXTO, diaTexto, haceTexto, horaAR, type Evento, type Participante } from "./datosDeportes";
-
-function Escudo({ equipo }: { equipo: Participante }) {
-  const [fallo, setFallo] = useState(false);
-  if (equipo.logo && !fallo) {
-    return (
-      <img
-        src={equipo.logo}
-        alt=""
-        width={36}
-        height={36}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        onError={() => setFallo(true)}
-        className="h-9 w-9 shrink-0 object-contain"
-      />
-    );
-  }
-  return (
-    <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gray-700 font-bold text-white">
-      {equipo.corto.charAt(0)}
-    </span>
-  );
-}
 
 function Equipo({ equipo, terminado }: { equipo: Participante; terminado: boolean }) {
   const perdio = terminado && !equipo.ganador;
@@ -41,7 +17,7 @@ function Equipo({ equipo, terminado }: { equipo: Participante; terminado: boolea
 }
 
 
-function Estado({ evento }: { evento: Evento }) {
+export function Estado({ evento }: { evento: Evento }) {
   if (evento.estado === "previa") return <span className="font-semibold text-gray-200">{horaAR(evento.fecha)}</span>;
   if (evento.estado === "en_juego") {
     return (
@@ -69,6 +45,7 @@ function Marcador({ evento, generado, ahora }: { evento: Evento; generado: strin
       {local.penales != null && visitante.penales != null && (
         <span className="mt-1 whitespace-nowrap text-xs text-gray-400">Penales {local.penales}-{visitante.penales}</span>
       )}
+      {evento.momento && <span className="mt-1 whitespace-nowrap text-xs text-gray-300">{evento.momento}</span>}
       {evento.estado === "en_juego" && (
         <span className="mt-1 whitespace-nowrap text-xs text-gray-400">{haceTexto(generado, ahora)}</span>
       )}

@@ -2,12 +2,15 @@ import { spawn } from "node:child_process";
 import { readdir } from "node:fs/promises";
 import { basename } from "node:path";
 
+const CARPETA = process.argv.find((a) => a.startsWith("--carpeta="))?.slice(10) ?? "public";
+const EXTRA = process.argv.includes("--estricto") ? ["--estricto"] : [];
+
 const deportes = (await readdir("scripts/deportes"))
   .filter((f) => f.endsWith(".mjs"))
   .sort()
   .map((f) => ({
     nombre: "Deportes: " + basename(f, ".mjs"),
-    comando: ["scripts/deportes/" + f, "public/" + basename(f, ".mjs") + ".json"],
+    comando: ["scripts/deportes/" + f, CARPETA + "/" + basename(f, ".mjs") + ".json", ...EXTRA],
   }));
 
 const TODAS = [

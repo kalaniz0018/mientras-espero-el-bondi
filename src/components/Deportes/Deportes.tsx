@@ -1,11 +1,32 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Card } from "../UI/Card";
 import { ChipScroller } from "../UI/ChipScroller";
 import { Futbol } from "./Futbol";
-import { haceTexto, traerDeporte, type DatosDeporte } from "./datosDeportes";
+import { Basquet } from "./Basquet";
+import { Tenis } from "./Tenis";
+import { F1 } from "./F1";
+import { Ajedrez } from "./Ajedrez";
+import { eventosFutbol, haceTexto, traerDeporte, type DatosDeporte, type Evento } from "./datosDeportes";
+import { useLigas } from "../../hooks/useLigas";
+import { useOrdenDeportes } from "../../hooks/useOrdenDeportes";
 
-const DEPORTES = [
-  { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol },
+type Deporte = {
+  id: string;
+  nombre: string;
+  archivo: string;
+  Vista: (p: { datos: DatosDeporte; ahora: number }) => ReactNode;
+  eventos: (d: DatosDeporte, ligas: string[]) => Evento[];
+  siempre?: boolean;
+};
+
+const todos = (d: DatosDeporte) => d.eventos;
+
+const DEPORTES: Deporte[] = [
+  { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol, eventos: eventosFutbol },
+  { id: "f1", nombre: "F1", archivo: "f1.json", Vista: F1, eventos: todos, siempre: true },
+  { id: "tenis", nombre: "Tenis", archivo: "tenis.json", Vista: Tenis, eventos: todos },
+  { id: "ajedrez", nombre: "Ajedrez", archivo: "ajedrez.json", Vista: Ajedrez, eventos: todos, siempre: true },
+  { id: "basquet", nombre: "Básquet", archivo: "basquet.json", Vista: Basquet, eventos: todos },
 ];
 
 const AVISO = "Resultados informativos. Pueden demorar unos minutos.";
@@ -59,11 +80,17 @@ export function Deportes({ className = "" }: { className?: string }) {
     };
   }, []);
 
-  const conDatos = DEPORTES.filter((d) => {
+  const { elegidas } = useLigas();
+  const { orden } = useOrdenDeportes();
+  const cargados = DEPORTES.flatMap((d) => {
     const datos = carga[d.id];
-    return datos && datos !== "error" && datos.competencias.some((c) => c.ok);
-  });
-  const actual = conDatos.find((d) => d.id === ultimo) ?? conDatos[0];
+    if (!datos || datos === "error" || !datos.competencias.some((c) => c.ok)) return [];
+    const eventos = d.eventos(datos, elegidas);
+    return [{ ...d, cantidad: eventos.length, enJuego: eventos.some((e) => e.estado === "en_juego"), fijo: !!d.siempre }];
+  }).sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+  const visibles = cargados.filter((d) => d.cantidad > 0 || d.fijo);
+  const conDatos = visibles.length ? visibles : cargados.slice(0, 1);
+  const actual = conDatos.find((d) => d.id === ultimo) ?? conDatos.find((d) => d.enJuego) ?? conDatos[0];
   const datos = actual ? (carga[actual.id] as DatosDeporte) : null;
   const cargando = DEPORTES.some((d) => !carga[d.id]);
 
@@ -94,7 +121,11 @@ export function Deportes({ className = "" }: { className?: string }) {
                   onClick={() => elegir(d.id)}
                   className="min-h-[44px] shrink-0 snap-start whitespace-nowrap rounded-full border border-gray-600 px-4 text-sm text-gray-300 transition aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/10 aria-pressed:text-emerald-200"
                 >
+                  {d.enJuego && (
+                    <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full bg-emerald-400 align-middle" />
+                  )}
                   {d.nombre}
+                  {d.enJuego && <span className="sr-only"> (hay algo en juego)</span>}
                 </button>
               ))}
             </ChipScroller>

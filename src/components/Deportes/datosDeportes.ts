@@ -1,4 +1,4 @@
-export type Estado = "previa" | "en_juego" | "terminado" | "postergado" | "suspendido";
+export type Estado = "previa" | "en_juego" | "terminado" | "postergado" | "suspendido" | "sin_dato";
 
 export type Participante = {
   id: string;
@@ -9,10 +9,16 @@ export type Participante = {
   marcador: string | null;
   penales: string | null;
   ganador: boolean;
+  nota?: string | null;
+  pais?: string | null;
+  sets?: { games: number; tiebreak: number | null; gano: boolean }[];
+  parciales?: number[];
 };
 
 export type Detalle = {
-  tipo: "gol";
+  tipo: "gol" | "sesion";
+  nombre?: string;
+  fecha?: string | null;
   minuto: string | null;
   jugador: string | null;
   participante: string | null;
@@ -24,9 +30,22 @@ export type Evento = {
   competencia: string;
   fecha: string;
   estado: Estado;
+  momento?: string | null;
+  torneo?: { nombre: string; ronda: string | null; lugar: string | null };
   participantes: Participante[];
   detalle: Detalle[];
   url: string | null;
+};
+
+export type Competencia = {
+  id: string;
+  nombre: string;
+  ok: boolean;
+  calendario?: string;
+  ultimo?: string | null;
+  ultimoNombre?: string | null;
+  proximo?: string | null;
+  terminada?: boolean;
 };
 
 export type DatosDeporte = {
@@ -36,8 +55,31 @@ export type DatosDeporte = {
   fuente: { nombre: string; url: string };
   desde: string;
   hasta: string;
-  competencias: { id: string; nombre: string; ok: boolean }[];
+  competencias: Competencia[];
   eventos: Evento[];
+  tablas?: TablasF1 | null;
+};
+
+export type PilotoF1 = {
+  posicion: number;
+  nombre: string;
+  corto: string;
+  equipo: string;
+  puntos: number;
+  victorias: number;
+  bandera: string | null;
+  pais: string | null;
+  argentino: boolean;
+};
+
+export type TablasF1 = {
+  temporada: number;
+  ronda: number;
+  total: number;
+  terminada: boolean;
+  pilotos: PilotoF1[];
+  equipos: { posicion: number; nombre: string; puntos: number; victorias: number }[];
+  ultimaCarrera: Evento | null;
 };
 
 export const MAX_FILAS = 4;
@@ -128,6 +170,7 @@ export const ESTADO_TEXTO = {
   terminado: "Terminado",
   postergado: "Postergado",
   suspendido: "Suspendido",
+  sin_dato: "Sin resultado",
 };
 
 export function textoAccesible(evento: Evento, liga: string, ahora: number) {
@@ -136,3 +179,27 @@ export function textoAccesible(evento: Evento, liga: string, ahora: number) {
   const estado = evento.estado === "previa" ? `${diaTexto(evento.fecha, ahora)} a las ${horaAR(evento.fecha)}` : ESTADO_TEXTO[evento.estado];
   return `${local.nombre} contra ${visitante.nombre}${marcador}. ${estado}. ${liga}.`;
 }
+
+const formatoLargo = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" });
+
+export const diaMes = (fecha: string) => diaAR(fecha).split("-").reverse().slice(0, 2).map(Number).join("/");
+
+export function avisoSinEventos(c: Competencia, que: "partidos" | "torneos") {
+  if (c.proximo) return `No hay ${que} estos días. Próximo: ${formatoLargo.format(new Date(c.proximo))}.`;
+  const partes = [c.terminada ? "Terminó la temporada." : `No hay ${que} estos días.`];
+  if (c.ultimo && c.ultimoNombre) partes.push(`Último torneo: ${c.ultimoNombre}, terminó el ${diaMes(c.ultimo)}.`);
+  else if (c.ultimo) partes.push(`Último partido: ${diaMes(c.ultimo)}.`);
+  partes.push("Todavía no tenemos la fecha de regreso.");
+  return partes.join(" ");
+}
+
+export const eventosFutbol = (datos: DatosDeporte, elegidas: string[]) =>
+  datos.eventos.filter((e) => elegidas.includes(e.competencia) && e.participantes.length === 2);
+
+export const LISTA_DEPORTES = [
+  { id: "futbol", nombre: "Fútbol" },
+  { id: "f1", nombre: "F1" },
+  { id: "tenis", nombre: "Tenis" },
+  { id: "ajedrez", nombre: "Ajedrez" },
+  { id: "basquet", nombre: "Básquet" },
+];

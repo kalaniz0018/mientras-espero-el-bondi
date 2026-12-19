@@ -6,6 +6,10 @@ import { TemasPanel } from "./TemasPanel";
 import { OrderButtons } from "./OrderButtons";
 import { LetraPanel } from "./LetraPanel";
 import { LigasPanel } from "./LigasPanel";
+import { DeportesPanel } from "./DeportesPanel";
+import { AvisoGuardado } from "./AvisoGuardado";
+import { BotonRestaurar } from "./BotonRestaurar";
+import { avisarGuardado } from "./guardado";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
@@ -69,6 +73,7 @@ export const SettingsPanel: React.FC<Props> = ({
 
   return (
     <div className="p-4 text-gray-100">
+      <p className="mb-4 text-xs text-gray-400">Tus preferencias quedan guardadas en este dispositivo.</p>
       <LetraPanel />
       <p className="text-gray-400 mb-3 text-base sm:text-sm">
         Elegí qué widgets mostrar. Con las flechas cambiás el orden.
@@ -93,8 +98,14 @@ export const SettingsPanel: React.FC<Props> = ({
                 <span className="text-sm leading-tight">{w.label}</span>
               </label>
               <OrderButtons
-                onUp={i > 0 ? () => move(w.id, -1) : undefined}
-                onDown={i < list.length - 1 ? () => move(w.id, 1) : undefined}
+                onUp={i > 0 ? () => {
+                  move(w.id, -1);
+                  avisarGuardado();
+                } : undefined}
+                onDown={i < list.length - 1 ? () => {
+                  move(w.id, 1);
+                  avisarGuardado();
+                } : undefined}
                 name={w.label}
               />
             </div>
@@ -122,18 +133,19 @@ export const SettingsPanel: React.FC<Props> = ({
           {guardado ? "Guardado ✓" : "Guardar cambios"}
         </button>
 
-        <button
-          onClick={restoreDefaultsInDraft}
-          className="w-full bg-gray-700 hover:bg-gray-600 font-medium
-            rounded-md py-3 sm:py-2 text-base sm:text-sm"
-        >
-          Restaurar por defecto (borrador)
-        </button>
+        <BotonRestaurar
+          texto="Restaurar por defecto (borrador)"
+          restaurando="Restaurando widgets…"
+          listo="Listo, tocá Guardar cambios"
+          onRestaurar={restoreDefaultsInDraft}
+        />
       </div>
 
       <TemasPanel />
       <FuentesPanel />
+      <DeportesPanel />
       <LigasPanel />
+      <AvisoGuardado />
     </div>
   );
 };

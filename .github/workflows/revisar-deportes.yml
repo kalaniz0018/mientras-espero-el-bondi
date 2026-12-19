@@ -3,13 +3,10 @@ name: Revisar fuentes de deportes
 on:
   schedule:
     - cron: "30 12 * * *"
-  push:
-    branches: [ develop ]
-    paths: [ "scripts/deportes/**", ".github/workflows/revisar-deportes.yml" ]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 jobs:
@@ -21,16 +18,7 @@ jobs:
         with:
           node-version: 20
       - id: leer
-        run: node scripts/deportes/futbol.mjs public/futbol.json --estricto
-      - if: always() && github.ref == 'refs/heads/develop' && github.event_name != 'schedule'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          node -e "process.exit(JSON.parse(require('fs').readFileSync('public/futbol.json')).competencias.some(c=>c.ok)?0:1)" || exit 0
-          git add public/futbol.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Datos de fútbol de prueba para develop"
-          git push
+        run: node scripts/datos.mjs deportes --estricto
       - if: failure() && steps.leer.outcome == 'failure' && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,6 +27,6 @@ jobs:
           if [ "$abierto" = "0" ]; then
             gh label create deportes --repo "$GITHUB_REPOSITORY" --color 60A5FA --force
             gh issue create --repo "$GITHUB_REPOSITORY" --label deportes \
-              --title "Deportes: una liga dejó de responder" \
-              --body "La revisión diaria no pudo leer alguna liga de la card Deportes. Esa liga no se muestra en la app hasta que vuelva. Detalle: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              --title "Deportes: una fuente dejó de responder" \
+              --body "La revisión diaria no pudo leer alguna liga o circuito de la card Deportes. Eso no se muestra en la app hasta que vuelva. Detalle: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           fi
