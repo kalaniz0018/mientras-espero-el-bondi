@@ -334,7 +334,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({
 
   return (
     <div className={className}>
-      <Card title="Para hoy" icon="🗓️">
+      <Card title="Recordatorios" icon="🗓️">
         <form onSubmit={agregar} className="mt-2 flex gap-2">
           <input
             value={texto}

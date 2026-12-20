@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import type { HoraClima } from "./WeatherTypes";
-import { consejoDelMomento, imagenConsejo } from "./WeatherConsejo";
+import { consejoDelMomento, imagenConsejo, sinCortes } from "./WeatherConsejo";
 
 export const ConsejoClima: React.FC<{ horas?: HoraClima[] }> = ({ horas }) => {
   const consejo = consejoDelMomento(horas);
@@ -22,9 +22,9 @@ export const ConsejoClima: React.FC<{ horas?: HoraClima[] }> = ({ horas }) => {
           className: "shrink-0 w-12 h-12 object-contain",
         })}
       <div className="min-w-0">
-        <p className="text-sm font-semibold leading-snug">{consejo.frase}</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">
-          {consejo.razon}
+        <p className="text-pretty text-sm font-semibold leading-snug">{sinCortes(consejo.frase)}</p>
+        <p className="text-pretty text-xs text-gray-500 dark:text-gray-400">
+          {sinCortes(consejo.razon)}
         </p>
       </div>
     </div>

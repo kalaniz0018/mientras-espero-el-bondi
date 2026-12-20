@@ -54,7 +54,7 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
             {Math.round(data.temperature)}°C
           </span>
           {data.feelsLike !== undefined && (
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <span className="whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">
               (sensación {Math.round(data.feelsLike)}°C)
             </span>
           )}
@@ -78,13 +78,13 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
                 >
                   <span className="font-semibold capitalize">{f.period}</span>
                   <span className="mx-1">•</span>
-                  <span>
+                  <span className="whitespace-nowrap">
                     {Math.round(f.min)}°–{Math.round(f.max)}°
                   </span>
                   {showPop && (
                     <>
                       <span className="mx-1">•</span>
-                      <span>{Math.round(f.pop!)}% precip.</span>
+                      <span className="whitespace-nowrap">{Math.round(f.pop!)}% precip.</span>
                     </>
                   )}
                 </div>

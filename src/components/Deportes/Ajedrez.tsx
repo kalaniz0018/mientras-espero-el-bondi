@@ -30,7 +30,6 @@ function Partida({ evento, ahora }: { evento: Evento; ahora: number }) {
   const linea = [evento.torneo?.ronda, diaTexto(evento.fecha, ahora)].filter(Boolean).join(" · ");
   return (
     <>
-      <p className="truncate text-xs font-semibold text-gray-300">{evento.torneo?.nombre}</p>
       <div className="flex items-center justify-between gap-2 text-xs text-gray-400">
         <span className="min-w-0 truncate">{linea}</span>
         <span className="shrink-0">
@@ -57,6 +56,7 @@ export function Ajedrez({ datos, ahora }: { datos: DatosDeporte; ahora: number }
   return (
     <>
       <ListaEventos
+        grupo={(e) => [e.torneo?.nombre, e.torneo?.lugar].filter(Boolean).join(" · ")}
         eventos={eventos}
         titulo="Ajedrez"
         subtitulo={`${eventos.length} partidas de torneos grandes`}

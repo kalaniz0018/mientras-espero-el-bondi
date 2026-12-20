@@ -59,7 +59,7 @@ export function Encuentro({ evento, liga, generado, ahora }: { evento: Evento; l
   return (
     <>
       <div className="flex items-center justify-between gap-2 text-xs text-gray-400">
-        <span className="min-w-0 truncate">{liga} · {diaTexto(evento.fecha, ahora)}</span>
+        <span className="min-w-0 truncate">{[liga, diaTexto(evento.fecha, ahora)].filter(Boolean).join(" · ")}</span>
         <span className="shrink-0">
           <Estado evento={evento} />
         </span>

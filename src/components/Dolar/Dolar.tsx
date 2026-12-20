@@ -75,16 +75,18 @@ const Principal: React.FC<{ rate: DolarRate; className?: string }> = ({
   className = "",
 }) => (
   <div className={`flex flex-col items-center ${className}`}>
-    <span
-      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chipColor[rate.name]}`}
-    >
-      {rate.name}
-    </span>
+    <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+      <span
+        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chipColor[rate.name]}`}
+      >
+        {rate.name}
+      </span>
+      <Variacion value={rate.changePct} className="whitespace-nowrap text-xs" />
+    </div>
     <div className="mt-2 grid w-full grid-cols-2 gap-1">
       <Precio label="Compra" value={rate.buy} />
       <Precio label="Venta" value={rate.sell} />
     </div>
-    <Variacion value={rate.changePct} className="mt-1 text-sm" />
   </div>
 );
 
@@ -94,11 +96,11 @@ const Secundario: React.FC<{
   className?: string;
 }> = ({ rate, soloVenta, className = "" }) => (
   <div className={`flex flex-col items-center ${className}`}>
-    <div className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
       <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-300">
         {rate.name}
       </span>
-      <Variacion value={rate.changePct} className="text-xs" />
+      <Variacion value={rate.changePct} className="whitespace-nowrap text-xs" />
     </div>
     <div
       className={`mt-1.5 grid w-full gap-1 ${soloVenta ? "grid-cols-1" : "grid-cols-2"}`}

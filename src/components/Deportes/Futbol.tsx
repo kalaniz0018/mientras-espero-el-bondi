@@ -18,13 +18,14 @@ export function Futbol({ datos, ahora }: { datos: DatosDeporte; ahora: number })
   return (
     <>
       <ListaEventos
+        grupo={(e) => nombreLiga(e.competencia)}
         eventos={eventos}
         titulo="Fútbol"
         subtitulo={`${eventos.length} partidos · tocá uno para ver los goles`}
         fuente={datos.fuente.nombre}
-        fila={(e) => <Encuentro evento={e} liga={nombreLiga(e.competencia)} generado={datos.generado} ahora={ahora} />}
+        fila={(e) => <Encuentro evento={e} liga="" generado={datos.generado} ahora={ahora} />}
         filaPanel={(e) => {
-          const contenido = <Encuentro evento={e} liga={nombreLiga(e.competencia)} generado={datos.generado} ahora={ahora} />;
+          const contenido = <Encuentro evento={e} liga="" generado={datos.generado} ahora={ahora} />;
           if (e.estado !== "en_juego" && e.estado !== "terminado") return <div className="px-2 py-2">{contenido}</div>;
           return (
             <Desplegable etiqueta="goles" resumen={textoAccesible(e, nombreLiga(e.competencia), ahora)} detalle={<Goles evento={e} />}>

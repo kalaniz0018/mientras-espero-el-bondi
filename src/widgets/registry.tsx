@@ -45,6 +45,6 @@ export const WIDGETS: WidgetDef[] = [
   { id: "paraver", label: "Para ver (streaming)", component: ParaVer },
   { id: "descuentos", label: "Descuentos", component: Descuentos },
   { id: "deportes", label: "Deportes", component: Deportes },
-  { id: "recordatorio", label: "Para hoy", component: Recordatorio },
+  { id: "recordatorio", label: "Recordatorios", component: Recordatorio },
   { id: "efemerides", label: "Efemérides", component: Efemerides },
 ];
