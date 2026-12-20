@@ -46,13 +46,14 @@ export function Basquet({ datos, ahora }: { datos: DatosDeporte; ahora: number }
   return (
     <>
       <ListaEventos
+        grupo={(e) => nombre(e.competencia)}
         eventos={eventos}
         titulo="Básquet"
         subtitulo={`${eventos.length} partidos · tocá uno para ver los cuartos`}
         fuente={datos.fuente.nombre}
-        fila={(e) => <Encuentro evento={e} liga={nombre(e.competencia)} generado={datos.generado} ahora={ahora} />}
+        fila={(e) => <Encuentro evento={e} liga="" generado={datos.generado} ahora={ahora} />}
         filaPanel={(e) => {
-          const contenido = <Encuentro evento={e} liga={nombre(e.competencia)} generado={datos.generado} ahora={ahora} />;
+          const contenido = <Encuentro evento={e} liga="" generado={datos.generado} ahora={ahora} />;
           if (!e.participantes.some((p) => p.parciales?.length)) return <div className="px-2 py-2">{contenido}</div>;
           return (
             <Desplegable etiqueta="cuartos" resumen={textoAccesible(e, nombre(e.competencia), ahora)} detalle={<Cuartos evento={e} />}>

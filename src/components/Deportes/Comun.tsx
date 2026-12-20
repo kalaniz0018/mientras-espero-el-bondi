@@ -71,6 +71,7 @@ export function SinEventos({ competencias, que, plegado = false }: { competencia
 
 type ListaProps = {
   eventos: Evento[];
+  grupo: (e: Evento) => string;
   fila: (e: Evento) => ReactNode;
   filaPanel: (e: Evento) => ReactNode;
   titulo: string;
@@ -78,18 +79,47 @@ type ListaProps = {
   fuente: string;
 };
 
-export function ListaEventos({ eventos, fila, filaPanel, titulo, subtitulo, fuente }: ListaProps) {
-  const [todos, verTodos] = useState(false);
-  if (!eventos.length) return null;
+function agrupar(eventos: Evento[], grupo: (e: Evento) => string) {
+  const grupos = new Map<string, Evento[]>();
+  for (const e of eventos) {
+    const clave = grupo(e);
+    grupos.set(clave, [...(grupos.get(clave) ?? []), e]);
+  }
+  return [...grupos.entries()].map(([nombre, lista]) => ({ nombre, lista }));
+}
+
+function Grupos({ grupos, render, separador, espacio }: { grupos: { nombre: string; lista: Evento[] }[]; render: (e: Evento) => ReactNode; separador: string; espacio: string }) {
   return (
     <>
-      <ul className="mt-1 divide-y divide-gray-700">
-        {eventos.slice(0, MAX_FILAS).map((e) => (
-          <li key={e.id} className="py-3">
-            {fila(e)}
-          </li>
-        ))}
-      </ul>
+      {grupos.map((g) => (
+        <section key={g.nombre} className="mt-3 first:mt-1">
+          <h3 className="border-b border-gray-700 pb-1.5 text-xs font-bold uppercase tracking-wide text-emerald-300">{g.nombre}</h3>
+          <ul className={`divide-y ${separador}`}>
+            {g.lista.map((e) => (
+              <li key={e.id} className={espacio}>
+                {render(e)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+export function ListaEventos({ eventos, grupo, fila, filaPanel, titulo, subtitulo, fuente }: ListaProps) {
+  const [todos, verTodos] = useState(false);
+  if (!eventos.length) return null;
+  const todosAgrupados = agrupar(eventos, grupo);
+  const elegidos = new Set<Evento>();
+  for (let vuelta = 0; elegidos.size < Math.min(MAX_FILAS, eventos.length); vuelta++)
+    for (const g of todosAgrupados) if (g.lista[vuelta] && elegidos.size < MAX_FILAS) elegidos.add(g.lista[vuelta]);
+  const primeros = todosAgrupados
+    .map((g) => ({ nombre: g.nombre, lista: g.lista.filter((e) => elegidos.has(e)) }))
+    .filter((g) => g.lista.length);
+  return (
+    <>
+      <Grupos grupos={primeros} render={fila} separador="divide-gray-700" espacio="py-3" />
       {eventos.length > MAX_FILAS && (
         <button
           type="button"
@@ -107,13 +137,7 @@ export function ListaEventos({ eventos, fila, filaPanel, titulo, subtitulo, fuen
       )}
       {todos && (
         <Panel titulo={titulo} subtitulo={subtitulo} onCerrar={() => verTodos(false)}>
-          <ul className="divide-y divide-gray-700/70">
-            {eventos.map((e) => (
-              <li key={e.id} className="py-1">
-                {filaPanel(e)}
-              </li>
-            ))}
-          </ul>
+          <Grupos grupos={todosAgrupados} render={filaPanel} separador="divide-gray-700/70" espacio="py-1" />
           <p className="mt-3 px-2 text-xs text-gray-400">Fuente: {fuente}</p>
         </Panel>
       )}

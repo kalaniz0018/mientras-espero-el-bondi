@@ -30,8 +30,8 @@ function Jugador({ jugador, evento }: { jugador: Participante; evento: Evento })
   );
 }
 
-function Partido({ evento, circuito, generado, ahora }: { evento: Evento; circuito: string; generado: string; ahora: number }) {
-  const linea = [circuito, evento.torneo?.ronda, diaTexto(evento.fecha, ahora)].filter(Boolean).join(" · ");
+function Partido({ evento, generado, ahora }: { evento: Evento; generado: string; ahora: number }) {
+  const linea = [evento.torneo?.ronda, diaTexto(evento.fecha, ahora)].filter(Boolean).join(" · ");
   return (
     <>
       <div className="flex items-center justify-between gap-2 text-xs text-gray-400">
@@ -55,16 +55,11 @@ export function Tenis({ datos, ahora }: { datos: DatosDeporte; ahora: number }) 
   const eventos = ordenar(datos.eventos.filter((e) => e.participantes.length === 2), ahora);
   const conPartidos = new Set(eventos.map((e) => e.competencia));
   const sinPartidos = datos.competencias.filter((c) => c.ok && !conPartidos.has(c.id));
-  const torneos = [...new Map(eventos.map((e) => [e.torneo?.nombre, e.torneo])).values()].filter(Boolean);
-  const fila = (e: Evento) => <Partido evento={e} circuito={nombre(e.competencia)} generado={datos.generado} ahora={ahora} />;
+  const fila = (e: Evento) => <Partido evento={e} generado={datos.generado} ahora={ahora} />;
   return (
     <>
-      {torneos.length > 0 && (
-        <p className="mt-2 text-sm text-gray-300">
-          {torneos.map((t) => [t!.nombre, t!.lugar].filter(Boolean).join(" · ")).join(" / ")}
-        </p>
-      )}
       <ListaEventos
+        grupo={(e) => [nombre(e.competencia), e.torneo?.nombre, e.torneo?.lugar].filter(Boolean).join(" · ")}
         eventos={eventos}
         titulo="Tenis"
         subtitulo={`${eventos.length} partidos de singles`}

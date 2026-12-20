@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Card } from "../UI/Card";
 import { ChipScroller } from "../UI/ChipScroller";
-import { Panel } from "./Panel";
+import { Panel } from "../UI/Panel";
 import {
   MAX_FILAS, actualizado, logos, categorias, fechaCorta, filtrarHoy, hoyEnArgentina, primeraFecha, traerPromos,
   type Descuento, type GrupoOfertas, type ItemOferta, type Promos,
 } from "./promociones";
 import "./Descuentos.css";
+
+const resultados = (n: number) => n + (n === 1 ? " resultado" : " resultados");
 
 const AVISO = "Promociones vigentes según cada comercio y MODO. Consultá las condiciones antes de comprar.";
 
@@ -105,7 +107,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
           Descuentos
         </button>
         <button type="button" role="tab" aria-selected={pestana === "ofertas"} onClick={() => elegirPestana("ofertas")}>
-          2x1 · {totalOfertas}
+          2x1
         </button>
       </div>
 
@@ -132,10 +134,12 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
             </button>
           )}
           {todas && (
-            <Panel titulo={categoria === "Todos" ? "Descuentos" : categoria} cerrar={() => verTodas(false)}>
-              <ul className="descuentos-lista">
-                {lista.map(p => <FilaDescuento key={p.id} promo={p} leida={leida} />)}
-              </ul>
+            <Panel titulo={categoria === "Todos" ? "Descuentos" : categoria} subtitulo={resultados(lista.length)} onCerrar={() => verTodas(false)}>
+              <div className="descuentos">
+                <ul className="descuentos-lista">
+                  {lista.map(p => <FilaDescuento key={p.id} promo={p} leida={leida} />)}
+                </ul>
+              </div>
             </Panel>
           )}
         </div>
@@ -154,7 +158,8 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
             </button>
           )}
           {todas && (
-            <Panel titulo="Ofertas" cerrar={() => verTodas(false)}>
+            <Panel titulo="Ofertas 2x1" subtitulo={resultados(totalOfertas)} onCerrar={() => verTodas(false)}>
+              <div className="descuentos">
               {ofertas.map(g => (
                 <section key={g.id} className="mb-4">
                   <h4 className="flex items-center gap-2 font-semibold"><Inicial nombre={g.comercio} />{g.comercio}</h4>
@@ -164,6 +169,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
                   <p className="text-xs text-gray-400">Fuente: {g.fuente} · {leida}</p>
                 </section>
               ))}
+              </div>
             </Panel>
           )}
         </div>

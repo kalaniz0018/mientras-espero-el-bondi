@@ -35,7 +35,7 @@ export const AboutPanel: React.FC = () => (
     <section className="space-y-2">
       <h3 className="font-semibold">Qué se guarda en tu celu</h3>
       <p className="text-gray-300">
-        Tus preferencias, lo que anotás en "Para hoy" y algunos datos para que
+        Tus preferencias, lo que anotás en "Recordatorios" y algunos datos para que
         la app cargue rápido. Todo queda en este navegador. No hay cuenta ni
         login, y no nos llega nada.
       </p>

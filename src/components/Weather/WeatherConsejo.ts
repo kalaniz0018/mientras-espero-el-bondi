@@ -228,3 +228,11 @@ export const consejoDelMomento = (horas?: HoraClima[]): Consejo | null => {
   if (restoDeHoy.length === 0) return null;
   return elegir(restoDeHoy, hora);
 };
+
+const DURO = "\u00a0";
+
+export const sinCortes = (texto: string) =>
+  texto
+    .replace(/(\d)\s+(?=(h|km\/h|%|°)(?![\p{L}]))/gu, "$1" + DURO)
+    .replace(/\b(las|a|de|y|entre|del|al|en)\s+(?=\d)/giu, "$1" + DURO)
+    .replace(/\s+(\S+)\s*$/u, DURO + "$1");
