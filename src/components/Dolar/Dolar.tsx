@@ -1,11 +1,10 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { Card } from "../UI/Card";
 import { DataNotice, Loading } from "../UI/DataNotice";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
 import {
   DOLAR_CACHE_KEY,
   DOLAR_TTL_MS,
-  conVariacion,
   fetchDolar,
   type DolarRate,
 } from "../../services/dolar";
@@ -113,10 +112,7 @@ const Secundario: React.FC<{
 
 export const Dolar: React.FC<{ className?: string }> = ({ className = "" }) => {
   const remote = useCachedFetch(DOLAR_CACHE_KEY, DOLAR_TTL_MS, fetchDolar);
-  const data = useMemo(
-    () => (remote.data ? conVariacion(remote.data) : []),
-    [remote.data],
-  );
+  const data = remote.data ?? [];
 
   const lastUpdate = data
     .map((r) => r.updatedAt)
