@@ -21,8 +21,9 @@ export type DolarRate = {
 };
 
 const BASE = "https://dolarapi.com/v1/dolares";
+const HISTORICO = "https://api.argentinadatos.com/v1/cotizaciones/dolares";
 
-export const DOLAR_CACHE_KEY = "dolar@v2";
+export const DOLAR_CACHE_KEY = "dolar@v3";
 export const DOLAR_TTL_MS = 5 * 60_000;
 
 const toRate = (name: DolarName, d: DolarApiItem): DolarRate => {
@@ -36,6 +37,59 @@ const toRate = (name: DolarName, d: DolarApiItem): DolarRate => {
     updatedAt: d.fechaActualizacion,
   };
 };
+
+const CASA: Record<DolarName, string> = {
+  Blue: "blue",
+  Oficial: "oficial",
+  MEP: "bolsa",
+  Tarjeta: "tarjeta",
+};
+
+type HistoricoItem = { venta: number | null; fecha: string };
+
+const diaBuenosAires = (iso: string): string | null => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  });
+};
+
+const restarDias = (dia: string, n: number): string => {
+  const [y, m, d] = dia.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10);
+};
+
+async function ventaAnterior(
+  name: DolarName,
+  dia: string,
+  signal: AbortSignal,
+): Promise<number | null> {
+  for (let n = 1; n <= 4; n++) {
+    const fecha = restarDias(dia, n);
+    try {
+      const item = await getJson<HistoricoItem>(
+        `${HISTORICO}/${CASA[name]}/${fecha.replaceAll("-", "/")}`,
+        signal,
+      );
+      if (typeof item.venta === "number" && item.venta > 0) return item.venta;
+    } catch (e) {
+      if (signal.aborted) throw e;
+    }
+  }
+  return null;
+}
+
+async function conVariacion(
+  rate: DolarRate,
+  signal: AbortSignal,
+): Promise<DolarRate> {
+  const dia = diaBuenosAires(rate.updatedAt);
+  if (!dia) return rate;
+  const prev = await ventaAnterior(rate.name, dia, signal);
+  if (prev == null) return rate;
+  return { ...rate, changePct: ((rate.sell - prev) / prev) * 100 };
+}
 
 export async function fetchDolar(signal: AbortSignal): Promise<DolarRate[]> {
   const [blue, oficial] = await Promise.all([
@@ -52,53 +106,11 @@ export async function fetchDolar(signal: AbortSignal): Promise<DolarRate[]> {
     ),
   ]);
 
-  return [
+  const rates = [
     toRate("Blue", blue),
     toRate("Oficial", oficial),
     ...extras.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])),
   ];
-}
 
-const HISTORIAL_KEY = "meeb:dolar-historial";
-type Historial = Partial<Record<DolarName, Record<string, number>>>;
-
-const diaLocal = (iso: string): string | null => {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
-};
-
-export function conVariacion(rates: DolarRate[]): DolarRate[] {
-  let historial: Historial = {};
-  try {
-    historial = JSON.parse(localStorage.getItem(HISTORIAL_KEY) ?? "{}");
-  } catch {
-    historial = {};
-  }
-
-  const resultado = rates.map((r) => {
-    const dia = diaLocal(r.updatedAt);
-    if (!dia) return r;
-
-    const porDia = { ...(historial[r.name] ?? {}), [dia]: r.sell };
-    const dias = Object.keys(porDia).sort();
-    // Guardamos solo los últimos 7 días
-    historial[r.name] = Object.fromEntries(
-      dias.slice(-7).map((d) => [d, porDia[d]]),
-    );
-
-    const anterior = dias.filter((d) => d < dia).at(-1);
-    if (!anterior) return r;
-    const prev = porDia[anterior];
-    return { ...r, changePct: ((r.sell - prev) / prev) * 100 };
-  });
-
-  try {
-    localStorage.setItem(HISTORIAL_KEY, JSON.stringify(historial));
-  } catch {
-    // localStorage lleno o bloqueado: seguimos sin variación
-  }
-  return resultado;
+  return Promise.all(rates.map((r) => conVariacion(r, signal)));
 }
