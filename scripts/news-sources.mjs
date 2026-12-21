@@ -181,4 +181,16 @@ export const SOURCES = [
     channelId: "UCxDteokWBemJvLI_I0VUGdA",
     youtube: ["@radioconvos899"],
   },
+  {
+    id: "unpocoderuido",
+    name: "Un Poco de Ruido",
+    channelId: "UCg6kTB4vw1XYFBR4TtHaBuQ",
+    youtube: ["@updr"],
+  },
+  {
+    id: "lajuntada",
+    name: "La Juntada de los Artistas",
+    channelId: "UCsqe8NxFBVyypd7AKxScpwA",
+    youtube: ["@lajuntada_delosartistas"],
+  },
 ];
