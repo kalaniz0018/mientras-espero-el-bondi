@@ -1,383 +1,201 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Card } from "../UI/Card";
-import { MoreButton } from "../UI/MoreButton";
-import { etiquetaFecha, hoyISO } from "./fechaPendiente";
+import { Alta } from "./Alta";
+import { Fila, type Tono } from "./Fila";
+import { armarVista, borrar, editar, escribir, leer, limpiar, porHora, tildar, type Datos, type Toma } from "./datos";
+import { diaDe, minutosAhora, minutosDe, tituloDia } from "./fechas";
 
-type Item = {
-  id: string;
-  texto: string;
-  hora: string;
-  hecho: boolean;
-  origen?: string;
-};
-type Guardado = { fecha: string; items: Item[]; pendientes: Item[] };
-type Lista = "items" | "pendientes";
+const ANTICIPO_MIN = 30;
+const DESHACER_MS = 5_000;
 
-const KEY = "meeb:parahoy";
-const VISIBLES = 8;
+type Plegable = "hechos" | "proximos" | "atrasados";
 
-const nuevoId = () =>
-  Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-
-const esItem = (x: unknown): x is Item => {
-  const i = x as Item;
-  return (
-    !!i &&
-    typeof i.id === "string" &&
-    typeof i.texto === "string" &&
-    typeof i.hora === "string" &&
-    typeof i.hecho === "boolean" &&
-    (i.origen === undefined || typeof i.origen === "string")
-  );
-};
-
-const pasarDia = (d: Guardado): Guardado => {
-  const hoy = hoyISO();
-  if (d.fecha === hoy) return d;
-  const pendientes = [
-    ...d.pendientes,
-    ...d.items.map((i) => ({ ...i, origen: i.origen ?? d.fecha })),
-  ].filter((i) => !i.hecho);
-  return { fecha: hoy, items: [], pendientes };
-};
-
-const leer = (): Guardado => {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (s && typeof s.fecha === "string") {
-      return pasarDia({
-        fecha: s.fecha,
-        items: Array.isArray(s.items) ? s.items.filter(esItem) : [],
-        pendientes: Array.isArray(s.pendientes)
-          ? s.pendientes.filter(esItem)
-          : [],
-      });
-    }
-  } catch {
-    return { fecha: hoyISO(), items: [], pendientes: [] };
-  }
-  return { fecha: hoyISO(), items: [], pendientes: [] };
-};
-
-const ordenar = (items: Item[], recien: Set<string>) => {
-  const abiertos = items.filter((i) => !i.hecho || recien.has(i.id));
-  const conHora = abiertos
-    .filter((i) => i.hora)
-    .sort((a, b) => a.hora.localeCompare(b.hora));
-  const sinHora = abiertos.filter((i) => !i.hora);
-  const hechos = items.filter((i) => i.hecho && !recien.has(i.id));
-  return [...conHora, ...sinHora, ...hechos];
-};
-
-const HoraChip: React.FC<{ valor: string; onChange: (v: string) => void }> = ({
-  valor,
-  onChange,
-}) => {
-  const ref = useRef<HTMLInputElement>(null);
-  const abrir = () => {
-    try {
-      ref.current?.showPicker?.();
-    } catch {
-      ref.current?.focus();
-    }
-  };
-  return (
-    <label
-      className={`relative flex h-12 min-w-[48px] shrink-0 items-center justify-center rounded-xl border px-3 text-base font-semibold tabular-nums ${
-        valor
-          ? "border-emerald-400 text-emerald-300"
-          : "border-gray-600 text-gray-300"
-      }`}
-    >
-      <span aria-hidden="true">{valor || "🕒"}</span>
-      <input
-        ref={ref}
-        type="time"
-        value={valor}
-        onChange={(e) => onChange(e.target.value)}
-        onClick={abrir}
-        aria-label="Hora (opcional)"
-        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-      />
-    </label>
-  );
-};
-
-const Fila: React.FC<{
-  item: Item;
-  chica?: boolean;
-  etiqueta?: string | null;
-  saliendo: boolean;
-  editando: boolean;
-  onTildar: () => void;
-  onEditar: () => void;
-  onGuardar: (texto: string, hora: string) => void;
-  onBorrar: () => void;
-}> = ({
-  item,
-  chica,
-  etiqueta,
-  saliendo,
-  editando,
-  onTildar,
-  onEditar,
-  onGuardar,
-  onBorrar,
-}) => {
-  const [texto, setTexto] = useState(item.texto);
-  const [hora, setHora] = useState(item.hora);
-
+const useAhora = () => {
+  const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
-    if (editando) {
-      setTexto(item.texto);
-      setHora(item.hora);
-    }
-  }, [editando, item.texto, item.hora]);
-
-  if (editando) {
-    return (
-      <li className="border-b border-gray-700/60 py-2 last:border-0">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onGuardar(texto, hora);
-          }}
-          className="rounded-xl bg-gray-900/60 p-2"
-        >
-          <div className="flex gap-2">
-            <input
-              autoFocus
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") onGuardar(item.texto, item.hora);
-              }}
-              maxLength={120}
-              aria-label="Editar texto"
-              className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-white outline-none focus:border-emerald-400"
-            />
-            <HoraChip valor={hora} onChange={setHora} />
-          </div>
-          <div className="mt-2 flex gap-2">
-            <button
-              type="submit"
-              className="h-11 flex-1 rounded-lg bg-emerald-400 text-sm font-bold text-gray-900 hover:bg-emerald-300"
-            >
-              Guardar
-            </button>
-            <button
-              type="button"
-              onClick={onBorrar}
-              className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-red-300 hover:bg-white/5"
-            >
-              Borrar
-            </button>
-          </div>
-        </form>
-      </li>
-    );
-  }
-
-  return (
-    <li
-      className={`flex min-h-[48px] items-center gap-1 border-b border-gray-700/60 transition-opacity duration-300 last:border-0 ${
-        saliendo ? "opacity-50" : "opacity-100"
-      }`}
-    >
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={item.hecho}
-        aria-label={
-          item.hecho
-            ? `Desmarcar: ${item.texto}`
-            : `Marcar hecho: ${item.texto}`
-        }
-        onClick={onTildar}
-        className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center"
-      >
-        <span
-          className={`flex h-6 w-6 items-center justify-center rounded-full border-2 text-sm font-bold transition-all duration-300 ${
-            item.hecho
-              ? "scale-90 border-emerald-400 bg-emerald-400 text-gray-900"
-              : "border-gray-500 text-transparent"
-          }`}
-        >
-          ✓
-        </span>
-      </button>
-      <button
-        type="button"
-        onClick={onEditar}
-        className={`min-h-[44px] min-w-0 flex-1 break-words py-2 text-left transition-colors duration-300 ${
-          chica ? "text-sm" : "text-base"
-        } ${item.hecho ? "text-gray-400 line-through" : chica ? "text-gray-400" : "text-gray-100"}`}
-      >
-        {item.texto}
-      </button>
-      {item.hora && (
-        <span
-          className={`shrink-0 rounded-md px-2 py-1 text-sm font-semibold tabular-nums ${
-            item.hecho
-              ? "bg-gray-700/50 text-gray-400"
-              : "bg-gray-700 text-gray-100"
-          }`}
-        >
-          {item.hora}
-        </span>
-      )}
-      {etiqueta && (
-        <span className="ml-1 shrink-0 whitespace-nowrap rounded-full bg-gray-700 px-2 py-0.5 text-xs font-medium text-gray-300">
-          {etiqueta}
-        </span>
-      )}
-    </li>
-  );
-};
-
-export const Recordatorio: React.FC<{ className?: string }> = ({
-  className = "",
-}) => {
-  const [datos, setDatos] = useState<Guardado>(leer);
-  const [texto, setTexto] = useState("");
-  const [hora, setHora] = useState("");
-  const [editando, setEditando] = useState<string | null>(null);
-  const [recien, setRecien] = useState<Set<string>>(new Set());
-  const [mostrar, setMostrar] = useState(VISIBLES);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(datos));
-    } catch {
-      return;
-    }
-  }, [datos]);
-
-  useEffect(() => {
-    const revisar = () => setDatos((d) => pasarDia(d));
-    window.addEventListener("focus", revisar);
-    document.addEventListener("visibilitychange", revisar);
+    const actualizar = () => setAhora(Date.now());
+    const t = window.setInterval(actualizar, 30_000);
+    window.addEventListener("focus", actualizar);
+    document.addEventListener("visibilitychange", actualizar);
     return () => {
-      window.removeEventListener("focus", revisar);
-      document.removeEventListener("visibilitychange", revisar);
+      window.clearInterval(t);
+      window.removeEventListener("focus", actualizar);
+      document.removeEventListener("visibilitychange", actualizar);
     };
   }, []);
+  return ahora;
+};
 
-  const agregar = (e: React.FormEvent) => {
-    e.preventDefault();
-    const t = texto.trim();
-    if (!t) return;
-    setDatos((d) => {
-      const al = pasarDia(d);
-      return {
-        ...al,
-        items: [...al.items, { id: nuevoId(), texto: t, hora, hecho: false }],
-      };
-    });
-    setTexto("");
-    setHora("");
-  };
+const porDia = (tomas: Toma[], orden: 1 | -1) =>
+  [...new Set(tomas.map((t) => t.fecha))]
+    .sort((a, b) => orden * a.localeCompare(b))
+    .map((fecha) => ({ fecha, tomas: tomas.filter((t) => t.fecha === fecha).sort(porHora) }));
 
-  const cambiar = (lista: Lista, id: string, fn: (i: Item) => Item | null) => {
-    setDatos((d) => ({
-      ...d,
-      [lista]: d[lista]
-        .map((i) => (i.id === id ? fn(i) : i))
-        .filter((i): i is Item => i !== null),
-    }));
-  };
+const Titulo: React.FC<{ children: React.ReactNode; destacado?: boolean }> = ({ children, destacado }) => (
+  <h3 className={`mb-1 mt-3 text-xs font-semibold uppercase tracking-wide ${destacado ? "text-emerald-300" : "text-gray-400"}`}>
+    {children}
+  </h3>
+);
 
-  const tildar = (lista: Lista, item: Item) => {
-    cambiar(lista, item.id, (i) => ({ ...i, hecho: !i.hecho }));
-    if (!item.hecho) {
-      setRecien((r) => new Set(r).add(item.id));
-      window.setTimeout(() => {
-        setRecien((r) => {
-          const n = new Set(r);
-          n.delete(item.id);
-          return n;
-        });
-      }, 400);
-    }
-  };
+export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" }) => {
+  const ahora = useAhora();
+  const hoy = diaDe(ahora);
+  const [datos, setDatos] = useState<Datos>(() => leer(diaDe(Date.now())));
+  const [abiertas, setAbiertas] = useState<Record<Plegable, boolean>>({ hechos: false, proximos: false, atrasados: false });
+  const [deshacer, setDeshacer] = useState<Toma | null>(null);
+  const [confirmando, setConfirmando] = useState(false);
 
-  const guardar = (lista: Lista, id: string, t: string, h: string) => {
-    const limpio = t.trim();
-    cambiar(lista, id, (i) =>
-      limpio ? { ...i, texto: limpio, hora: h } : null,
-    );
-    setEditando(null);
-  };
+  useEffect(() => escribir(datos), [datos]);
+  useEffect(() => setDatos((d) => limpiar(d, hoy)), [hoy]);
 
-  const borrar = (lista: Lista, id: string) => {
-    cambiar(lista, id, () => null);
-    setEditando(null);
-  };
+  useEffect(() => {
+    if (!deshacer) return;
+    const t = window.setTimeout(() => setDeshacer(null), DESHACER_MS);
+    return () => window.clearTimeout(t);
+  }, [deshacer]);
 
-  const lista = ordenar(datos.items, recien);
-  const pendientes = ordenar(datos.pendientes, recien);
+  const vista = armarVista(datos, hoy);
+  const limite = minutosAhora(ahora) + ANTICIPO_MIN;
+  const ya = vista.hoy.filter((t) => t.hora && minutosDe(t.hora) <= limite);
+  const despues = vista.hoy.filter((t) => !ya.includes(t));
 
-  const fila = (l: Lista, item: Item, chica?: boolean) => (
+  const fila = (toma: Toma, tono?: Tono) => (
     <Fila
-      key={item.id}
-      item={item}
-      chica={chica}
-      etiqueta={chica ? etiquetaFecha(item.origen, datos.fecha) : null}
-      saliendo={recien.has(item.id)}
-      editando={editando === item.id}
-      onTildar={() => tildar(l, item)}
-      onEditar={() => setEditando(item.id)}
-      onGuardar={(t, h) => guardar(l, item.id, t, h)}
-      onBorrar={() => borrar(l, item.id)}
+      key={toma.clave}
+      toma={toma}
+      tono={tono}
+      onTildar={() => {
+        setDatos((d) => tildar(d, toma, !toma.hecho, hoy));
+        setDeshacer(toma.hecho ? null : toma);
+      }}
+      onEditar={(texto, hora, alcance) => setDatos((d) => editar(d, toma, texto, hora, alcance))}
+      onBorrar={(alcance) => setDatos((d) => borrar(d, toma, alcance, hoy))}
     />
   );
+
+  const plegable = (id: Plegable, titulo: string, cantidad: number, contenido: React.ReactNode) =>
+    cantidad > 0 && (
+      <div className="border-b border-gray-700 last:border-0">
+        <button
+          type="button"
+          aria-expanded={abiertas[id]}
+          onClick={() => setAbiertas((a) => ({ ...a, [id]: !a[id] }))}
+          className="flex min-h-[44px] w-full items-center gap-2 text-left text-sm font-semibold text-gray-200"
+        >
+          <span aria-hidden className="w-4 text-gray-400">
+            {abiertas[id] ? "▾" : "▸"}
+          </span>
+          {titulo}
+        </button>
+        {abiertas[id] && <div className="pb-2">{contenido}</div>}
+      </div>
+    );
+
+  const grupos = (tomas: Toma[], orden: 1 | -1) =>
+    porDia(tomas, orden).map((g) => (
+      <div key={g.fecha}>
+        <Titulo>{tituloDia(g.fecha, hoy)}</Titulo>
+        <ul className="space-y-1.5">{g.tomas.map((t) => fila(t))}</ul>
+      </div>
+    ));
+
+  const sueltosAtrasados = vista.atrasados.filter((t) => !t.repetida);
+
+  const pasarAHoy = () =>
+    setDatos((d) => ({
+      ...d,
+      sueltos: d.sueltos.map((s) => (!s.hecho && s.fecha < hoy ? { ...s, fecha: hoy } : s)),
+    }));
+
+  const borrarAtrasados = () => {
+    setDatos((d) => vista.atrasados.reduce((acc, t) => borrar(acc, t, "una", hoy), d));
+    setConfirmando(false);
+  };
 
   return (
     <div className={className}>
       <Card title="Recordatorios" icon="🗓️">
-        <form onSubmit={agregar} className="mt-2 flex gap-2">
-          <input
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Escribí algo para hoy…"
-            maxLength={120}
-            aria-label="Nuevo ítem para hoy"
-            className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-white placeholder-gray-400 outline-none focus:border-emerald-400"
-          />
-          <HoraChip valor={hora} onChange={setHora} />
-          <button
-            type="submit"
-            disabled={!texto.trim()}
-            aria-label="Agregar"
-            className="h-12 w-12 shrink-0 rounded-xl bg-emerald-400 text-2xl font-bold text-gray-900 transition hover:bg-emerald-300 disabled:opacity-40"
-          >
-            +
-          </button>
-        </form>
-
-        {lista.length === 0 ? (
-          <p className="py-4 text-center text-sm text-gray-400">
-            Nada para hoy. ¡Buen día!
-          </p>
-        ) : (
-          <ul className="mt-2">
-            {lista.slice(0, mostrar).map((i) => fila("items", i))}
-          </ul>
-        )}
-        <MoreButton
-          shown={Math.min(mostrar, lista.length)}
-          total={lista.length}
-          first={VISIBLES}
-          step={VISIBLES}
-          onChange={setMostrar}
+        <Alta
+          hoy={hoy}
+          onSuelto={(s) => setDatos((d) => ({ ...d, sueltos: [...d.sueltos, s] }))}
+          onSerie={(s) => setDatos((d) => ({ ...d, series: [...d.series, s] }))}
         />
 
-        {pendientes.length > 0 && (
-          <div className="mt-3 border-t border-gray-700 pt-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-400">
-              Pendientes anteriores
-            </h3>
-            <ul>{pendientes.map((i) => fila("pendientes", i, true))}</ul>
+        {ya.length > 0 && (
+          <>
+            <Titulo destacado>Ahora</Titulo>
+            <ul className="space-y-1.5">
+              {ya.map((t) => fila(t, minutosDe(t.hora) <= minutosAhora(ahora) ? "atrasado" : "ahora"))}
+            </ul>
+          </>
+        )}
+
+        {despues.length > 0 && (
+          <>
+            <Titulo>Más tarde</Titulo>
+            <ul className="space-y-1.5">{despues.map((t) => fila(t))}</ul>
+          </>
+        )}
+
+        {vista.hoy.length === 0 && (
+          <p className="py-4 text-center text-sm text-gray-400">Nada para hoy. ¡Buen día!</p>
+        )}
+
+        <div className="mt-2">
+          {plegable(
+            "hechos",
+            `✓ ${vista.hechos.length} ${vista.hechos.length === 1 ? "hecho" : "hechos"}`,
+            vista.hechos.length,
+            <ul className="space-y-1.5">{vista.hechos.map((t) => fila(t, "hecho"))}</ul>,
+          )}
+          {plegable("proximos", `Próximos (${vista.proximos.length})`, vista.proximos.length, grupos(vista.proximos, 1))}
+          {plegable(
+            "atrasados",
+            `Atrasados (${vista.atrasados.length})`,
+            vista.atrasados.length,
+            <>
+              {grupos(vista.atrasados, -1)}
+              {confirmando ? (
+                <div className="mt-3">
+                  <p className="mb-2 text-sm text-gray-300">{vista.atrasados.length === 1 ? "Borrar el atrasado?" : `Borrar los ${vista.atrasados.length} atrasados?`}</p>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={borrarAtrasados} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-red-300">
+                      Sí, borrar
+                    </button>
+                    <button type="button" onClick={() => setConfirmando(false)} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold">
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-3 flex gap-2">
+                  {sueltosAtrasados.length > 0 && (
+                    <button type="button" onClick={pasarAHoy} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-emerald-300">
+                      Pasar todo a hoy
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setConfirmando(true)} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-red-300">
+                    Borrar todo
+                  </button>
+                </div>
+              )}
+            </>,
+          )}
+        </div>
+
+        {deshacer && (
+          <div role="status" className="sticky bottom-3 mt-2 flex items-center justify-between gap-2 rounded-xl bg-gray-700 pl-3 text-sm font-semibold shadow-lg">
+            Marcado como hecho
+            <button
+              type="button"
+              onClick={() => {
+                setDatos((d) => tildar(d, deshacer, false, hoy));
+                setDeshacer(null);
+              }}
+              className="min-h-[44px] px-3 text-emerald-300"
+            >
+              Deshacer
+            </button>
           </div>
         )}
       </Card>
