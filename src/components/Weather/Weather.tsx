@@ -1,30 +1,66 @@
 import React from "react";
 import { Card } from "../UI/Card";
-import { normalizeWeather } from "./WeatherLogic";
-import { pickWeatherIcon } from "./WeatherIcons";
-import { ConsejoClima } from "./ConsejoClima";
+import { Escena } from "./Escena";
+import { fondoDeEscena, tipoDeEscena } from "./fondoEscena";
+import { consejoDelMomento, sinCortes } from "./WeatherConsejo";
+import type { WeatherData } from "./WeatherTypes";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
-import {
-  CLIMA_CACHE_KEY,
-  CLIMA_TTL_MS,
-  fetchClima,
-} from "../../services/clima";
+import { CLIMA_CACHE_KEY, CLIMA_TTL_MS, fetchClima } from "../../services/clima";
 import { DataNotice, Loading } from "../UI/DataNotice";
 
 type WeatherProps = { className?: string };
 
-export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
-  const {
-    data: raw,
-    failed,
-    savedAt,
-    retry,
-  } = useCachedFetch(CLIMA_CACHE_KEY, CLIMA_TTL_MS, fetchClima);
+const Contenido: React.FC<{ data: WeatherData }> = ({ data }) => {
+  const tipo = tipoDeEscena(data);
+  const consejo = consejoDelMomento(data.hours);
 
-  if (!raw) {
+  return (
+    <>
+      <div
+        className="relative min-h-[160px] p-4"
+        style={{ background: fondoDeEscena(tipo, data.isDay, new Date().getHours()) }}
+      >
+        <Escena tipo={tipo} isDay={data.isDay} />
+        <div className="relative [text-shadow:0_1px_6px_rgb(0_0_0/0.45)]">
+          <h2 className="text-lg font-bold">Clima</h2>
+          <p className="text-sm font-semibold">{data.location}</p>
+          <p className="mt-1 text-5xl font-extrabold leading-none tabular-nums">
+            {Math.round(data.temperature)}°
+          </p>
+          {data.feelsLike !== undefined && (
+            <p className="mt-1 text-sm">sensación {Math.round(data.feelsLike)}°</p>
+          )}
+          <p className="sr-only">{data.condition}</p>
+        </div>
+      </div>
+
+      <div className="p-4">
+        {consejo && (
+          <>
+            <p className="text-pretty text-lg font-bold leading-snug">{sinCortes(consejo.frase)}</p>
+            <p className="mt-1 text-pretty text-sm text-gray-300">{sinCortes(consejo.consejo)}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-gray-700 pt-3 text-sm">
+              {consejo.evolucion.map((e) => (
+                <li key={e.hora} className="whitespace-nowrap">
+                  <span className="font-bold text-emerald-400">{e.hora} h</span> {e.texto}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="mt-2 text-[0.6875rem] text-gray-400">Datos: Open-Meteo</p>
+      </div>
+    </>
+  );
+};
+
+export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
+  const { data, failed, savedAt, retry } = useCachedFetch(CLIMA_CACHE_KEY, CLIMA_TTL_MS, fetchClima);
+
+  if (!data) {
     return (
       <div className={className}>
-        <Card title="Clima" icon="🌡️">
+        <Card title="Clima">
           {failed ? (
             <DataNotice showingCached={false} savedAt={null} onRetry={retry} />
           ) : (
@@ -35,67 +71,16 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
     );
   }
 
-  const data = normalizeWeather(raw);
-  const icon = pickWeatherIcon(data.condition);
-
   return (
     <div className={className}>
-      <Card title="Clima" icon={icon}>
+      <section aria-label="Clima" className="overflow-hidden rounded-xl bg-gray-800 text-white shadow">
         {failed && (
-          <DataNotice showingCached savedAt={savedAt} onRetry={retry} />
-        )}
-        {/* Ubicación */}
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-sm font-semibold">{data.location}</span>
-        </div>
-
-        <div className="flex items-baseline gap-2 mb-1">
-          <span className="text-3xl font-extrabold leading-none">
-            {Math.round(data.temperature)}°C
-          </span>
-          {data.feelsLike !== undefined && (
-            <span className="whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">
-              (sensación {Math.round(data.feelsLike)}°C)
-            </span>
-          )}
-        </div>
-
-        <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-100 mb-2">
-          {data.condition}
-        </div>
-        <ConsejoClima horas={data.hours} />
-
-        {data.forecast && data.forecast.length > 0 && (
-          <div className="flex flex-col gap-2 mb-2">
-            {data.forecast.map((f, idx) => {
-              // Mostrar POP solo si existe y es relevante
-              const hasPop = typeof f.pop === "number" && !Number.isNaN(f.pop);
-              const showPop = hasPop && f.pop! >= 25; // umbral suave: 25%
-              return (
-                <div
-                  key={idx}
-                  className="w-fit px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 text-xs"
-                >
-                  <span className="font-semibold capitalize">{f.period}</span>
-                  <span className="mx-1">•</span>
-                  <span className="whitespace-nowrap">
-                    {Math.round(f.min)}°–{Math.round(f.max)}°
-                  </span>
-                  {showPop && (
-                    <>
-                      <span className="mx-1">•</span>
-                      <span className="whitespace-nowrap">{Math.round(f.pop!)}% precip.</span>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+          <div className="p-4 pb-0">
+            <DataNotice showingCached savedAt={savedAt} onRetry={retry} />
           </div>
         )}
-        <p className="text-[0.6875rem] text-gray-500 dark:text-gray-400">
-          Datos: Open-Meteo
-        </p>
-      </Card>
+        <Contenido data={data} />
+      </section>
     </div>
   );
 };

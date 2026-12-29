@@ -1,0 +1,19 @@
+.clima-nube { animation: clima-pasea 7s ease-in-out infinite alternate; }
+.clima-gota { animation: clima-cae 0.9s linear infinite; }
+.clima-rayo { animation: clima-rayo 4s infinite; }
+.clima-gira { transform-box: fill-box; transform-origin: center; animation: clima-gira 24s linear infinite; }
+.clima-brilla { animation: clima-brilla 3s ease-in-out infinite; }
+.clima-sopla { animation: clima-sopla 2.4s linear infinite; }
+.clima-flota { animation: clima-flota 5s linear infinite; }
+
+@keyframes clima-pasea { to { transform: translateX(-18px); } }
+@keyframes clima-cae { from { transform: translate(6px, -16px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-10px, 30px); opacity: 0; } }
+@keyframes clima-rayo { 0%, 80%, 86%, 100% { opacity: 0.15; } 83%, 90% { opacity: 1; } }
+@keyframes clima-gira { to { transform: rotate(360deg); } }
+@keyframes clima-brilla { 50% { opacity: 0.25; } }
+@keyframes clima-sopla { from { transform: translateX(60px); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(-90px); opacity: 0; } }
+@keyframes clima-flota { from { transform: translateY(-12px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class^="clima-"] { animation: none; }
+}
