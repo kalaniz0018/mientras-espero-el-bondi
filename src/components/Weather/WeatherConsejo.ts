@@ -28,7 +28,7 @@ const TEXTOS = {
   lluvia: [
     "Zapatillas que aguanten el agua y el paraguas a mano.",
     "Paraguas en la mochila y campera con capucha.",
-    "Llevá el paraguas y unas zapas que se banquen los charcos.",
+    "Llevá paraguas y calzado que resista los charcos.",
   ],
   posible: [
     "Un paraguas chico en la mochila y listo.",
@@ -37,7 +37,7 @@ const TEXTOS = {
   ],
   calor: [
     "Agua, gorra y protector solar en la mochila.",
-    "Botellita de agua y anteojos de sol.",
+    "Una botella de agua y anteojos de sol.",
     "Ropa liviana, protector y algo fresco para tomar.",
   ],
   sol: [
@@ -51,8 +51,8 @@ const TEXTOS = {
     "Guantes y algo para el cuello.",
   ],
   viento: [
-    "Rompeviento y el pelo atado.",
-    "Campera liviana y anteojos para la tierra.",
+    "Un rompeviento y, si podés, el pelo recogido.",
+    "Campera liviana y anteojos para cuidar los ojos.",
     "Rompeviento, y la gorra bien ajustada.",
   ],
   niebla: [
@@ -61,8 +61,8 @@ const TEXTOS = {
     "Algo de abrigo y paciencia en la parada.",
   ],
   tranquilo: [
-    "Con los anteojos de sol ya estás.",
-    "Zapas cómodas, que está lindo para caminar.",
+    "Con los anteojos de sol alcanza.",
+    "Calzado cómodo, que está lindo para caminar.",
     "Salí liviano, sin cargar de más.",
   ],
 };
@@ -124,13 +124,13 @@ const armar = (horas: HoraClima[], dia: string, maniana: boolean): Consejo => {
     const evo = [
       ...(i > 0 ? [{ hora: horaDe(horas[i - 1]), texto: cielo(horas[i - 1]) }] : []),
       { hora: desde, texto: tormenta ? "tormenta" : "lluvia" },
-      ...(fin !== -1 ? [{ hora: horaDe(horas[fin]), texto: "para" }] : []),
+      ...(fin !== -1 ? [{ hora: horaDe(horas[fin]), texto: "se detiene" }] : []),
     ];
     let frase: string;
     if (maniana) frase = `Mañana a las ${desde} te acompaña ${que}.`;
     else if (i === 0) {
       const ahoraEsta = tormenta ? "Ahora hay tormenta" : "Ahora está lloviendo";
-      frase = fin === -1 ? `${ahoraEsta} y va a seguir un buen rato.` : `${ahoraEsta}. A las ${horaDe(horas[fin])} para.`;
+      frase = fin === -1 ? `${ahoraEsta} y va a seguir un buen rato.` : `${ahoraEsta}. A las ${horaDe(horas[fin])} se detiene.`;
     } else if (i === 1) frase = `Si salís ahora, no te mojás. A las ${desde} llega ${que}.`;
     else frase = `Hasta las ${desde - 1} salís sin mojarte. A las ${desde} te acompaña ${que}.`;
     return salida(frase, tormenta ? "tormenta" : "lluvia", evo);
