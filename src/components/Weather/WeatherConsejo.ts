@@ -18,51 +18,52 @@ const UMBRALES = {
   horaManiana: 22,
 };
 
+// Qué llevar según el clima.
 const TEXTOS = {
   tormenta: [
-    "Calzado que aguante y algo impermeable, que se viene brava.",
-    "Hoy el paraguas chiquito no alcanza: campera con capucha.",
-    "Celu cargado y guardado, y zapatillas que no te importe mojar.",
+    "Zapatillas que aguanten el agua y campera con capucha.",
+    "Campera impermeable y el celu bien guardado.",
+    "Calzado cerrado y abrigo con capucha.",
   ],
   lluvia: [
-    "Meté el paraguas en la mochila y andá tranqui.",
-    "Campera con capucha y listo, que no te frene.",
     "Zapatillas que aguanten el agua y el paraguas a mano.",
+    "Paraguas en la mochila y campera con capucha.",
+    "Llevá el paraguas y unas zapas que se banquen los charcos.",
   ],
   posible: [
-    "Un paraguas chico en la mochila y te sacás la duda.",
-    "Puede que ni caiga, pero la campera con capucha no pesa.",
-    "Dejá el paraguas a mano por las dudas.",
+    "Un paraguas chico en la mochila y listo.",
+    "Campera con capucha, por las dudas.",
+    "Dejá el paraguas a mano.",
   ],
   calor: [
-    "Botella de agua y lo más fresco que tengas.",
-    "Remera liviana, agua encima y a buscar la sombra.",
-    "Protector antes de salir y agua para el viaje.",
+    "Agua, gorra y protector solar en la mochila.",
+    "Botellita de agua y anteojos de sol.",
+    "Ropa liviana, protector y algo fresco para tomar.",
   ],
   sol: [
-    "Protector y anteojos antes de cerrar la puerta.",
-    "Una gorra en la mochila te salva la caminata.",
-    "Ponete protector aunque no parezca para tanto.",
+    "Protector solar y anteojos antes de salir.",
+    "Una gorra y los anteojos te van a venir bien.",
+    "Ponete protector y llevá la gorra.",
   ],
   frio: [
-    "Campera abrigada y algo para el cuello.",
-    "Salí en capas: después te sacás, pero ahora abrigate.",
-    "Las manos a los bolsillos o llevá guantes.",
+    "Campera abrigada y bufanda.",
+    "Sumá un buzo abajo de la campera.",
+    "Guantes y algo para el cuello.",
   ],
   viento: [
-    "Nada de gorra suelta y ojo con el paraguas.",
-    "Rompeviento y pelo atado, que sopla.",
-    "Guardá bien los papeles y agarrate la gorra.",
+    "Rompeviento y el pelo atado.",
+    "Campera liviana y anteojos para la tierra.",
+    "Rompeviento, y la gorra bien ajustada.",
   ],
   niebla: [
-    "Salí unos minutos antes, que se viaja más lento.",
-    "Cruzá con cuidado, que se ve poco.",
-    "Paciencia en la parada: con niebla todo va más despacio.",
+    "Sumá una campera liviana, que la humedad se siente.",
+    "Salí con unos minutos de más, que se viaja más lento.",
+    "Algo de abrigo y paciencia en la parada.",
   ],
   tranquilo: [
-    "Nada raro para cargar: salí liviano.",
-    "Lindo para bajarte una parada antes y caminar.",
-    "Guardá el paraguas, que hoy no hace falta.",
+    "Con los anteojos de sol ya estás.",
+    "Zapas cómodas, que está lindo para caminar.",
+    "Salí liviano, sin cargar de más.",
   ],
 };
 
@@ -117,7 +118,7 @@ const armar = (horas: HoraClima[], dia: string, maniana: boolean): Consejo => {
   const i = horas.findIndex(llueve);
   if (i !== -1) {
     const tormenta = horas.slice(i).some(hayTormenta);
-    const que = tormenta ? "hay tormenta" : "llueve";
+    const que = tormenta ? "la tormenta" : "la lluvia";
     const fin = horas.findIndex((h, k) => k > i && !llueve(h));
     const desde = horaDe(horas[i]);
     const evo = [
@@ -126,21 +127,19 @@ const armar = (horas: HoraClima[], dia: string, maniana: boolean): Consejo => {
       ...(fin !== -1 ? [{ hora: horaDe(horas[fin]), texto: "para" }] : []),
     ];
     let frase: string;
-    if (maniana) frase = `Mañana desde las ${desde} ${que}. Dejá todo listo esta noche.`;
-    else if (i === 0)
-      frase =
-        fin === -1
-          ? `Ahora ${que} y va a seguir un rato largo.`
-          : `Ahora ${que}. Si salís a las ${horaDe(horas[fin])}, ya paró.`;
-    else if (i === 1) frase = `Salí ya y te salvás: desde las ${desde} ${que}.`;
-    else frase = `Si salís a las ${desde - 1}, te salvás. Desde las ${desde} ${que}.`;
+    if (maniana) frase = `Mañana a las ${desde} te acompaña ${que}.`;
+    else if (i === 0) {
+      const ahoraEsta = tormenta ? "Ahora hay tormenta" : "Ahora está lloviendo";
+      frase = fin === -1 ? `${ahoraEsta} y va a seguir un buen rato.` : `${ahoraEsta}. A las ${horaDe(horas[fin])} para.`;
+    } else if (i === 1) frase = `Si salís ahora, no te mojás. A las ${desde} llega ${que}.`;
+    else frase = `Hasta las ${desde - 1} salís sin mojarte. A las ${desde} te acompaña ${que}.`;
     return salida(frase, tormenta ? "tormenta" : "lluvia", evo);
   }
 
   const dudosa = horas.find((h) => (h.pop ?? 0) >= UMBRALES.lluviaPosible);
   if (dudosa)
     return salida(
-      `${cuando} a las ${horaDe(dudosa)} puede caer algo de agua.`,
+      `${maniana ? "Mañana a" : "A"} las ${horaDe(dudosa)} quizás te cruces con unas gotas.`,
       "posible",
       [...(dudosa !== ahora ? [{ hora: h0, texto: cielo(ahora) }] : []), { hora: horaDe(dudosa), texto: "puede llover" }],
     );
@@ -151,31 +150,31 @@ const armar = (horas: HoraClima[], dia: string, maniana: boolean): Consejo => {
     const fresco = despiertos.find((h, k) => k > calor && (h.feels ?? 99) <= UMBRALES.agradable);
     const pico = Math.round(Math.max(...despiertos.map((h) => h.feels ?? 0)));
     const f = fresco ? horaDe(fresco) : null;
-    const frase =
-      maniana || f === null
-        ? `${cuando} el calor aprieta: se siente como ${pico}°.`
-        : f - 2 > h0
-          ? `Si salís a las ${f - 2}, todavía pega el calor. A las ${f} ya se camina lindo.`
-          : `Todavía pega el calor. A las ${f} ya se camina lindo.`;
+    const [momento, articulo] = h0 < 12 ? ["día caluroso", "un"] : h0 < 19 ? ["tarde calurosa", "una"] : ["noche calurosa", "una"];
+    const frase = maniana
+      ? `Mañana te espera un día caluroso, con ${pico}° de sensación.`
+      : f === null
+        ? `Te espera ${articulo} ${momento}, con ${pico}° de sensación.`
+        : `Te espera ${articulo} ${momento}. Desde las ${f} vas a caminar mejor.`;
     return salida(frase, "calor");
   }
 
   const frio = despiertos.find((h) => (h.feels ?? 99) <= UMBRALES.frio);
   if (frio)
-    return salida(`${cuando} a las ${horaDe(frio)} se siente como ${Math.round(frio.feels ?? 0)}°.`, "frio");
+    return salida(`${maniana ? "Mañana a" : "A"} las ${horaDe(frio)} vas a sentir ${Math.round(frio.feels ?? 0)}°. Que te encuentre con abrigo.`, "frio");
 
   const sol = despiertos.filter((h) => (h.uv ?? 0) >= UMBRALES.uvMuyAlto);
   if (sol.length)
-    return salida(`${cuando} el sol pega fuerte hasta las ${horaDe(sol[sol.length - 1]) + 1}.`, "sol");
+    return salida(`${cuando} el sol va a estar fuerte hasta las ${horaDe(sol[sol.length - 1]) + 1}.`, "sol");
 
   const viento = horas.find((h) => (h.gust ?? 0) >= UMBRALES.rafagas);
   if (viento)
-    return salida(`${cuando} a las ${horaDe(viento)} sopla fuerte: ráfagas de ${Math.round(viento.gust ?? 0)} km/h.`, "viento");
+    return salida(`${maniana ? "Mañana a" : "A"} las ${horaDe(viento)} el viento se va a hacer notar.`, "viento");
 
   const niebla = horas.slice(0, 6).find((h) => h.code === 45 || h.code === 48);
-  if (niebla) return salida(`${cuando} hay niebla a las ${horaDe(niebla)}.`, "niebla");
+  if (niebla) return salida(`${maniana ? "Mañana a" : "A"} las ${horaDe(niebla)} te vas a cruzar con niebla.`, "niebla");
 
-  return salida(`${cuando} el clima viene tranquilo.`, "tranquilo");
+  return salida(`${cuando} el clima está de tu lado.`, "tranquilo");
 };
 
 export const consejoDelMomento = (horas: HoraClima[]): Consejo | null => {
