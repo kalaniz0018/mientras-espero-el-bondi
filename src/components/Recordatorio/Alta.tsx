@@ -10,16 +10,14 @@ const CAMPO =
 const Opcion: React.FC<{
   activa: boolean;
   abierta: boolean;
-  disabled?: boolean;
   onClick: () => void;
   children: React.ReactNode;
-}> = ({ activa, abierta, disabled, onClick, children }) => (
+}> = ({ activa, abierta, onClick, children }) => (
   <button
     type="button"
     onClick={onClick}
-    disabled={disabled}
     aria-expanded={abierta}
-    className={`h-11 flex-1 rounded-lg text-sm font-semibold tabular-nums disabled:opacity-40 ${
+    className={`h-11 flex-1 rounded-lg text-sm font-semibold tabular-nums ${
       activa ? "bg-emerald-400/15 text-emerald-300" : "bg-gray-700/40 text-gray-300"
     } ${abierta ? "ring-1 ring-emerald-400" : ""}`}
   >
@@ -44,12 +42,19 @@ export const Alta: React.FC<{
   const fecha = dia && dia > hoy ? dia : hoy;
   const alternar = (e: Extra) => setAbierta((a) => (a === e ? null : e));
 
-  const abrirRepetir = () => {
+  const noRepetir = () => {
+    setRepetir(false);
+    setAbierta(null);
+    setAviso("");
+  };
+
+  const tocarRepetir = () => {
     if (!repetir) {
       setRepetir(true);
       setHoras([hora]);
       setAbierta("repetir");
-    } else alternar("repetir");
+    } else if (abierta === "repetir") noRepetir();
+    else setAbierta("repetir");
   };
 
   const agregar = (e: React.FormEvent) => {
@@ -107,13 +112,13 @@ export const Alta: React.FC<{
       </div>
 
       <div className="mt-2 flex gap-2">
-        <Opcion activa={!!hora && !repetir} abierta={abierta === "hora"} disabled={repetir} onClick={() => alternar("hora")}>
+        <Opcion activa={!!hora && !repetir} abierta={abierta === "hora"} onClick={() => (repetir ? setAbierta("repetir") : alternar("hora"))}>
           {(!repetir && hora) || "Hora"}
         </Opcion>
         <Opcion activa={fecha !== hoy} abierta={abierta === "dia"} onClick={() => alternar("dia")}>
           {fecha !== hoy ? fechaCorta(fecha) : "Día"}
         </Opcion>
-        <Opcion activa={repetir} abierta={abierta === "repetir"} onClick={abrirRepetir}>
+        <Opcion activa={repetir} abierta={abierta === "repetir"} onClick={tocarRepetir}>
           Repetir
         </Opcion>
       </div>
@@ -173,11 +178,7 @@ export const Alta: React.FC<{
           </label>
           <button
             type="button"
-            onClick={() => {
-              setRepetir(false);
-              setAbierta(null);
-              setAviso("");
-            }}
+            onClick={noRepetir}
             className="min-h-[44px] w-full text-sm font-semibold text-gray-300"
           >
             No repetir
