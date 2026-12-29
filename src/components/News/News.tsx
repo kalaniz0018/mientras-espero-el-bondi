@@ -14,16 +14,13 @@ import {
   type TopicId,
 } from "../../services/noticias";
 import {
-  RESUMEN_MAX,
   TOPIC_LABEL,
   coverageText,
   cuando,
   filtrarFuentes,
-  pickResumen,
   rankStories,
   type Ranked,
 } from "../../services/resumen";
-import { ResumenMode } from "./ResumenMode";
 import { ComoLoCuenta } from "./StoryParts";
 
 const EN_CARD = 5;
@@ -87,7 +84,6 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   const temas = useTemas();
   const [openId, setOpenId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [resumenOpen, setResumenOpen] = useState(false);
 
   const raw = remote.data;
   const tema = temas.actual;
@@ -101,7 +97,6 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
       tema ? rankStories(stories, [tema], visitas.statusOf, Date.now()) : [],
     [stories, tema, visitas.statusOf],
   );
-  const picked = useMemo(() => pickResumen(ranked, RESUMEN_MAX), [ranked]);
   const showStatus = visitas.hasHistory;
 
   // Lo que ya habías visto va al final (atenuado). El orden se calcula al llegar las
@@ -240,16 +235,6 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                   </button>
                 )}
 
-                {picked.length > 0 && tema && (
-                  <button
-                    type="button"
-                    onClick={() => setResumenOpen(true)}
-                    className="mt-3 w-full rounded-xl bg-emerald-500 py-3 font-semibold text-gray-950 hover:bg-emerald-400"
-                  >
-                    Empezar · {plural(picked.length, "historia", "historias")}{" "}
-                    de {TOPIC_LABEL[tema]}
-                  </button>
-                )}
               </>
             )}
           </>
@@ -266,14 +251,6 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
         </Panel>
       )}
 
-      {resumenOpen && (
-        <ResumenMode
-          picked={picked}
-          showStatus={showStatus}
-          onSeen={visitas.markSeen}
-          onClose={() => setResumenOpen(false)}
-        />
-      )}
     </div>
   );
 };

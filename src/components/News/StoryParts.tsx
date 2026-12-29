@@ -1,22 +1,8 @@
 // src/components/News/StoryParts.tsx
-// Piezas chicas que comparten la vista rápida y el modo resumen.
+// Piezas chicas de cada historia.
 import React from "react";
 import type { Headline, Story } from "../../services/noticias";
-import type { StoryStatus } from "../../hooks/useVisitas";
 import { cuando } from "../../services/resumen";
-
-export const StatusBadge: React.FC<{ status: StoryStatus; show: boolean }> = ({ status, show }) => {
-  if (!show) return null;
-  if (status === "nueva")
-    return (
-      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-300">Nueva</span>
-    );
-  if (status === "actualizada")
-    return (
-      <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[0.6875rem] font-semibold text-sky-300">Actualizada</span>
-    );
-  return <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[0.6875rem] font-medium text-gray-400">Vista</span>;
-};
 
 /**
  * "Cómo lo cuenta cada medio": un titular debajo del otro, todos con la misma

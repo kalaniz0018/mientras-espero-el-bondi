@@ -1,16 +1,6 @@
 // src/services/resumen.ts
 // Qué historias entran en "Tu resumen de hoy" y en qué orden.
-//
-// Criterios (ninguno decide solo):
-//  - Actualidad: lo más reciente pesa más.
-//  - Relevancia: cuántos medios la cubren cuenta, pero con techo (5 medios ya es
-//    el máximo), así que una noticia muy repetida no tapa todo lo demás.
-//  - Tema: lo de "estilo de vida" casi nunca entra al resumen.
-//  - Preferencias: solo el tema elegido y los medios que activaste.
-//  - Diversidad: cada historia del mismo tema o del mismo medio que ya entró
-//    le resta puntos a la siguiente.
-// Y una regla fija: la cantidad es un MÁXIMO. Si no hay suficientes
-// historias que valgan la pena, el resumen es más corto. Nunca se rellena.
+// Primero las que más medios publicaron; si empatan, la más nueva.
 import type { Story, TopicId } from "./noticias";
 import type { StoryStatus } from "../hooks/useVisitas";
 
@@ -27,9 +17,6 @@ export const TOPIC_LABEL: Record<TopicId, string> = {
   otros: "Varios",
 };
 
-/** Máximo de historias al tocar "Empezar". Es un tope: nunca se rellena. */
-export const RESUMEN_MAX = 7;
-
 const TOPIC_WEIGHT: Record<TopicId, number> = {
   politica: 1,
   economia: 1,
@@ -44,9 +31,7 @@ const TOPIC_WEIGHT: Record<TopicId, number> = {
 };
 
 const HOUR = 3_600_000;
-/** Por debajo de este puntaje, una historia no entra al resumen. */
-export const MIN_SCORE = 0.3;
-/** Para la vista rápida somos un poco más generosos. */
+/** Por debajo de este puntaje, una historia no entra en la lista. */
 export const MIN_SCORE_LIST = 0.22;
 /** Más viejo que esto, no es "de hoy". */
 const MAX_AGE_HOURS = 24;
@@ -70,7 +55,7 @@ export function scoreStory(s: Story, now: number): number {
 
 export type Ranked = { story: Story; score: number; status: StoryStatus };
 
-/** Historias que valen la pena, de más a menos importante (para la vista rápida). */
+/** Historias de hoy, ordenadas por cantidad de medios. */
 export function rankStories(
   stories: Story[],
   topics: TopicId[],
@@ -81,42 +66,11 @@ export function rankStories(
     .filter((s) => topics.length === 0 || topics.includes(s.topic))
     .map((story) => ({ story, score: scoreStory(story, now), status: statusOf(story) }))
     .filter((r) => r.score >= MIN_SCORE_LIST)
-    .sort((a, b) => b.score - a.score);
-}
-
-/**
- * Arma el resumen: hasta `max` historias, cuidando que haya variedad de temas y medios.
- * Las que ya viste (y no cambiaron) no entran: para eso ya estás al día.
- */
-export function pickResumen(ranked: Ranked[], max: number): Ranked[] {
-  const pool = ranked.filter((r) => r.status !== "vista" && r.score >= MIN_SCORE);
-  const picked: Ranked[] = [];
-  const perTopic = new Map<TopicId, number>();
-  const perSource = new Map<string, number>();
-
-  while (picked.length < max && pool.length > 0) {
-    let bestIdx = -1;
-    let best = 0;
-    pool.forEach((r, idx) => {
-      const t = perTopic.get(r.story.topic) ?? 0;
-      // Si la cubre un solo medio, cuidamos no repetir siempre el mismo.
-      const solo = sourcesCount(r.story) === 1 ? (perSource.get(r.story.items[0].sourceId) ?? 0) : 0;
-      const adj = r.score * Math.pow(0.75, t) * Math.pow(0.6, solo);
-      if (adj > best) {
-        best = adj;
-        bestIdx = idx;
-      }
-    });
-    if (bestIdx < 0) break; // la lista ya solo tiene historias que valen la pena: no se rellena
-    const [r] = pool.splice(bestIdx, 1);
-    picked.push(r);
-    perTopic.set(r.story.topic, (perTopic.get(r.story.topic) ?? 0) + 1);
-    if (sourcesCount(r.story) === 1) {
-      const id = r.story.items[0].sourceId;
-      perSource.set(id, (perSource.get(id) ?? 0) + 1);
-    }
-  }
-  return picked;
+    .sort(
+      (a, b) =>
+        sourcesCount(b.story) - sourcesCount(a.story) ||
+        (Date.parse(b.story.lastAt ?? "") || 0) - (Date.parse(a.story.lastAt ?? "") || 0),
+    );
 }
 
 /** "La Nación, Clarín y 3 más" */
