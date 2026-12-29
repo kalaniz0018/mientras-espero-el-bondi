@@ -12,7 +12,7 @@ type WeatherProps = { className?: string };
 
 const Contenido: React.FC<{ data: WeatherData }> = ({ data }) => {
   const tipo = tipoDeEscena(data);
-  const consejo = consejoDelMomento(data.hours);
+  const consejo = consejoDelMomento(data);
 
   return (
     <>
@@ -38,6 +38,9 @@ const Contenido: React.FC<{ data: WeatherData }> = ({ data }) => {
         {consejo && (
           <>
             <p className="text-pretty text-lg font-bold leading-snug">{sinCortes(consejo.frase)}</p>
+            {consejo.viene && (
+              <p className="mt-1 text-pretty text-base leading-snug">{sinCortes(consejo.viene)}</p>
+            )}
             <p className="mt-1 text-pretty text-sm text-gray-300">{sinCortes(consejo.consejo)}</p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-gray-700 pt-3 text-sm">
               {consejo.evolucion.map((e) => (

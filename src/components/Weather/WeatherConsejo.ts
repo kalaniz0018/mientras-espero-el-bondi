@@ -1,8 +1,9 @@
-// Frases de la card: preparan para salir, según la hora en que cambia el clima.
-import type { HoraClima } from "./WeatherTypes";
+// Frases de la card: qué pasa ahora, qué viene y qué llevar.
+import type { HoraClima, WeatherData } from "./WeatherTypes";
 
 export type Consejo = {
   frase: string;
+  viene?: string;
   consejo: string;
   evolucion: { hora: number; texto: string }[];
 };
@@ -14,8 +15,10 @@ const UMBRALES = {
   agradable: 28,
   uvMuyAlto: 8,
   frio: 10,
+  fresco: 17,
+  cambio: 5,
   rafagas: 50,
-  horaManiana: 22,
+  horaNoche: 22,
 };
 
 // Qué llevar según el clima.
@@ -65,6 +68,10 @@ const TEXTOS = {
     "Calzado cómodo, que está lindo para caminar.",
     "Salí liviano, sin cargar de más.",
   ],
+  nocheTranquila: [
+    "Salí liviano, sin cargar de más.",
+    "Calzado cómodo y a disfrutar la noche.",
+  ],
 };
 
 const partesArgentina = () => {
@@ -81,112 +88,177 @@ const partesArgentina = () => {
 };
 
 const horaDe = (h: HoraClima) => Number(h.t.slice(11, 13));
+const sensacion = (h: HoraClima) => Math.round(h.feels ?? h.temp);
 
-const hayTormenta = (h: HoraClima) => (h.code ?? 0) >= 95;
-const llueve = (h: HoraClima) => hayTormenta(h) || (h.pop ?? 0) >= UMBRALES.lluvia;
+// Códigos de Open-Meteo.
+const esTormenta = (c = 0) => c >= 95;
+const esLlovizna = (c = 0) => c >= 51 && c <= 57;
+const esNieve = (c = 0) => (c >= 71 && c <= 77) || c === 85 || c === 86;
+const esLluvia = (c = 0) => (c >= 61 && c <= 67) || (c >= 80 && c <= 82);
+const esNiebla = (c = 0) => c === 45 || c === 48;
+const cae = (c = 0) => esTormenta(c) || esLlovizna(c) || esLluvia(c) || esNieve(c);
+
+const llueve = (h: HoraClima) => cae(h.code) || (h.pop ?? 0) >= UMBRALES.lluvia;
+const podriaLlover = (h: HoraClima) => (h.pop ?? 0) >= UMBRALES.lluviaPosible;
+const haySolFuerte = (h: HoraClima) => (h.uv ?? 0) >= UMBRALES.uvMuyAlto;
+const hayViento = (h: HoraClima) => (h.gust ?? 0) >= UMBRALES.rafagas;
 
 const cielo = (h: HoraClima) => {
-  const c = h.code ?? 0;
-  if (hayTormenta(h)) return "tormenta";
+  if (esTormenta(h.code)) return "tormenta";
   if (llueve(h)) return "lluvia";
-  if (c === 45 || c === 48) return "niebla";
-  if (c >= 1) return "nublado";
-  return "despejado";
+  if (esNiebla(h.code)) return "niebla";
+  return (h.code ?? 0) >= 1 ? "nublado" : "despejado";
 };
 
 // Varía de un día a otro, pero no cambia mientras mirás la card.
 const delDia = (lista: string[], dia: string) =>
   lista[Math.floor(Date.parse(dia) / 86_400_000) % lista.length];
 
-const porTemperatura = (horas: HoraClima[]) =>
-  [0, 2, 4]
-    .map((i) => horas[i])
+// Lo que está pasando ahora: se dice como un hecho.
+const fraseDeAhora = (data: WeatherData, feels: number, sol: boolean) => {
+  const c = data.code;
+  if (esTormenta(c)) return "Ahora hay tormenta.";
+  if (esLlovizna(c)) return "Ahora está lloviznando.";
+  if (esLluvia(c)) return "Ahora está lloviendo.";
+  if (esNieve(c)) return "Ahora está nevando.";
+  if (esNiebla(c)) return "Ahora hay niebla.";
+  if (feels >= UMBRALES.calor) return `Hace mucho calor: se sienten ${feels}°.`;
+  if (feels <= UMBRALES.frio) return `Hace frío: se sienten ${feels}°.`;
+  if ((data.gust ?? 0) >= UMBRALES.rafagas) return "Hay mucho viento.";
+  if (sol) return "El sol está fuerte.";
+  if (feels <= UMBRALES.fresco) return "Está fresco para salir.";
+  return data.isDay ? "Está lindo para salir." : "Linda noche para salir.";
+};
+
+const resumenDeManiana = (horas: HoraClima[]) => {
+  if (!horas.length) return undefined;
+  const lluvia = horas.find(llueve);
+  if (lluvia)
+    return `Mañana se espera ${esTormenta(lluvia.code) ? "tormenta" : "lluvia"} a las ${horaDe(lluvia)}.`;
+  if (horas.some(podriaLlover)) return "Mañana podría llover.";
+  const maxima = Math.max(...horas.map(sensacion));
+  if (maxima >= UMBRALES.calor) return `Mañana se espera calor, hasta ${maxima}°.`;
+  const temprano = sensacion(horas[0]);
+  if (temprano <= UMBRALES.frio) return `Mañana arranca frío, con ${temprano}°.`;
+  if (temprano <= UMBRALES.fresco) return `Mañana arranca fresco, con ${temprano}°.`;
+  return `Mañana arranca con ${temprano}°.`;
+};
+
+// Lo que viene: un solo aviso, el más importante, y siempre como pronóstico.
+const loQueViene = (data: WeatherData, feels: number, yaHaySol: boolean, luego: HoraClima[]) => {
+  const lluvia = luego.find(llueve);
+  if (lluvia)
+    return `Se espera ${esTormenta(lluvia.code) ? "tormenta" : "lluvia"} a las ${horaDe(lluvia)}.`;
+  const gotas = luego.find(podriaLlover);
+  if (gotas) return `Podría llover a las ${horaDe(gotas)}.`;
+
+  if (feels < UMBRALES.calor) {
+    const calor = luego.find((h) => sensacion(h) >= UMBRALES.calor);
+    if (calor) return `Desde las ${horaDe(calor)} sube el calor.`;
+  } else {
+    const alivio = luego.find((h) => sensacion(h) <= UMBRALES.agradable);
+    if (alivio) return `Desde las ${horaDe(alivio)} afloja el calor.`;
+  }
+  const fresco = luego.find((h) => feels - sensacion(h) >= UMBRALES.cambio);
+  if (fresco && feels < UMBRALES.calor) return `Desde las ${horaDe(fresco)} refresca.`;
+
+  const sol = data.isDay && !yaHaySol ? luego.find(haySolFuerte) : undefined;
+  if (sol) return `Desde las ${horaDe(sol)} el sol podría estar fuerte.`;
+  const viento = (data.gust ?? 0) < UMBRALES.rafagas ? luego.find(hayViento) : undefined;
+  if (viento) return `A las ${horaDe(viento)} podría haber viento.`;
+  const niebla = esNiebla(data.code) ? undefined : luego.slice(0, 6).find((h) => esNiebla(h.code));
+  if (niebla) return `A las ${horaDe(niebla)} podría haber niebla.`;
+  return undefined;
+};
+
+export const consejoDelMomento = (data: WeatherData): Consejo | null => {
+  const { dia, hora } = partesArgentina();
+  const inicio = `${dia}T${String(hora).padStart(2, "0")}`;
+  const desdeAhora = data.hours.filter((h) => h.t.slice(0, 13) >= inicio);
+  if (!desdeAhora.length) return null;
+
+  const [actual, ...siguientes] = desdeAhora;
+  const esNoche = hora >= UMBRALES.horaNoche;
+  // De noche "lo que viene" es mañana; las próximas horas solo sirven para la lluvia en curso.
+  const luego = esNoche ? [] : siguientes.filter((h) => h.t.startsWith(dia)).slice(0, 12);
+  const cercanas = luego.slice(0, 8);
+
+  const feels = Math.round(data.feelsLike ?? data.temperature);
+  const lloviendo = cae(data.code);
+  const solAhora = data.isDay && haySolFuerte(actual);
+
+  const frase = fraseDeAhora(data, feels, solAhora);
+
+  let viene: string | undefined;
+  let evolucion = [0, 2, 4]
+    .map((i) => desdeAhora[i])
     .filter(Boolean)
     .map((h) => ({ hora: horaDe(h), texto: `${Math.round(h.temp)}°` }));
 
-const armar = (horas: HoraClima[], dia: string, maniana: boolean): Consejo => {
-  const ahora = horas[0];
-  const h0 = horaDe(ahora);
-  const cuando = maniana ? "Mañana" : "Hoy";
-  const evolucion = porTemperatura(horas);
-  const salida = (frase: string, tipo: keyof typeof TEXTOS, evo = evolucion): Consejo => ({
-    frase,
-    consejo: delDia(TEXTOS[tipo], dia),
-    evolucion: evo,
-  });
+  const proximaLluvia = luego.findIndex(llueve);
+  const gotas = luego.find(podriaLlover);
 
-  const i = horas.findIndex(llueve);
-  if (i !== -1) {
-    const tormenta = horas.slice(i).some(hayTormenta);
-    const que = tormenta ? "la tormenta" : "la lluvia";
-    const fin = horas.findIndex((h, k) => k > i && !llueve(h));
-    const desde = horaDe(horas[i]);
-    const evo = [
-      ...(i > 0 ? [{ hora: horaDe(horas[i - 1]), texto: cielo(horas[i - 1]) }] : []),
-      { hora: desde, texto: tormenta ? "tormenta" : "lluvia" },
-      ...(fin !== -1 ? [{ hora: horaDe(horas[fin]), texto: "podría parar" }] : []),
+  if (lloviendo) {
+    const que = esTormenta(data.code) ? "La tormenta" : esLlovizna(data.code) ? "La llovizna" : esNieve(data.code) ? "La nieve" : "La lluvia";
+    const fin = siguientes.slice(0, 12).find((h) => !llueve(h));
+    viene = fin ? `${que} podría parar a las ${horaDe(fin)}.` : "Se espera que siga un buen rato.";
+    evolucion = [
+      { hora: horaDe(actual), texto: esTormenta(data.code) ? "tormenta" : "lluvia" },
+      ...(fin ? [{ hora: horaDe(fin), texto: "podría parar" }] : []),
     ];
-    let frase: string;
-    if (maniana) frase = `Mañana a las ${desde} es probable que te acompañe ${que}.`;
-    else if (i === 0) {
-      const ahoraEsta = tormenta ? "Ahora hay tormenta" : "Ahora está lloviendo";
-      frase = fin === -1 ? `${ahoraEsta} y se espera que siga un buen rato.` : `${ahoraEsta}. Se espera que se detenga a las ${horaDe(horas[fin])}.`;
-    } else if (i === 1) frase = `Si salís ahora, es probable que no te mojes. Se espera ${que} a las ${desde}.`;
-    else frase = `Hasta las ${desde - 1} no se espera lluvia. Desde las ${desde} es probable que te acompañe ${que}.`;
-    return salida(frase, tormenta ? "tormenta" : "lluvia", evo);
-  }
-
-  const dudosa = horas.find((h) => (h.pop ?? 0) >= UMBRALES.lluviaPosible);
-  if (dudosa)
-    return salida(
-      `${maniana ? "Mañana a" : "A"} las ${horaDe(dudosa)} quizás te cruces con unas gotas.`,
-      "posible",
-      [...(dudosa !== ahora ? [{ hora: h0, texto: cielo(ahora) }] : []), { hora: horaDe(dudosa), texto: "puede llover" }],
+  } else if (esNoche) {
+    viene = resumenDeManiana(
+      data.hours.filter((h) => !h.t.startsWith(dia) && h.t.slice(0, 13) > inicio && horaDe(h) >= 6 && horaDe(h) <= 21),
     );
-
-  const despiertos = horas.filter((h) => horaDe(h) >= 6);
-  const calor = despiertos.findIndex((h) => (h.feels ?? 0) >= UMBRALES.calor);
-  if (calor !== -1) {
-    const fresco = despiertos.find((h, k) => k > calor && (h.feels ?? 99) <= UMBRALES.agradable);
-    const pico = Math.round(Math.max(...despiertos.map((h) => h.feels ?? 0)));
-    const f = fresco ? horaDe(fresco) : null;
-    const [momento, articulo] = h0 < 12 ? ["día caluroso", "un"] : h0 < 19 ? ["tarde calurosa", "una"] : ["noche calurosa", "una"];
-    const frase = maniana
-      ? `Mañana se espera un día caluroso, con ${pico}° de sensación.`
-      : f === null
-        ? `Se espera ${articulo} ${momento}, con ${pico}° de sensación.`
-        : `Se espera ${articulo} ${momento}. Desde las ${f} sería más agradable caminar.`;
-    return salida(frase, "calor");
+  } else {
+    viene = loQueViene(data, feels, solAhora, luego);
+    if (proximaLluvia !== -1) {
+      const lluvia = luego[proximaLluvia];
+      const antes = proximaLluvia > 0 ? luego[proximaLluvia - 1] : actual;
+      const fin = luego.slice(proximaLluvia + 1).find((h) => !llueve(h));
+      evolucion = [
+        { hora: horaDe(antes), texto: cielo(antes) },
+        { hora: horaDe(lluvia), texto: esTormenta(lluvia.code) ? "tormenta" : "lluvia" },
+        ...(fin ? [{ hora: horaDe(fin), texto: "podría parar" }] : []),
+      ];
+    } else if (gotas) {
+      evolucion = [
+        { hora: horaDe(actual), texto: cielo(actual) },
+        { hora: horaDe(gotas), texto: "puede llover" },
+      ];
+    }
   }
 
-  const frio = despiertos.find((h) => (h.feels ?? 99) <= UMBRALES.frio);
-  if (frio)
-    return salida(`${maniana ? "Mañana a" : "A"} las ${horaDe(frio)} se esperan ${Math.round(frio.feels ?? 0)}°. Que te encuentre con abrigo.`, "frio");
+  // Qué llevar: junta lo de ahora con lo que viene.
+  const moja = lloviendo || proximaLluvia !== -1;
+  const posible = !moja && gotas !== undefined;
+  const calor = feels >= UMBRALES.calor || cercanas.some((h) => sensacion(h) >= UMBRALES.calor);
+  const frio = feels <= UMBRALES.frio || cercanas.some((h) => sensacion(h) <= UMBRALES.frio);
+  const viento = (data.gust ?? 0) >= UMBRALES.rafagas || cercanas.some(hayViento);
+  const sol = solAhora || (data.isDay && cercanas.some(haySolFuerte));
+  const fresco = feels <= UMBRALES.fresco;
+  const refresca = cercanas.some((h) => feels - sensacion(h) >= UMBRALES.cambio && sensacion(h) <= UMBRALES.fresco);
+  const elegir = (tipo: keyof typeof TEXTOS) => delDia(TEXTOS[tipo], dia);
 
-  const sol = despiertos.filter((h) => (h.uv ?? 0) >= UMBRALES.uvMuyAlto);
-  if (sol.length)
-    return salida(`${cuando} se espera sol fuerte hasta las ${horaDe(sol[sol.length - 1]) + 1}.`, "sol");
+  const consejo =
+    moja && viento ? "Mejor campera impermeable que paraguas."
+    : moja && frio ? "Abrigo con capucha y paraguas."
+    : moja && calor ? "Ropa liviana y paraguas."
+    : posible && calor ? "Agua para el calor y el paraguas a mano."
+    : frio && viento ? "Campera que corte el viento y bufanda."
+    : frio && posible ? "Abrigo con capucha, por las dudas."
+    : moja ? elegir(esTormenta(data.code) || (proximaLluvia !== -1 && esTormenta(luego[proximaLluvia].code)) ? "tormenta" : "lluvia")
+    : calor ? (data.isDay ? elegir("calor") : "Agua y ropa liviana.")
+    : frio ? elegir("frio")
+    : posible ? elegir("posible")
+    : sol ? elegir("sol")
+    : viento ? elegir("viento")
+    : esNiebla(data.code) ? elegir("niebla")
+    : refresca ? "Sumá un abrigo para la vuelta."
+    : fresco ? "Una campera liviana va bien."
+    : elegir(data.isDay ? "tranquilo" : "nocheTranquila");
 
-  const viento = horas.find((h) => (h.gust ?? 0) >= UMBRALES.rafagas);
-  if (viento)
-    return salida(`${maniana ? "Mañana a" : "A"} las ${horaDe(viento)} podría hacerse notar el viento.`, "viento");
-
-  const niebla = horas.slice(0, 6).find((h) => h.code === 45 || h.code === 48);
-  if (niebla) return salida(`${maniana ? "Mañana a" : "A"} las ${horaDe(niebla)} podrías cruzarte con niebla.`, "niebla");
-
-  return salida(`${cuando} el clima está de tu lado.`, "tranquilo");
-};
-
-export const consejoDelMomento = (horas: HoraClima[]): Consejo | null => {
-  const { dia, hora } = partesArgentina();
-  const desde = `${dia}T${String(hora).padStart(2, "0")}`;
-  const maniana = hora >= UMBRALES.horaManiana;
-  const proximas = horas.filter((h) =>
-    maniana
-      ? !h.t.startsWith(dia) && h.t > desde && horaDe(h) >= 6
-      : h.t.startsWith(dia) && h.t.slice(0, 13) >= desde,
-  );
-  return proximas.length ? armar(proximas, dia, maniana) : null;
+  return { frase, viene, consejo, evolucion };
 };
 
 const DURO = "\u00a0";
