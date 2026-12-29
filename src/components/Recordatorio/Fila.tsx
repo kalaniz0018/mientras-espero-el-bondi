@@ -1,18 +1,16 @@
 import React, { useState } from "react";
 import type { Item } from "./datos";
 
-export type Tono = "normal" | "ahora" | "atrasado" | "hecho";
+export type Tono = "normal" | "atrasado" | "hecho";
 
 const BORDE: Record<Tono, string> = {
   normal: "border-gray-700",
-  ahora: "border-emerald-400",
   atrasado: "border-amber-400",
   hecho: "border-gray-700",
 };
 
 const HORA: Record<Tono, string> = {
   normal: "text-gray-100",
-  ahora: "text-emerald-300",
   atrasado: "text-amber-300",
   hecho: "text-gray-400",
 };

@@ -5,7 +5,6 @@ import { Fila, type Tono } from "./Fila";
 import { armarVista, cambiar, escribir, leer, limpiar, porHora, type Item } from "./datos";
 import { diaDe, minutosAhora, minutosDe, tituloDia } from "./fechas";
 
-const ANTICIPO_MIN = 30;
 const DESHACER_MS = 5_000;
 
 type Plegable = "hechos" | "atrasados";
@@ -31,10 +30,8 @@ const porDia = (items: Item[]) =>
     .sort((a, b) => b.localeCompare(a))
     .map((fecha) => ({ fecha, items: items.filter((t) => t.fecha === fecha).sort(porHora) }));
 
-const Titulo: React.FC<{ children: React.ReactNode; destacado?: boolean }> = ({ children, destacado }) => (
-  <h3 className={`mb-1 mt-3 text-xs font-semibold uppercase tracking-wide ${destacado ? "text-emerald-300" : "text-gray-400"}`}>
-    {children}
-  </h3>
+const Titulo: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <h3 className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-gray-400">{children}</h3>
 );
 
 export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" }) => {
@@ -55,10 +52,6 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
   }, [deshacer]);
 
   const vista = armarVista(items, hoy);
-  const limite = minutosAhora(ahora) + ANTICIPO_MIN;
-  const ya = vista.hoy.filter((t) => t.hora && minutosDe(t.hora) <= limite);
-  const despues = vista.hoy.filter((t) => !ya.includes(t));
-
   const marcar = (item: Item, hecho: boolean) =>
     setItems((l) => cambiar(l, item.id, { hecho, hechoEn: hecho ? hoy : undefined }));
 
@@ -116,19 +109,14 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
       <Card title="Recordatorios" icon="🗓️">
         <Alta hoy={hoy} onAgregar={(item) => setItems((l) => [...l, item])} />
 
-        {ya.length > 0 && (
+        {vista.hoy.length > 0 && (
           <>
-            <Titulo destacado>Ahora</Titulo>
+            <Titulo>Hoy</Titulo>
             <ul className="space-y-1.5">
-              {ya.map((t) => fila(t, minutosDe(t.hora) < minutosAhora(ahora) ? "atrasado" : "ahora"))}
+              {vista.hoy.map((t) =>
+                fila(t, t.hora && minutosDe(t.hora) < minutosAhora(ahora) ? "atrasado" : "normal"),
+              )}
             </ul>
-          </>
-        )}
-
-        {despues.length > 0 && (
-          <>
-            <Titulo>Más tarde</Titulo>
-            <ul className="space-y-1.5">{despues.map((t) => fila(t))}</ul>
           </>
         )}
 
