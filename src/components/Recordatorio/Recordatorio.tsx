@@ -7,8 +7,6 @@ import { diaDe, minutosAhora, minutosDe, tituloDia } from "./fechas";
 
 const DESHACER_MS = 5_000;
 
-type Plegable = "hechos" | "atrasados";
-
 const useAhora = () => {
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
@@ -38,9 +36,8 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
   const ahora = useAhora();
   const hoy = diaDe(ahora);
   const [items, setItems] = useState<Item[]>(() => leer(diaDe(Date.now())));
-  const [abiertas, setAbiertas] = useState<Record<Plegable, boolean>>({ hechos: false, atrasados: false });
+  const [verHechos, setVerHechos] = useState(false);
   const [deshacer, setDeshacer] = useState<Item | null>(null);
-  const [confirmando, setConfirmando] = useState(false);
 
   useEffect(() => escribir(items), [items]);
   useEffect(() => setItems((l) => limpiar(l, hoy)), [hoy]);
@@ -69,41 +66,6 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
     />
   );
 
-  const plegable = (id: Plegable, titulo: string, cantidad: number, contenido: React.ReactNode) =>
-    cantidad > 0 && (
-      <div className="border-b border-gray-700 last:border-0">
-        <button
-          type="button"
-          aria-expanded={abiertas[id]}
-          onClick={() => setAbiertas((a) => ({ ...a, [id]: !a[id] }))}
-          className="flex min-h-[44px] w-full items-center gap-2 text-left text-sm font-semibold text-gray-200"
-        >
-          <span aria-hidden className="w-4 text-gray-400">
-            {abiertas[id] ? "▾" : "▸"}
-          </span>
-          {titulo}
-        </button>
-        {abiertas[id] && <div className="pb-2">{contenido}</div>}
-      </div>
-    );
-
-  const grupos = (lista: Item[]) =>
-    porDia(lista).map((g) => (
-      <div key={g.fecha}>
-        <Titulo>{tituloDia(g.fecha, hoy)}</Titulo>
-        <ul className="space-y-1.5">{g.items.map((t) => fila(t))}</ul>
-      </div>
-    ));
-
-  const pasarAHoy = () =>
-    setItems((l) => l.map((i) => (!i.hecho && i.fecha < hoy ? { ...i, fecha: hoy } : i)));
-
-  const borrarAtrasados = () => {
-    const ids = new Set(vista.atrasados.map((i) => i.id));
-    setItems((l) => l.filter((i) => !ids.has(i.id)));
-    setConfirmando(false);
-  };
-
   return (
     <div className={className}>
       <Card title="Recordatorios" icon="🗓️">
@@ -124,44 +86,29 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
           <p className="py-4 text-center text-sm text-gray-400">Nada para hoy. ¡Buen día!</p>
         )}
 
-        <div className="mt-2">
-          {plegable(
-            "hechos",
-            `✓ ${vista.hechos.length} ${vista.hechos.length === 1 ? "hecho" : "hechos"}`,
-            vista.hechos.length,
-            <ul className="space-y-1.5">{vista.hechos.map((t) => fila(t, "hecho"))}</ul>,
-          )}
-          {plegable(
-            "atrasados",
-            `Atrasados (${vista.atrasados.length})`,
-            vista.atrasados.length,
-            <>
-              {grupos(vista.atrasados)}
-              {confirmando ? (
-                <div className="mt-3">
-                  <p className="mb-2 text-sm text-gray-300">{vista.atrasados.length === 1 ? "Borrar el atrasado?" : `Borrar los ${vista.atrasados.length} atrasados?`}</p>
-                  <div className="flex gap-2">
-                    <button type="button" onClick={borrarAtrasados} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-red-300">
-                      Sí, borrar
-                    </button>
-                    <button type="button" onClick={() => setConfirmando(false)} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold">
-                      Cancelar
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={pasarAHoy} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-emerald-300">
-                    Pasar todo a hoy
-                  </button>
-                  <button type="button" onClick={() => setConfirmando(true)} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-red-300">
-                    Borrar todo
-                  </button>
-                </div>
-              )}
-            </>,
-          )}
-        </div>
+        {porDia(vista.atrasados).map((g) => (
+          <div key={g.fecha}>
+            <Titulo>{tituloDia(g.fecha, hoy)}</Titulo>
+            <ul className="space-y-1.5">{g.items.map((t) => fila(t))}</ul>
+          </div>
+        ))}
+
+        {vista.hechos.length > 0 && (
+          <div className="mt-2">
+            <button
+              type="button"
+              aria-expanded={verHechos}
+              onClick={() => setVerHechos((v) => !v)}
+              className="flex min-h-[44px] w-full items-center gap-2 text-left text-sm font-semibold text-gray-200"
+            >
+              <span aria-hidden className="w-4 text-gray-400">
+                {verHechos ? "▾" : "▸"}
+              </span>
+              ✓ {vista.hechos.length} {vista.hechos.length === 1 ? "hecho" : "hechos"}
+            </button>
+            {verHechos && <ul className="space-y-1.5">{vista.hechos.map((t) => fila(t, "hecho"))}</ul>}
+          </div>
+        )}
 
         {deshacer && (
           <div role="status" className="sticky bottom-3 mt-2 flex items-center justify-between gap-2 rounded-xl bg-gray-700 pl-3 text-sm font-semibold shadow-lg">
