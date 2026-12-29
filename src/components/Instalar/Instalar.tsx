@@ -96,16 +96,16 @@ export const InstallPrompt: React.FC = () => {
       <div className="px-1 pt-2">
         {esSafariIphone ? (
           <>
-            <p className="text-base text-gray-200">Para tenerla en tu celular, desde Safari:</p>
+            <p className="text-base text-gray-200">Para instalar la aplicación en su teléfono, desde Safari:</p>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-base text-gray-100">
               <li>
-                Tocá <strong>Compartir</strong> (a veces está dentro del menú, al lado de la dirección).
+                Toque <strong>Compartir</strong> (a veces está dentro del menú, al lado de la dirección).
               </li>
               <li>
-                Deslizá hacia abajo y tocá <strong>Agregar a inicio</strong>.
+                Deslice hacia abajo y toque <strong>Agregar a inicio</strong>.
               </li>
               <li>
-                Tocá <strong>Agregar</strong>.
+                Toque <strong>Agregar</strong>.
               </li>
             </ol>
             <div className="mt-4 flex">
@@ -117,7 +117,7 @@ export const InstallPrompt: React.FC = () => {
         ) : (
           <>
             <p className="text-base text-gray-200">
-              Instalá Mientras espero el bondi y tenela a un toque, como cualquier otra app.
+              Puede instalar Mientras espero el bondi en su teléfono para acceder de forma rápida y sencilla.
             </p>
             <div className="mt-4 flex gap-2">
               <button
