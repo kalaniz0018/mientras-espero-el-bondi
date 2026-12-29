@@ -117,7 +117,7 @@ export const InstallPrompt: React.FC = () => {
         ) : (
           <>
             <p className="text-base text-gray-200">
-              Puede instalar Mientras espero el bondi en su teléfono para acceder de forma rápida y sencilla.
+              Puede instalar Mientras espero el bondi en su teléfono para acceder de forma rápida y sencilla
             </p>
             <div className="mt-4 flex gap-2">
               <button
