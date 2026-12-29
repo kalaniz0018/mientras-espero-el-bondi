@@ -60,7 +60,7 @@ function App() {
       </header>
 
       <main className="py-6 px-4 flex justify-center">
-        <div className="w-full min-w-0 max-w-6xl">
+        <div className="w-full max-w-6xl">
           <p className="mb-4 text-xs sm:text-sm text-gray-300 text-center sm:text-right capitalize">
             {fullDate}
           </p>
