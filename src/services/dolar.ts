@@ -93,13 +93,13 @@ async function conVariacion(
   return rate;
 }
 
-// "ayer", "hace 3 días"; vacío si el cambio fue hoy.
+// "ayer", "3 días"; vacío si el cambio fue hoy.
 export const antiguedad = (dia: string): string => {
   const hoy = diaBuenosAires(new Date().toISOString());
   if (!hoy) return "";
   const dias = Math.round((Date.parse(hoy) - Date.parse(dia)) / 86_400_000);
   if (dias <= 0) return "";
-  return dias === 1 ? "ayer" : `hace ${dias} días`;
+  return dias === 1 ? "ayer" : `${dias} días`;
 };
 
 export async function fetchDolar(signal: AbortSignal): Promise<DolarRate[]> {
