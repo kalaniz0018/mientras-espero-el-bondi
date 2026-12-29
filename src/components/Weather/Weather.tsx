@@ -42,13 +42,12 @@ const Contenido: React.FC<{ data: WeatherData }> = ({ data }) => {
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-gray-700 pt-3 text-sm">
               {consejo.evolucion.map((e) => (
                 <li key={e.hora} className="whitespace-nowrap">
-                  <span className="font-bold text-emerald-400">{e.hora} h</span> {e.texto}
+                  <span className="font-bold text-emerald-400">{e.hora} hs</span> {e.texto}
                 </li>
               ))}
             </ul>
           </>
         )}
-        <p className="mt-2 text-[0.6875rem] text-gray-400">Datos: Open-Meteo</p>
       </div>
     </>
   );
