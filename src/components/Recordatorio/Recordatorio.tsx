@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Card } from "../UI/Card";
 import { Alta } from "./Alta";
 import { Fila, type Tono } from "./Fila";
-import { armarVista, borrar, editar, escribir, leer, limpiar, porHora, tildar, type Datos, type Toma } from "./datos";
+import { armarVista, cambiar, escribir, leer, limpiar, porHora, type Item } from "./datos";
 import { diaDe, minutosAhora, minutosDe, tituloDia } from "./fechas";
 
 const ANTICIPO_MIN = 30;
@@ -26,10 +26,10 @@ const useAhora = () => {
   return ahora;
 };
 
-const porDia = (tomas: Toma[], orden: 1 | -1) =>
-  [...new Set(tomas.map((t) => t.fecha))]
+const porDia = (items: Item[], orden: 1 | -1) =>
+  [...new Set(items.map((t) => t.fecha))]
     .sort((a, b) => orden * a.localeCompare(b))
-    .map((fecha) => ({ fecha, tomas: tomas.filter((t) => t.fecha === fecha).sort(porHora) }));
+    .map((fecha) => ({ fecha, items: items.filter((t) => t.fecha === fecha).sort(porHora) }));
 
 const Titulo: React.FC<{ children: React.ReactNode; destacado?: boolean }> = ({ children, destacado }) => (
   <h3 className={`mb-1 mt-3 text-xs font-semibold uppercase tracking-wide ${destacado ? "text-emerald-300" : "text-gray-400"}`}>
@@ -40,13 +40,13 @@ const Titulo: React.FC<{ children: React.ReactNode; destacado?: boolean }> = ({ 
 export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" }) => {
   const ahora = useAhora();
   const hoy = diaDe(ahora);
-  const [datos, setDatos] = useState<Datos>(() => leer(diaDe(Date.now())));
+  const [items, setItems] = useState<Item[]>(() => leer(diaDe(Date.now())));
   const [abiertas, setAbiertas] = useState<Record<Plegable, boolean>>({ hechos: false, proximos: false, atrasados: false });
-  const [deshacer, setDeshacer] = useState<Toma | null>(null);
+  const [deshacer, setDeshacer] = useState<Item | null>(null);
   const [confirmando, setConfirmando] = useState(false);
 
-  useEffect(() => escribir(datos), [datos]);
-  useEffect(() => setDatos((d) => limpiar(d, hoy)), [hoy]);
+  useEffect(() => escribir(items), [items]);
+  useEffect(() => setItems((l) => limpiar(l, hoy)), [hoy]);
 
   useEffect(() => {
     if (!deshacer) return;
@@ -54,22 +54,25 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
     return () => window.clearTimeout(t);
   }, [deshacer]);
 
-  const vista = armarVista(datos, hoy);
+  const vista = armarVista(items, hoy);
   const limite = minutosAhora(ahora) + ANTICIPO_MIN;
   const ya = vista.hoy.filter((t) => t.hora && minutosDe(t.hora) <= limite);
   const despues = vista.hoy.filter((t) => !ya.includes(t));
 
-  const fila = (toma: Toma, tono?: Tono) => (
+  const marcar = (item: Item, hecho: boolean) =>
+    setItems((l) => cambiar(l, item.id, { hecho, hechoEn: hecho ? hoy : undefined }));
+
+  const fila = (item: Item, tono?: Tono) => (
     <Fila
-      key={toma.clave}
-      toma={toma}
+      key={item.id}
+      item={item}
       tono={tono}
       onTildar={() => {
-        setDatos((d) => tildar(d, toma, !toma.hecho, hoy));
-        setDeshacer(toma.hecho ? null : toma);
+        marcar(item, !item.hecho);
+        setDeshacer(item.hecho ? null : item);
       }}
-      onEditar={(texto, hora, alcance) => setDatos((d) => editar(d, toma, texto, hora, alcance))}
-      onBorrar={(alcance) => setDatos((d) => borrar(d, toma, alcance, hoy))}
+      onEditar={(texto, hora) => setItems((l) => cambiar(l, item.id, { texto, hora }))}
+      onBorrar={() => setItems((l) => l.filter((i) => i.id !== item.id))}
     />
   );
 
@@ -91,35 +94,27 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
       </div>
     );
 
-  const grupos = (tomas: Toma[], orden: 1 | -1) =>
-    porDia(tomas, orden).map((g) => (
+  const grupos = (lista: Item[], orden: 1 | -1) =>
+    porDia(lista, orden).map((g) => (
       <div key={g.fecha}>
         <Titulo>{tituloDia(g.fecha, hoy)}</Titulo>
-        <ul className="space-y-1.5">{g.tomas.map((t) => fila(t))}</ul>
+        <ul className="space-y-1.5">{g.items.map((t) => fila(t))}</ul>
       </div>
     ));
 
-  const sueltosAtrasados = vista.atrasados.filter((t) => !t.repetida);
-
   const pasarAHoy = () =>
-    setDatos((d) => ({
-      ...d,
-      sueltos: d.sueltos.map((s) => (!s.hecho && s.fecha < hoy ? { ...s, fecha: hoy } : s)),
-    }));
+    setItems((l) => l.map((i) => (!i.hecho && i.fecha < hoy ? { ...i, fecha: hoy } : i)));
 
   const borrarAtrasados = () => {
-    setDatos((d) => vista.atrasados.reduce((acc, t) => borrar(acc, t, "una", hoy), d));
+    const ids = new Set(vista.atrasados.map((i) => i.id));
+    setItems((l) => l.filter((i) => !ids.has(i.id)));
     setConfirmando(false);
   };
 
   return (
     <div className={className}>
       <Card title="Recordatorios" icon="🗓️">
-        <Alta
-          hoy={hoy}
-          onSuelto={(s) => setDatos((d) => ({ ...d, sueltos: [...d.sueltos, s] }))}
-          onSerie={(s) => setDatos((d) => ({ ...d, series: [...d.series, s] }))}
-        />
+        <Alta hoy={hoy} onAgregar={(item) => setItems((l) => [...l, item])} />
 
         {ya.length > 0 && (
           <>
@@ -169,11 +164,9 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
                 </div>
               ) : (
                 <div className="mt-3 flex gap-2">
-                  {sueltosAtrasados.length > 0 && (
-                    <button type="button" onClick={pasarAHoy} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-emerald-300">
-                      Pasar todo a hoy
-                    </button>
-                  )}
+                  <button type="button" onClick={pasarAHoy} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-emerald-300">
+                    Pasar todo a hoy
+                  </button>
                   <button type="button" onClick={() => setConfirmando(true)} className="h-11 flex-1 rounded-lg border border-gray-600 text-sm font-semibold text-red-300">
                     Borrar todo
                   </button>
@@ -189,7 +182,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
             <button
               type="button"
               onClick={() => {
-                setDatos((d) => tildar(d, deshacer, false, hoy));
+                marcar(deshacer, false);
                 setDeshacer(null);
               }}
               className="min-h-[44px] px-3 text-emerald-300"

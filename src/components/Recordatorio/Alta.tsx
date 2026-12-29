@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { nuevoId, type Serie, type Suelto } from "./datos";
+import { nuevoId, type Item } from "./datos";
 import { fechaCorta } from "./fechas";
 
-type Extra = "hora" | "dia" | "repetir";
+type Extra = "hora" | "dia";
 
 const CAMPO =
   "h-11 min-w-0 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-white outline-none [color-scheme:dark] focus:border-emerald-400";
@@ -27,67 +27,25 @@ const Opcion: React.FC<{
 
 export const Alta: React.FC<{
   hoy: string;
-  onSuelto: (s: Suelto) => void;
-  onSerie: (s: Serie) => void;
-}> = ({ hoy, onSuelto, onSerie }) => {
+  onAgregar: (item: Item) => void;
+}> = ({ hoy, onAgregar }) => {
   const [texto, setTexto] = useState("");
   const [hora, setHora] = useState("");
   const [dia, setDia] = useState("");
-  const [repetir, setRepetir] = useState(false);
-  const [horas, setHoras] = useState([""]);
-  const [hasta, setHasta] = useState("");
   const [abierta, setAbierta] = useState<Extra | null>(null);
-  const [aviso, setAviso] = useState("");
 
   const fecha = dia && dia > hoy ? dia : hoy;
   const alternar = (e: Extra) => setAbierta((a) => (a === e ? null : e));
-
-  const noRepetir = () => {
-    setRepetir(false);
-    setAbierta(null);
-    setAviso("");
-  };
-
-  const tocarRepetir = () => {
-    if (!repetir) {
-      setRepetir(true);
-      setHoras([hora]);
-      setAbierta("repetir");
-    } else if (abierta === "repetir") noRepetir();
-    else setAbierta("repetir");
-  };
 
   const agregar = (e: React.FormEvent) => {
     e.preventDefault();
     const t = texto.trim();
     if (!t) return;
-    if (repetir) {
-      const elegidas = [...new Set(horas.filter(Boolean))].sort();
-      if (!elegidas.length || !hasta || hasta < fecha) {
-        setAviso("Para repetir elegí al menos un horario y hasta qué día.");
-        setAbierta("repetir");
-        return;
-      }
-      onSerie({
-        id: nuevoId(),
-        texto: t,
-        horarios: elegidas.map((h) => ({ id: nuevoId(), hora: h })),
-        desde: fecha,
-        hasta,
-        marcas: {},
-        cambios: {},
-      });
-    } else {
-      onSuelto({ id: nuevoId(), texto: t, hora, fecha, hecho: false });
-    }
+    onAgregar({ id: nuevoId(), texto: t, hora, fecha, hecho: false });
     setTexto("");
     setHora("");
     setDia("");
-    setRepetir(false);
-    setHoras([""]);
-    setHasta("");
     setAbierta(null);
-    setAviso("");
   };
 
   return (
@@ -112,14 +70,11 @@ export const Alta: React.FC<{
       </div>
 
       <div className="mt-2 flex gap-2">
-        <Opcion activa={!!hora && !repetir} abierta={abierta === "hora"} onClick={() => (repetir ? setAbierta("repetir") : alternar("hora"))}>
-          {(!repetir && hora) || "Hora"}
+        <Opcion activa={!!hora} abierta={abierta === "hora"} onClick={() => alternar("hora")}>
+          {hora || "Hora"}
         </Opcion>
         <Opcion activa={fecha !== hoy} abierta={abierta === "dia"} onClick={() => alternar("dia")}>
           {fecha !== hoy ? fechaCorta(fecha) : "Día"}
-        </Opcion>
-        <Opcion activa={repetir} abierta={abierta === "repetir"} onClick={tocarRepetir}>
-          Repetir
         </Opcion>
       </div>
 
@@ -141,55 +96,9 @@ export const Alta: React.FC<{
 
       {abierta === "dia" && (
         <label className="mt-2 flex items-center gap-2 text-sm text-gray-300">
-          {repetir ? "Desde" : "Día"}
+          Día
           <input type="date" value={fecha} min={hoy} onChange={(e) => setDia(e.target.value)} className={`${CAMPO} flex-1`} />
         </label>
-      )}
-
-      {abierta === "repetir" && (
-        <div className="mt-2 space-y-2 rounded-xl bg-gray-900/50 p-2">
-          {horas.map((h, i) => (
-            <label key={i} className="flex items-center gap-2 text-sm text-gray-300">
-              <span className="w-12">{i === 0 ? "A las" : "y"}</span>
-              <input
-                type="time"
-                value={h}
-                onChange={(e) => setHoras(horas.map((x, j) => (j === i ? e.target.value : x)))}
-                className={`${CAMPO} flex-1`}
-              />
-              {horas.length > 1 && (
-                <button
-                  type="button"
-                  aria-label="Quitar horario"
-                  onClick={() => setHoras(horas.filter((_, j) => j !== i))}
-                  className="h-11 w-11 text-gray-400"
-                >
-                  ✕
-                </button>
-              )}
-            </label>
-          ))}
-          <button type="button" onClick={() => setHoras([...horas, ""])} className="min-h-[44px] text-sm font-semibold text-emerald-400">
-            + Otro horario
-          </button>
-          <label className="flex items-center gap-2 text-sm text-gray-300">
-            <span className="w-12">Hasta</span>
-            <input type="date" value={hasta} min={fecha} onChange={(e) => setHasta(e.target.value)} className={`${CAMPO} flex-1`} />
-          </label>
-          <button
-            type="button"
-            onClick={noRepetir}
-            className="min-h-[44px] w-full text-sm font-semibold text-gray-300"
-          >
-            No repetir
-          </button>
-        </div>
-      )}
-
-      {aviso && (
-        <p role="alert" className="mt-2 text-sm text-amber-300">
-          {aviso}
-        </p>
       )}
     </form>
   );

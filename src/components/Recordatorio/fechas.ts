@@ -33,9 +33,6 @@ const aUTC = (iso: string) => {
 export const sumarDias = (iso: string, n: number) =>
   new Date(aUTC(iso) + n * 86_400_000).toISOString().slice(0, 10);
 
-export const diasEntre = (desde: string, hasta: string) =>
-  Math.round((aUTC(hasta) - aUTC(desde)) / 86_400_000);
-
 export const fechaCorta = (iso: string) => {
   const [, m, d] = iso.split("-").map(Number);
   return `${d} ${MESES[m - 1]}`;
