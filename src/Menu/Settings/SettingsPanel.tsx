@@ -10,6 +10,7 @@ import { DeportesPanel } from "./DeportesPanel";
 import { AvisoGuardado } from "./AvisoGuardado";
 import { BotonRestaurar } from "./BotonRestaurar";
 import { avisarGuardado } from "./guardado";
+import { InstallButton } from "../../components/Instalar/Instalar";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
@@ -74,6 +75,7 @@ export const SettingsPanel: React.FC<Props> = ({
   return (
     <div className="p-4 text-gray-100">
       <p className="mb-4 text-xs text-gray-400">Tus preferencias quedan guardadas en este dispositivo.</p>
+      <InstallButton />
       <LetraPanel />
       <p className="text-gray-400 mb-3 text-base sm:text-sm">
         Elegí qué widgets mostrar. Con las flechas cambiás el orden.

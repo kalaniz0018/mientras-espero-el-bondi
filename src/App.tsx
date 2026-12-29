@@ -4,6 +4,7 @@ import { useColumnas } from "./hooks/useColumnas";
 import { WIDGETS } from "./widgets/registry";
 import { Launcher } from "./Menu/Launcher";
 import { SECCIONES } from "./Menu/secciones";
+import { InstallPrompt } from "./components/Instalar/Instalar";
 
 function App() {
   useEffect(() => {
@@ -86,6 +87,8 @@ function App() {
         order={order}
         move={move}
       />
+
+      <InstallPrompt />
     </div>
   );
 }
