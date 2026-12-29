@@ -18,12 +18,13 @@ export type DolarRate = {
   sell: number;
   updatedAt: string;
   changePct?: number;
+  changeDay?: string;
 };
 
 const BASE = "https://dolarapi.com/v1/dolares";
 const HISTORICO = "https://api.argentinadatos.com/v1/cotizaciones/dolares";
 
-export const DOLAR_CACHE_KEY = "dolar@v3";
+export const DOLAR_CACHE_KEY = "dolar@v4";
 export const DOLAR_TTL_MS = 5 * 60_000;
 
 const toRate = (name: DolarName, d: DolarApiItem): DolarRate => {
@@ -60,36 +61,46 @@ const restarDias = (dia: string, n: number): string => {
   return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10);
 };
 
-async function ventaAnterior(
-  name: DolarName,
-  dia: string,
-  signal: AbortSignal,
-): Promise<number | null> {
-  for (let n = 1; n <= 4; n++) {
-    const fecha = restarDias(dia, n);
-    try {
-      const item = await getJson<HistoricoItem>(
-        `${HISTORICO}/${CASA[name]}/${fecha.replaceAll("-", "/")}`,
-        signal,
-      );
-      if (typeof item.venta === "number" && item.venta > 0) return item.venta;
-    } catch (e) {
-      if (signal.aborted) throw e;
-    }
-  }
-  return null;
-}
+const DIAS_HACIA_ATRAS = 15;
 
+// Busca el último movimiento real: retrocede hasta encontrar un precio distinto al actual.
 async function conVariacion(
   rate: DolarRate,
   signal: AbortSignal,
 ): Promise<DolarRate> {
   const dia = diaBuenosAires(rate.updatedAt);
   if (!dia) return rate;
-  const prev = await ventaAnterior(rate.name, dia, signal);
-  if (prev == null) return rate;
-  return { ...rate, changePct: ((rate.sell - prev) / prev) * 100 };
+
+  let desde = dia;
+  for (let n = 1; n <= DIAS_HACIA_ATRAS; n++) {
+    const fecha = restarDias(dia, n);
+    try {
+      const { venta } = await getJson<HistoricoItem>(
+        `${HISTORICO}/${CASA[rate.name]}/${fecha.replaceAll("-", "/")}`,
+        signal,
+      );
+      if (typeof venta !== "number" || venta <= 0) continue;
+      const pct = ((rate.sell - venta) / venta) * 100;
+      if (Math.abs(pct) < 0.005) {
+        desde = fecha;
+        continue;
+      }
+      return { ...rate, changePct: pct, changeDay: desde };
+    } catch (e) {
+      if (signal.aborted) throw e;
+    }
+  }
+  return rate;
 }
+
+// "ayer", "hace 3 días"; vacío si el cambio fue hoy.
+export const antiguedad = (dia: string): string => {
+  const hoy = diaBuenosAires(new Date().toISOString());
+  if (!hoy) return "";
+  const dias = Math.round((Date.parse(hoy) - Date.parse(dia)) / 86_400_000);
+  if (dias <= 0) return "";
+  return dias === 1 ? "ayer" : `hace ${dias} días`;
+};
 
 export async function fetchDolar(signal: AbortSignal): Promise<DolarRate[]> {
   const [blue, oficial] = await Promise.all([

@@ -5,6 +5,7 @@ import { useCachedFetch } from "../../hooks/useCachedFetch";
 import {
   DOLAR_CACHE_KEY,
   DOLAR_TTL_MS,
+  antiguedad,
   fetchDolar,
   type DolarRate,
 } from "../../services/dolar";
@@ -22,21 +23,24 @@ const formatPct = (n: number) =>
     maximumFractionDigits: 2,
   })}%`;
 
-const Variacion: React.FC<{ value?: number; className?: string }> = ({
-  value,
+const Variacion: React.FC<{ rate: DolarRate; className?: string }> = ({
+  rate,
   className = "",
 }) => {
+  const { changePct: value, changeDay } = rate;
   if (value == null) return null;
   const v = Math.round(value * 100) / 100;
   const color =
     v > 0 ? "text-green-400" : v < 0 ? "text-red-400" : "text-gray-400";
-  const icon = v > 0 ? "▲" : v < 0 ? "▼" : "=";
+  const icon = v > 0 ? "▲" : "▼";
+  const cuando = changeDay ? antiguedad(changeDay) : "";
   return (
     <span
       className={`font-semibold tabular-nums ${color} ${className}`}
-      title="Variación vs. el día anterior"
+      title="Último cambio de precio"
     >
       {icon} {formatPct(v)}
+      {cuando && <span className="font-normal text-gray-400"> · {cuando}</span>}
     </span>
   );
 };
@@ -80,7 +84,7 @@ const Principal: React.FC<{ rate: DolarRate; className?: string }> = ({
       >
         {rate.name}
       </span>
-      <Variacion value={rate.changePct} className="whitespace-nowrap text-xs" />
+      <Variacion rate={rate} className="whitespace-nowrap text-xs" />
     </div>
     <div className="mt-2 grid w-full grid-cols-2 gap-1">
       <Precio label="Compra" value={rate.buy} />
@@ -99,7 +103,7 @@ const Secundario: React.FC<{
       <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-300">
         {rate.name}
       </span>
-      <Variacion value={rate.changePct} className="whitespace-nowrap text-xs" />
+      <Variacion rate={rate} className="whitespace-nowrap text-xs" />
     </div>
     <div
       className={`mt-1.5 grid w-full gap-1 ${soloVenta ? "grid-cols-1" : "grid-cols-2"}`}
