@@ -23,7 +23,9 @@ export const minutosDe = (hora: string) => {
   return h * 60 + m;
 };
 
-export const minutosAhora = (ms: number) => minutosDe(formatoHora.format(ms));
+export const horaDe = (ms: number) => formatoHora.format(ms);
+
+export const minutosAhora = (ms: number) => minutosDe(horaDe(ms));
 
 const aUTC = (iso: string) => {
   const [a, m, d] = iso.split("-").map(Number);
@@ -40,6 +42,5 @@ export const fechaCorta = (iso: string) => {
 
 export const tituloDia = (iso: string, hoy: string) => {
   if (iso === sumarDias(hoy, -1)) return "Ayer";
-  if (iso === sumarDias(hoy, 1)) return "Mañana";
   return `${DIAS[new Date(aUTC(iso)).getUTCDay()]} ${fechaCorta(iso)}`;
 };

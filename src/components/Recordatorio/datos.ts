@@ -82,9 +82,8 @@ export const porHora = (a: Item, b: Item) => (a.hora || "99:99").localeCompare(b
 export const armarVista = (items: Item[], hoy: string) => {
   const abiertos = items.filter((i) => !i.hecho);
   return {
-    hoy: abiertos.filter((i) => i.fecha === hoy).sort(porHora),
+    hoy: abiertos.filter((i) => i.fecha >= hoy).sort(porHora),
     hechos: items.filter((i) => i.hecho && i.hechoEn === hoy).sort(porHora),
-    proximos: abiertos.filter((i) => i.fecha > hoy),
     atrasados: abiertos.filter((i) => i.fecha < hoy),
   };
 };

@@ -8,7 +8,7 @@ import { diaDe, minutosAhora, minutosDe, tituloDia } from "./fechas";
 const ANTICIPO_MIN = 30;
 const DESHACER_MS = 5_000;
 
-type Plegable = "hechos" | "proximos" | "atrasados";
+type Plegable = "hechos" | "atrasados";
 
 const useAhora = () => {
   const [ahora, setAhora] = useState(() => Date.now());
@@ -26,9 +26,9 @@ const useAhora = () => {
   return ahora;
 };
 
-const porDia = (items: Item[], orden: 1 | -1) =>
+const porDia = (items: Item[]) =>
   [...new Set(items.map((t) => t.fecha))]
-    .sort((a, b) => orden * a.localeCompare(b))
+    .sort((a, b) => b.localeCompare(a))
     .map((fecha) => ({ fecha, items: items.filter((t) => t.fecha === fecha).sort(porHora) }));
 
 const Titulo: React.FC<{ children: React.ReactNode; destacado?: boolean }> = ({ children, destacado }) => (
@@ -41,7 +41,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
   const ahora = useAhora();
   const hoy = diaDe(ahora);
   const [items, setItems] = useState<Item[]>(() => leer(diaDe(Date.now())));
-  const [abiertas, setAbiertas] = useState<Record<Plegable, boolean>>({ hechos: false, proximos: false, atrasados: false });
+  const [abiertas, setAbiertas] = useState<Record<Plegable, boolean>>({ hechos: false, atrasados: false });
   const [deshacer, setDeshacer] = useState<Item | null>(null);
   const [confirmando, setConfirmando] = useState(false);
 
@@ -94,8 +94,8 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
       </div>
     );
 
-  const grupos = (lista: Item[], orden: 1 | -1) =>
-    porDia(lista, orden).map((g) => (
+  const grupos = (lista: Item[]) =>
+    porDia(lista).map((g) => (
       <div key={g.fecha}>
         <Titulo>{tituloDia(g.fecha, hoy)}</Titulo>
         <ul className="space-y-1.5">{g.items.map((t) => fila(t))}</ul>
@@ -120,7 +120,7 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
           <>
             <Titulo destacado>Ahora</Titulo>
             <ul className="space-y-1.5">
-              {ya.map((t) => fila(t, minutosDe(t.hora) <= minutosAhora(ahora) ? "atrasado" : "ahora"))}
+              {ya.map((t) => fila(t, minutosDe(t.hora) < minutosAhora(ahora) ? "atrasado" : "ahora"))}
             </ul>
           </>
         )}
@@ -143,13 +143,12 @@ export const Recordatorio: React.FC<{ className?: string }> = ({ className = "" 
             vista.hechos.length,
             <ul className="space-y-1.5">{vista.hechos.map((t) => fila(t, "hecho"))}</ul>,
           )}
-          {plegable("proximos", `Próximos (${vista.proximos.length})`, vista.proximos.length, grupos(vista.proximos, 1))}
           {plegable(
             "atrasados",
             `Atrasados (${vista.atrasados.length})`,
             vista.atrasados.length,
             <>
-              {grupos(vista.atrasados, -1)}
+              {grupos(vista.atrasados)}
               {confirmando ? (
                 <div className="mt-3">
                   <p className="mb-2 text-sm text-gray-300">{vista.atrasados.length === 1 ? "Borrar el atrasado?" : `Borrar los ${vista.atrasados.length} atrasados?`}</p>
