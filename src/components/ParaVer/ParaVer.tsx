@@ -79,6 +79,10 @@ export const ParaVer: React.FC<{ className?: string }> = ({
   const mover = (dir: 1 | -1) =>
     fila.current?.scrollBy({ left: dir * paso(), behavior: suave() });
 
+  // Con todos los canales desactivados, la tarjeta no se muestra.
+  const canales = remote.data?.sources.filter((s) => s.kind === "stream") ?? [];
+  if (canales.length > 0 && canales.every((s) => hidden.includes(s.id))) return null;
+
   return (
     <div className={className}>
       <Card title="Para ver" icon="📺">
@@ -92,9 +96,7 @@ export const ParaVer: React.FC<{ className?: string }> = ({
         {!remote.data && !remote.failed && <Loading />}
         {remote.data && videos.length === 0 && (
           <p className="py-4 text-sm text-gray-400">
-            {remote.data.watch.length > 0
-              ? "Desactivaste todos los canales. Podés elegirlos en Configuración."
-              : "No hay videos nuevos por ahora."}
+            No hay videos nuevos por ahora.
           </p>
         )}
         {videos.length > 0 && (

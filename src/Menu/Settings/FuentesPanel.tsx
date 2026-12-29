@@ -1,5 +1,5 @@
 // src/Menu/Settings/FuentesPanel.tsx
-// Elegir qué medios y qué canales de streaming mostrar en "Tu resumen de hoy".
+// Elegir qué medios y qué canales de streaming mostrar en las tarjetas Noticias y Para ver.
 // Solo el nombre del medio, sin etiquetas. Se guarda al tocar (en este navegador).
 import React from "react";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
@@ -77,19 +77,22 @@ export const FuentesPanel: React.FC = () => {
   const byName = (a: Fuente, b: Fuente) => a.name.localeCompare(b.name, "es");
   const medios = sources.filter((s) => s.kind === "news").sort(byName);
   const streaming = sources.filter((s) => s.kind === "stream").sort(byName);
+  const cargando = (
+    <p className="mt-3 text-sm text-gray-400">{remote.failed ? "No pudimos cargar la lista." : "Cargando…"}</p>
+  );
 
   return (
-    <div className="mt-6 border-t border-gray-700 pt-5">
-      <h3 className="text-base font-semibold">Noticias y streaming</h3>
-      <p className="mt-1 text-xs text-gray-400">Tocá para activar o desactivar.</p>
-      {sources.length === 0 ? (
-        <p className="mt-3 text-sm text-gray-400">{remote.failed ? "No pudimos cargar la lista de medios." : "Cargando…"}</p>
-      ) : (
-        <>
-          <Grupo titulo="Medios" fuentes={medios} isShown={isShown} setShown={setShown} />
-          <Grupo titulo="Streaming" fuentes={streaming} isShown={isShown} setShown={setShown} />
-        </>
-      )}
-    </div>
+    <>
+      <div className="mt-6 border-t border-gray-700 pt-5">
+        <h3 className="text-base font-semibold">Noticias</h3>
+        <p className="mt-1 text-xs text-gray-400">Tocá para activar o desactivar.</p>
+        {sources.length === 0 ? cargando : <Grupo titulo="Medios" fuentes={medios} isShown={isShown} setShown={setShown} />}
+      </div>
+      <div className="mt-6 border-t border-gray-700 pt-5">
+        <h3 className="text-base font-semibold">Streaming</h3>
+        <p className="mt-1 text-xs text-gray-400">Tocá para activar o desactivar.</p>
+        {sources.length === 0 ? cargando : <Grupo titulo="Canales" fuentes={streaming} isShown={isShown} setShown={setShown} />}
+      </div>
+    </>
   );
 };

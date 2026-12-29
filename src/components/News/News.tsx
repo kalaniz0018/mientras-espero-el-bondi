@@ -159,9 +159,13 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
     temas.elegir(t);
   };
 
+  // Con todos los medios desactivados, la tarjeta no se muestra.
+  const todos = raw?.sources.filter((s) => s.kind === "news") ?? [];
+  if (todos.length > 0 && todos.every((s) => fuentes.hidden.includes(s.id))) return null;
+
   return (
     <div className={className}>
-      <Card title="Tu resumen de hoy" icon="📰">
+      <Card title="Noticias" icon="📰">
         {remote.failed && (
           <DataNotice
             showingCached={!!raw}
@@ -215,9 +219,7 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                 {/* Lista del tema */}
                 {list.length === 0 ? (
                   <p className="px-2 py-6 text-sm text-gray-400">
-                    {raw.stories.length > 0 && stories.length === 0
-                      ? "Desactivaste todos los medios. Podés elegirlos en Configuración."
-                      : "Por ahora no hay noticias de hoy en este tema."}
+                    Por ahora no hay noticias de hoy en este tema.
                   </p>
                 ) : (
                   <ul className="mt-2 divide-y divide-gray-700/40">
