@@ -21,7 +21,7 @@ export const Card: React.FC<CardProps> = ({
   );
   return (
     <div
-      className="bg-white dark:bg-gray-800 text-black dark:text-white 
+      className="bg-gray-800 text-tinta claro:ring-1 claro:ring-gray-700 
                     p-4 rounded-xl shadow h-full min-h-[100px] 
                     transition hover:shadow-lg hover:-translate-y-0.5"
     >

@@ -5,6 +5,7 @@ import { FuentesPanel } from "./FuentesPanel";
 import { TemasPanel } from "./TemasPanel";
 import { OrderButtons } from "./OrderButtons";
 import { LetraPanel } from "./LetraPanel";
+import { AparienciaPanel } from "./AparienciaPanel";
 import { LigasPanel } from "./LigasPanel";
 import { DeportesPanel } from "./DeportesPanel";
 import { AvisoGuardado } from "./AvisoGuardado";
@@ -76,6 +77,7 @@ export const SettingsPanel: React.FC<Props> = ({
     <div className="p-4 text-gray-100">
       <p className="mb-4 text-xs text-gray-400">Tus preferencias quedan guardadas en este dispositivo.</p>
       <InstallButton />
+      <AparienciaPanel />
       <LetraPanel />
       <p className="text-gray-400 mb-3 text-base sm:text-sm">
         Elegí qué widgets mostrar. Con las flechas cambiás el orden.
@@ -129,7 +131,7 @@ export const SettingsPanel: React.FC<Props> = ({
             ${
               selectedCount === 0
                 ? "bg-gray-600 text-gray-300 cursor-not-allowed"
-                : "bg-emerald-700 hover:bg-emerald-800"
+                : "bg-emerald-700 text-white hover:bg-emerald-800"
             }`}
         >
           {guardado ? "Guardado ✓" : "Guardar cambios"}

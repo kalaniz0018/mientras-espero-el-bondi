@@ -17,7 +17,7 @@ const Contenido: React.FC<{ data: WeatherData }> = ({ data }) => {
   return (
     <>
       <div
-        className="relative min-h-[160px] p-4"
+        className="relative min-h-[160px] p-4 text-white"
         style={{ background: fondoDeEscena(tipo, data.isDay, new Date().getHours()) }}
       >
         <Escena tipo={tipo} isDay={data.isDay} />
@@ -75,7 +75,7 @@ export const Weather: React.FC<WeatherProps> = ({ className = "" }) => {
 
   return (
     <div className={className}>
-      <section aria-label="Clima" className="overflow-hidden rounded-xl bg-gray-800 text-white shadow">
+      <section aria-label="Clima" className="overflow-hidden rounded-xl bg-gray-800 text-tinta shadow claro:ring-1 claro:ring-gray-700">
         {failed && (
           <div className="p-4 pb-0">
             <DataNotice showingCached savedAt={savedAt} onRetry={retry} />

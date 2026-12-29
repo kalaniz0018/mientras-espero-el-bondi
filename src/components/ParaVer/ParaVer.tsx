@@ -145,7 +145,7 @@ export const ParaVer: React.FC<{ className?: string }> = ({
                     type="button"
                     onClick={() => setPanelOpen(true)}
                     aria-haspopup="dialog"
-                    className="flex min-h-[44px] w-32 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-gray-600 px-2 text-center text-sm font-semibold text-emerald-400 hover:bg-white/5"
+                    className="flex min-h-[44px] w-32 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-gray-600 px-2 text-center text-sm font-semibold text-emerald-400 hover:bg-tinta/5"
                   >
                     <span>Ver todos</span>
                     <span className="text-xs font-normal text-gray-400">

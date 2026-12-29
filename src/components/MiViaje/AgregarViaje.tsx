@@ -78,7 +78,7 @@ const Pasos: React.FC<{ paso: number }> = ({ paso }) => (
             >
               {n}
             </span>
-            <span className={`text-sm ${activo ? "text-white" : "text-gray-400"}`}>
+            <span className={`text-sm ${activo ? "text-tinta" : "text-gray-400"}`}>
               {nombre}
             </span>
           </li>
@@ -201,7 +201,7 @@ export const AgregarViaje: React.FC<{
             type="button"
             onClick={volver}
             aria-label={pestania === "colectivo" && paso > 1 ? "Volver al paso anterior" : "Volver"}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-gray-200 hover:bg-white/10"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-gray-200 hover:bg-tinta/10"
           >
             <IconoVolver className="h-6 w-6" />
           </button>
@@ -217,7 +217,7 @@ export const AgregarViaje: React.FC<{
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-gray-200 hover:bg-white/10"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-gray-200 hover:bg-tinta/10"
           >
             <IconoCruz className="h-6 w-6" />
           </button>
@@ -325,7 +325,7 @@ export const AgregarViaje: React.FC<{
                         type="button"
                         onClick={() => quitar(f.id)}
                         aria-label={`Quitar ${nombreFavorito(f)}`}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-300 hover:bg-white/10"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-300 hover:bg-tinta/10"
                       >
                         <IconoCruz className="h-5 w-5" />
                       </button>
@@ -364,7 +364,7 @@ export const AgregarViaje: React.FC<{
                           disabled={lleno}
                           aria-invalid={!!error}
                           aria-describedby="viaje-ayuda"
-                          className="h-12 min-w-0 flex-1 bg-transparent text-base text-white placeholder-gray-500 outline-none"
+                          className="h-12 min-w-0 flex-1 bg-transparent text-base text-tinta placeholder-gray-500 outline-none"
                         />
                       </div>
                       <button

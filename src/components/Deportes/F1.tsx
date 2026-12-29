@@ -22,7 +22,7 @@ function FilaPiloto({ piloto }: { piloto: PilotoF1 }) {
       <span className="w-6 shrink-0 text-right text-sm font-bold tabular-nums text-gray-400">{piloto.posicion}</span>
       <Bandera piloto={piloto} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-white" title={piloto.nombre}>{piloto.nombre}</span>
+        <span className="block truncate text-sm font-semibold text-tinta" title={piloto.nombre}>{piloto.nombre}</span>
         <span className="block truncate text-xs text-gray-400">{piloto.equipo}</span>
       </span>
       <span className="shrink-0 text-sm font-bold tabular-nums">{piloto.puntos} <span className="text-xs font-normal text-gray-400">pts</span></span>
@@ -34,7 +34,7 @@ function FilaEquipo({ equipo }: { equipo: TablasF1["equipos"][number] }) {
   return (
     <li className="flex min-h-[44px] items-center gap-2 px-2 py-2">
       <span className="w-6 shrink-0 text-right text-sm font-bold tabular-nums text-gray-400">{equipo.posicion}</span>
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{equipo.nombre}</span>
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-tinta">{equipo.nombre}</span>
       <span className="shrink-0 text-sm font-bold tabular-nums">{equipo.puntos} <span className="text-xs font-normal text-gray-400">pts</span></span>
     </li>
   );
@@ -98,7 +98,7 @@ export function F1({ datos, ahora }: { datos: DatosDeporte; ahora: number }) {
       {!datos.eventos.length && (
         <div className="mt-2 rounded-lg bg-gray-900/40 px-3 py-2.5 text-sm leading-snug text-gray-300">
           {campeon && (
-            <p className="font-semibold text-white">
+            <p className="font-semibold text-tinta">
               <span aria-hidden="true">🏆 </span>Campeón {tablas.temporada}: {campeon.nombre} ({campeon.equipo})
             </p>
           )}
@@ -133,7 +133,7 @@ export function F1({ datos, ahora }: { datos: DatosDeporte; ahora: number }) {
             role="tab"
             aria-selected={pestana === t}
             onClick={() => elegir(t)}
-            className="min-h-[44px] rounded-lg text-sm font-semibold text-gray-300 aria-selected:bg-gray-700 aria-selected:text-white"
+            className="min-h-[44px] rounded-lg text-sm font-semibold text-gray-300 aria-selected:bg-gray-700 aria-selected:text-tinta"
           >
             {t === "pilotos" ? "Pilotos" : "Equipos"}
           </button>

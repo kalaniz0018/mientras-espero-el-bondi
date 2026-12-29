@@ -74,7 +74,7 @@ export const Launcher: React.FC<Props> = ({
             <button
               onClick={() => setIsOpen(false)}
               aria-label="Cerrar menú"
-              className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-xl text-gray-300 hover:bg-white/10 hover:text-white"
+              className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-xl text-gray-300 hover:bg-tinta/10 hover:text-tinta"
             >
               ✕
             </button>
@@ -108,7 +108,7 @@ export const Launcher: React.FC<Props> = ({
             <button
               onClick={() => setIsOpen(false)}
               aria-label="Cerrar menú"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-xl text-gray-300 hover:bg-white/10 hover:text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-xl text-gray-300 hover:bg-tinta/10 hover:text-tinta"
             >
               ✕
             </button>

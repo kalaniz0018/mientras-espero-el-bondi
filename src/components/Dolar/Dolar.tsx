@@ -52,7 +52,7 @@ const Precio: React.FC<{
 }> = ({ label, value, chico }) => (
   <div className="min-w-0 text-center">
     <div
-      className={chico ? "text-[0.6875rem] text-gray-400" : "text-xs text-gray-400"}
+      className={chico ? "text-[0.75rem] text-gray-400" : "text-xs text-gray-400"}
     >
       {label}
     </div>
@@ -80,11 +80,11 @@ const Principal: React.FC<{ rate: DolarRate; className?: string }> = ({
   <div className={`flex flex-col items-center ${className}`}>
     <div className="flex items-center justify-center gap-1">
       <span
-        className={`rounded-full px-2 py-0.5 text-[length:min(0.75rem,3.2cqi)] font-semibold ${chipColor[rate.name]}`}
+        className={`rounded-full px-1.5 py-0.5 text-[length:min(0.8125rem,3.7cqi)] font-semibold ${chipColor[rate.name]}`}
       >
         {rate.name}
       </span>
-      <Variacion rate={rate} className="whitespace-nowrap text-[length:min(0.75rem,3.2cqi)]" />
+      <Variacion rate={rate} className="whitespace-nowrap text-[length:min(0.8125rem,3.7cqi)]" />
     </div>
     <div className="mt-2 grid w-full grid-cols-2 gap-1">
       <Precio label="Compra" value={rate.buy} />
@@ -100,10 +100,10 @@ const Secundario: React.FC<{
 }> = ({ rate, soloVenta, className = "" }) => (
   <div className={`flex flex-col items-center ${className}`}>
     <div className="flex items-center justify-center gap-1">
-      <span className="rounded-full bg-gray-700/60 px-2 py-0.5 text-[length:min(0.75rem,3.2cqi)] font-semibold text-gray-300">
+      <span className="rounded-full bg-gray-700/60 px-1.5 py-0.5 text-[length:min(0.8125rem,3.7cqi)] font-semibold text-gray-300">
         {rate.name}
       </span>
-      <Variacion rate={rate} className="whitespace-nowrap text-[length:min(0.75rem,3.2cqi)]" />
+      <Variacion rate={rate} className="whitespace-nowrap text-[length:min(0.8125rem,3.7cqi)]" />
     </div>
     <div
       className={`mt-1.5 grid w-full gap-1 ${soloVenta ? "grid-cols-1" : "grid-cols-2"}`}

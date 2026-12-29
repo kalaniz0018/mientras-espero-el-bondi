@@ -2,6 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+  --c-tinta: 255 255 255;
+  --c-gray-100: 243 244 246;
+  --c-gray-200: 229 231 235;
+  --c-gray-300: 209 213 219;
+  --c-gray-400: 156 163 175;
+  --c-gray-500: 107 114 128;
+  --c-gray-600: 75 85 99;
+  --c-gray-700: 55 65 81;
+  --c-gray-800: 31 41 55;
+  --c-gray-900: 17 24 39;
+  --c-gray-950: 3 7 18;
+  --c-emerald-100: 209 250 229;
+  --c-emerald-200: 167 243 208;
+  --c-emerald-300: 110 231 183;
+  --c-emerald-400: 52 211 153;
+  --c-emerald-500: 16 185 129;
+  --c-emerald-600: 5 150 105;
+  --c-emerald-700: 4 120 87;
+  --c-emerald-800: 6 95 70;
+  --c-emerald-900: 6 78 59;
+  --c-red-200: 254 202 202;
+  --c-red-300: 252 165 165;
+  --c-red-400: 248 113 113;
+  --c-amber-200: 253 230 138;
+  --c-amber-300: 252 211 77;
+  --c-amber-400: 251 191 36;
+  --c-sky-300: 125 211 252;
+  --c-sky-400: 56 189 248;
+  --c-blue-400: 96 165 250;
+  --c-green-400: 74 222 128;
+  --c-slate-300: 203 213 225;
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --c-tinta: 17 24 39;
+  --c-gray-100: 17 24 39;
+  --c-gray-200: 31 41 55;
+  --c-gray-300: 55 65 81;
+  --c-gray-400: 75 85 99;
+  --c-gray-500: 91 100 114;
+  --c-gray-600: 139 147 161;
+  --c-gray-700: 217 221 227;
+  --c-gray-800: 255 255 255;
+  --c-gray-900: 243 244 246;
+  --c-gray-950: 229 231 235;
+  --c-emerald-100: 6 78 59;
+  --c-emerald-200: 6 78 59;
+  --c-emerald-300: 6 95 70;
+  --c-emerald-400: 6 95 70;
+  --c-emerald-500: 4 120 87;
+  --c-emerald-600: 4 120 87;
+  --c-emerald-700: 4 120 87;
+  --c-emerald-800: 6 95 70;
+  --c-emerald-900: 209 250 229;
+  --c-red-200: 153 27 27;
+  --c-red-300: 153 27 27;
+  --c-red-400: 153 27 27;
+  --c-amber-200: 146 64 14;
+  --c-amber-300: 146 64 14;
+  --c-amber-400: 180 83 9;
+  --c-sky-300: 7 89 133;
+  --c-sky-400: 3 105 161;
+  --c-blue-400: 29 78 216;
+  --c-green-400: 22 101 52;
+  --c-slate-300: 51 65 85;
+}
+
 @keyframes subir {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }

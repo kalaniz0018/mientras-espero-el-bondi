@@ -56,7 +56,7 @@ export const Alta: React.FC<{
         placeholder="Escribí algo para hoy…"
         maxLength={120}
         aria-label="Nuevo recordatorio"
-        className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-white placeholder-gray-400 outline-none focus:border-emerald-400"
+        className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-tinta placeholder-gray-400 outline-none focus:border-emerald-400"
       />
       <HoraChip valor={hora} onChange={setHora} />
       <button

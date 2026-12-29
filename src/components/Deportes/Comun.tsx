@@ -4,7 +4,7 @@ import { MAX_FILAS, avisoSinEventos, type Competencia, type Evento, type Partici
 
 export function Escudo({ equipo, chico = false }: { equipo: Participante; chico?: boolean }) {
   const [fallo, setFallo] = useState(false);
-  const medida = chico ? "h-5 w-5 text-[10px]" : "h-9 w-9";
+  const medida = chico ? "h-5 w-5 text-[0.75rem]" : "h-9 w-9";
   if (equipo.logo && !fallo) {
     return (
       <img
@@ -21,7 +21,7 @@ export function Escudo({ equipo, chico = false }: { equipo: Participante; chico?
     );
   }
   return (
-    <span aria-hidden="true" className={`${medida} grid shrink-0 place-items-center rounded-full bg-gray-700 font-bold text-white`}>
+    <span aria-hidden="true" className={`${medida} grid shrink-0 place-items-center rounded-full bg-gray-700 font-bold text-tinta`}>
       {equipo.corto.charAt(0)}
     </span>
   );
@@ -40,7 +40,7 @@ export function SinEventos({ competencias, que, plegado = false }: { competencia
         className="mt-3 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg bg-gray-900/40 px-3 py-2 text-left text-sm text-gray-300"
       >
         <span className="min-w-0">
-          <span className="font-semibold text-white">Sin {que} estos días:</span> {nombres}
+          <span className="font-semibold text-tinta">Sin {que} estos días:</span> {nombres}
         </span>
         <span aria-hidden="true" className="shrink-0 text-emerald-300">▾</span>
       </button>
@@ -51,7 +51,7 @@ export function SinEventos({ competencias, que, plegado = false }: { competencia
       {competencias.map((c) => (
         <li key={c.id} className="rounded-lg bg-gray-900/40 px-3 py-2.5 text-sm leading-snug">
           <p className="text-gray-300">
-            <span className="font-semibold text-white">{c.nombre}.</span> {avisoSinEventos(c, que)}
+            <span className="font-semibold text-tinta">{c.nombre}.</span> {avisoSinEventos(c, que)}
           </p>
           {c.calendario && (
             <a
@@ -154,7 +154,7 @@ export function Desplegable({ etiqueta, resumen, children, detalle }: { etiqueta
         aria-expanded={abierto}
         aria-label={resumen + (abierto ? ` Ocultar ${etiqueta}.` : ` Ver ${etiqueta}.`)}
         onClick={() => abrir(!abierto)}
-        className="block w-full rounded-xl px-2 py-2 text-left transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+        className="block w-full rounded-xl px-2 py-2 text-left transition hover:bg-tinta/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
       >
         {children}
         <span aria-hidden="true" className="mt-2 block text-center text-xs font-semibold text-emerald-300">

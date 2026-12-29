@@ -58,12 +58,12 @@ const Linea: React.FC<{ meses: MesInflacion[] }> = ({ meses }) => {
       <polyline
         points={meses.map((m, i) => `${x(i)},${y(m.valor)}`).join(" ")}
         fill="none"
-        stroke="#34d399"
+        className="stroke-emerald-400"
         strokeWidth="2"
       />
       {meses.map((m, i) => (
-        <g key={m.fecha} fill="currentColor" fontSize="11" textAnchor="middle">
-          <circle cx={x(i)} cy={y(m.valor)} r="3" fill="#34d399" />
+        <g key={m.fecha} fill="currentColor" fontSize="13" textAnchor="middle">
+          <circle cx={x(i)} cy={y(m.valor)} r="3" className="fill-emerald-400" />
           <text x={x(i)} y={y(m.valor) - 8}>{numero(m.valor)}</text>
           <text x={x(i)} y="66">{nombreMes(m.fecha).slice(0, 3)}</text>
         </g>

@@ -48,7 +48,7 @@ const CONFETI = [
   {
     top: "-6%",
     left: "12%",
-    color: "bg-gray-300 dark:bg-white",
+    color: "bg-gray-300 dark:bg-tinta",
     size: "w-1 h-1",
     delay: "1.2s",
   },
@@ -76,7 +76,7 @@ const CONFETI = [
   {
     top: "18%",
     right: "12%",
-    color: "bg-gray-300 dark:bg-white",
+    color: "bg-gray-300 dark:bg-tinta",
     size: "w-1 h-1",
     delay: "1.5s",
   },

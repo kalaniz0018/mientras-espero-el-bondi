@@ -10,16 +10,16 @@ function Jugador({ jugador, evento, blancas }: { jugador: Participante; evento: 
     <div className={`flex items-center gap-2 rounded-md px-1 ${argentino ? "bg-sky-400/10" : ""}`}>
       <span
         aria-label={blancas ? "Blancas" : "Negras"}
-        className={`h-3 w-3 shrink-0 rounded-full border border-gray-400 ${blancas ? "bg-white" : "bg-gray-950"}`}
+        className={`h-3 w-3 shrink-0 rounded-full border border-gray-400 ${blancas ? "bg-white" : "bg-black"}`}
       />
       {jugador.pais && (
-        <span className="w-8 shrink-0 text-center text-[10px] font-bold tracking-wide text-gray-400">{jugador.pais}</span>
+        <span className="w-8 shrink-0 text-center text-[0.75rem] font-bold tracking-wide text-gray-400">{jugador.pais}</span>
       )}
-      <span className={`min-w-0 flex-1 truncate text-sm ${apagado ? "text-gray-400" : "font-semibold text-white"}`} title={jugador.nombre}>
+      <span className={`min-w-0 flex-1 truncate text-sm ${apagado ? "text-gray-400" : "font-semibold text-tinta"}`} title={jugador.nombre}>
         {jugador.nombre}
         {jugador.nota && <span className="ml-1 text-xs font-normal text-gray-400">{jugador.nota}</span>}
       </span>
-      <span className={`w-6 shrink-0 text-center text-base tabular-nums ${jugador.marcador === "1" ? "font-bold text-white" : "text-gray-400"}`}>
+      <span className={`w-6 shrink-0 text-center text-base tabular-nums ${jugador.marcador === "1" ? "font-bold text-tinta" : "text-gray-400"}`}>
         {jugador.marcador ?? ""}
       </span>
     </div>

@@ -49,14 +49,14 @@ export const Fila: React.FC<{
               onKeyDown={(e) => e.key === "Escape" && cerrar()}
               maxLength={120}
               aria-label="Editar texto"
-              className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-white outline-none focus:border-emerald-400"
+              className="h-12 min-w-0 flex-1 rounded-xl border border-gray-600 bg-gray-900 px-3 text-base text-tinta outline-none focus:border-emerald-400"
             />
             <input
               type="time"
               value={hora}
               onChange={(e) => setHora(e.target.value)}
               aria-label="Editar hora"
-              className="h-12 rounded-xl border border-gray-600 bg-gray-900 px-2 text-base text-white [color-scheme:dark]"
+              className="h-12 rounded-xl border border-gray-600 bg-gray-900 px-2 text-base text-tinta"
             />
           </div>
           <div className="mt-2 flex gap-2">

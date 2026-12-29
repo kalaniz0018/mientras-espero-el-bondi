@@ -21,7 +21,7 @@ const claveDelDia = (d: Date) =>
 const Punto: React.FC<{ apagado?: boolean }> = ({ apagado }) => (
   <span
     aria-hidden="true"
-    className={`absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white dark:ring-gray-800 ${
+    className={`absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-gray-800 ${
       apagado ? "bg-gray-300 dark:bg-gray-600" : "bg-emerald-500 dark:bg-emerald-400"
     }`}
   />
@@ -36,7 +36,7 @@ const Hecho: React.FC<{ item: Efemeride; hoy: Date }> = ({ item, hoy }) => (
           {formatearAnio(item.year)}
         </span>
         <span className="text-gray-500 dark:text-gray-400">{haceCuanto(item.year, hoy)}</span>
-        <span className="rounded-full bg-gray-100 px-1.5 py-px text-[0.6875rem] text-gray-600 dark:bg-gray-700/60 dark:text-gray-300">
+        <span className="rounded-full bg-gray-100 px-1.5 py-px text-[0.75rem] text-gray-600 dark:bg-gray-700/60 dark:text-gray-300">
           {item.categoria}
         </span>
       </p>

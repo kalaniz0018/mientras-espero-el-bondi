@@ -122,7 +122,7 @@ export const Panel: React.FC<PanelProps> = ({
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-gray-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-gray-200 hover:bg-tinta/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
           >
             ✕
           </button>

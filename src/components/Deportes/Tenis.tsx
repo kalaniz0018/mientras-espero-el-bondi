@@ -10,7 +10,7 @@ function Jugador({ jugador, evento }: { jugador: Participante; evento: Evento })
       <span className="flex w-5 shrink-0 justify-center" title={jugador.pais ?? undefined}>
         <Escudo equipo={jugador} chico />
       </span>
-      <span className={`min-w-0 flex-1 truncate text-sm ${destacado ? "font-semibold text-white" : "text-gray-300"}`} title={jugador.nombre}>
+      <span className={`min-w-0 flex-1 truncate text-sm ${destacado ? "font-semibold text-tinta" : "text-gray-300"}`} title={jugador.nombre}>
         {jugador.nota && <span className="mr-1 text-xs font-normal text-gray-400">({jugador.nota})</span>}
         {jugador.corto}
         {terminado && jugador.ganador && <span className="sr-only"> (ganó)</span>}
@@ -19,10 +19,10 @@ function Jugador({ jugador, evento }: { jugador: Participante; evento: Evento })
         {(jugador.sets ?? []).map((s, i) => (
           <span
             key={i}
-            className={`w-6 text-center text-base leading-none ${s.gano ? "font-bold text-white" : "text-gray-400"}`}
+            className={`w-6 text-center text-base leading-none ${s.gano ? "font-bold text-tinta" : "text-gray-400"}`}
           >
             {s.games}
-            {s.tiebreak != null && <sup className="ml-px text-[10px] font-normal text-gray-400">{s.tiebreak}</sup>}
+            {s.tiebreak != null && <sup className="ml-px text-[0.75rem] font-normal text-gray-400">{s.tiebreak}</sup>}
           </span>
         ))}
       </span>

@@ -45,7 +45,7 @@ const StoryRow: React.FC<{
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={`w-full rounded-lg px-2 py-2 text-left transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${dim ? "text-gray-300" : ""}`}
+        className={`w-full rounded-lg px-2 py-2 text-left transition hover:bg-tinta/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${dim ? "text-gray-300" : ""}`}
       >
         <span className="flex items-start gap-2">
           <span className="min-w-0 flex-1 font-semibold leading-snug break-words">
@@ -231,7 +231,7 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                     type="button"
                     onClick={() => setPanelOpen(true)}
                     aria-haspopup="dialog"
-                    className="mt-2 min-h-[44px] w-full rounded-lg py-2.5 text-sm font-semibold text-emerald-400 hover:bg-white/5"
+                    className="mt-2 min-h-[44px] w-full rounded-lg py-2.5 text-sm font-semibold text-emerald-400 hover:bg-tinta/5"
                   >
                     Ver todas ({all.length})
                   </button>

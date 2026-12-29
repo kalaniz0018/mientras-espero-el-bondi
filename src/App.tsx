@@ -29,7 +29,7 @@ function App() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-gray-900 text-tinta">
       <header className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur border-b border-gray-800">
         <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between">
           <div className="text-lg sm:text-xl font-extrabold tracking-tight">
@@ -51,7 +51,7 @@ function App() {
 
           <button
             onClick={() => window.openSettings?.("config")}
-            className="sm:hidden -mr-2 flex h-11 w-11 items-center justify-center text-2xl hover:text-white text-gray-300"
+            className="sm:hidden -mr-2 flex h-11 w-11 items-center justify-center text-2xl hover:text-tinta text-gray-300"
             aria-label="Abrir menú"
           >
             ☰

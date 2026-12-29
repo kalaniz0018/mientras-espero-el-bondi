@@ -8,7 +8,7 @@ function Equipo({ equipo, terminado }: { equipo: Participante; terminado: boolea
       <Escudo equipo={equipo} />
       <span
         title={equipo.nombre}
-        className={`line-clamp-2 w-full break-words text-sm leading-tight ${perdio ? "text-gray-300" : "font-semibold text-white"}`}
+        className={`line-clamp-2 w-full break-words text-sm leading-tight ${perdio ? "text-gray-300" : "font-semibold text-tinta"}`}
       >
         {equipo.corto}
       </span>

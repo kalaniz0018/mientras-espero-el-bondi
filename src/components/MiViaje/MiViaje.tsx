@@ -27,7 +27,7 @@ const Estado: React.FC<{ estado?: EstadoLinea }> = ({ estado }) => {
   if (!estado || estado.tipo === "normal") return null;
   if (estado.tipo === "llega")
     return (
-      <span className="shrink-0 text-base font-bold tabular-nums text-white">
+      <span className="shrink-0 text-base font-bold tabular-nums text-tinta">
         {estado.minutos <= 1 ? "Llega ya" : `Llega en ${estado.minutos} min`}
       </span>
     );
@@ -67,7 +67,7 @@ export const MiViaje: React.FC<{ className?: string }> = ({ className = "" }) =>
     <button
       type="button"
       onClick={() => setAbierto(true)}
-      className="-mr-2 flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-base font-semibold text-emerald-400 hover:bg-white/5"
+      className="-mr-2 flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-base font-semibold text-emerald-400 hover:bg-tinta/5"
     >
       <IconoLapiz className="h-5 w-5" />
       Editar
@@ -114,7 +114,7 @@ export const MiViaje: React.FC<{ className?: string }> = ({ className = "" }) =>
                   </p>
                 ) : (
                   !problema && (
-                    <p className="flex items-center gap-2 rounded-xl bg-emerald-900/70 px-3 py-2.5 text-base font-bold text-white">
+                    <p className="flex items-center gap-2 rounded-xl bg-emerald-900/70 px-3 py-2.5 text-base font-bold text-tinta">
                       <IconoCheck className="h-6 w-6 shrink-0 text-emerald-400" />
                       Todo normal
                     </p>

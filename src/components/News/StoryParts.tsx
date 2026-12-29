@@ -24,7 +24,7 @@ export const ComoLoCuenta: React.FC<{
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => onOpen?.(h)}
-              className="flex items-start gap-3 px-3 py-3 hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
+              className="flex items-start gap-3 px-3 py-3 hover:bg-tinta/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/50"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-medium text-gray-400">
