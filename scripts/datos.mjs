@@ -1,17 +1,22 @@
 import { spawn } from "node:child_process";
 import { readdir } from "node:fs/promises";
 import { basename } from "node:path";
+import { completar, consultadoHace, guardar, traerPrevio } from "./previo.mjs";
 
 const CARPETA = process.argv.find((a) => a.startsWith("--carpeta="))?.slice(10) ?? "public";
 const EXTRA = process.argv.includes("--estricto") ? ["--estricto"] : [];
+const PREVIO = process.argv.find((a) => a.startsWith("--previo="))?.slice(9);
+// Cada cuánto se vuelve a consultar, como mínimo. Solo ajedrez: Lichess limita los pedidos.
+const ESPERA_MS = { ajedrez: 60 * 60_000 };
 
 const deportes = (await readdir("scripts/deportes"))
   .filter((f) => f.endsWith(".mjs"))
   .sort()
-  .map((f) => ({
-    nombre: "Deportes: " + basename(f, ".mjs"),
-    comando: ["scripts/deportes/" + f, CARPETA + "/" + basename(f, ".mjs") + ".json", ...EXTRA],
-  }));
+  .map((f) => {
+    const id = basename(f, ".mjs");
+    const archivo = CARPETA + "/" + id + ".json";
+    return { id, archivo, nombre: "Deportes: " + id, comando: ["scripts/deportes/" + f, archivo, ...EXTRA] };
+  });
 
 const TODAS = [
   { nombre: "Noticias", comando: ["scripts/fetch-news.mjs", "public/news.json"] },
@@ -31,7 +36,15 @@ const correr = (comando) =>
 const fallaron = [];
 for (const tarea of TAREAS) {
   console.log(`\n=== ${tarea.nombre} ===`);
-  if (!(await correr(tarea.comando))) fallaron.push(tarea.nombre);
+  const previo = PREVIO && tarea.id ? await traerPrevio(`${PREVIO}/${tarea.id}.json`) : null;
+  if (previo && consultadoHace(previo) < (ESPERA_MS[tarea.id] ?? 0)) {
+    await guardar(tarea.archivo, previo);
+    console.log(`Uso los datos publicados (${previo.generado}), todavía no toca consultar.`);
+    continue;
+  }
+  const corrio = await correr(tarea.comando);
+  if (!corrio) fallaron.push(tarea.nombre);
+  if (previo) await completar(tarea.archivo, previo, corrio);
 }
 
 console.log("\n=== Resumen ===");

@@ -24,7 +24,7 @@ const todos = (d: DatosDeporte) => d.eventos;
 const DEPORTES: Deporte[] = [
   { id: "futbol", nombre: "Fútbol", archivo: "futbol.json", Vista: Futbol, eventos: eventosFutbol },
   { id: "f1", nombre: "F1", archivo: "f1.json", Vista: F1, eventos: todos, siempre: true },
-  { id: "tenis", nombre: "Tenis", archivo: "tenis.json", Vista: Tenis, eventos: todos },
+  { id: "tenis", nombre: "Tenis", archivo: "tenis.json", Vista: Tenis, eventos: todos, siempre: true },
   { id: "ajedrez", nombre: "Ajedrez", archivo: "ajedrez.json", Vista: Ajedrez, eventos: todos, siempre: true },
   { id: "basquet", nombre: "Básquet", archivo: "basquet.json", Vista: Basquet, eventos: todos },
 ];
