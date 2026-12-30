@@ -259,7 +259,7 @@ export function groupStories(items) {
         title: items[lead].title,
         firstAt: dates[0] ?? null,
         lastAt: dates[dates.length - 1] ?? null,
-        items: its.map(({ title, url, publishedAt, source, sourceId }) => ({ title, url, publishedAt, source, sourceId })),
+        items: its.map(({ title, url, publishedAt, source, sourceId, resumen }) => ({ title, url, publishedAt, source, sourceId, resumen })),
       };
     })
     .sort((x, y) => (y.lastAt ?? "").localeCompare(x.lastAt ?? ""));

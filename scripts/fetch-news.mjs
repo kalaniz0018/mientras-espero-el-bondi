@@ -70,7 +70,26 @@ const toIso = (s) => {
   return isNaN(d.getTime()) ? null : d.toISOString();
 };
 
-/** Convierte RSS 2.0 / RDF / Atom en una lista simple de { title, url, publishedAt } */
+const RESUMEN_MIN = 40;
+const RESUMEN_MAX = 280;
+
+/** El resumen corto que escribió el medio. Nunca la nota completa: se corta en RESUMEN_MAX. */
+function resumenDe(crudo, title) {
+  const s = clean(clean(text(crudo)))
+    .replace(/\s*(La entrada|El artículo|The post)\s.*\s(apareció primero en|se publicó primero en|appeared first on)\s.*$/i, "")
+    .replace(/\s*\[?(Leer más|Seguir leyendo|Ver más)\]?\s*(\.{3}|…|»)?\s*$/i, "")
+    .replace(/\s*\[(\.{3}|…)\]\s*$/, "…")
+    .trim();
+  if (s.length < RESUMEN_MIN || s.toLowerCase() === title.toLowerCase()) return undefined;
+  if (s.length <= RESUMEN_MAX) return s;
+  const corte = s.slice(0, RESUMEN_MAX);
+  // Mejor terminar en una oración entera; si no hay, en una palabra entera.
+  const punto = corte.lastIndexOf(". ");
+  if (punto >= RESUMEN_MAX / 2) return corte.slice(0, punto + 1);
+  return `${corte.slice(0, corte.lastIndexOf(" ")).replace(/[,;:.]$/, "")}…`;
+}
+
+/** Convierte RSS 2.0 / RDF / Atom en una lista simple de { title, url, publishedAt, resumen } */
 function parseFeed(xml) {
   const doc = parser.parse(xml);
   const rssItems = doc?.rss?.channel?.item ?? doc?.["rdf:RDF"]?.item;
@@ -79,6 +98,7 @@ function parseFeed(xml) {
       title: clean(text(it.title)),
       url: text(it.link) || text(it.guid),
       publishedAt: toIso(it.pubDate ?? it["dc:date"] ?? it.published),
+      resumen: resumenDe(it.description, clean(text(it.title))),
       // Secciones que declara el propio medio (ej. "Economía"). Solo sirven para
       // ubicar la noticia en un tema; no se muestran.
       categories: categoriesOf(it.category ?? it["dc:subject"]),
@@ -93,6 +113,7 @@ function parseFeed(xml) {
         title: clean(text(e.title)),
         url: alt?.["@_href"] ?? text(alt),
         publishedAt: toIso(e.published ?? e.updated),
+        resumen: resumenDe(e.summary, clean(text(e.title))),
         categories: categoriesOf(arr(e.category).map((c) => c?.["@_term"] ?? c)),
       };
     });
@@ -164,7 +185,13 @@ const results = await Promise.all(SOURCES.map(async (s) => ({ src: s, ...(await 
 
 const items = results
   .flatMap(({ src, kind, items }) =>
-    items.map((it) => ({ ...it, source: src.name, sourceId: src.id, kind }))
+    items.map((it) => ({
+      ...it,
+      resumen: src.sinResumen || kind === "stream" ? undefined : it.resumen,
+      source: src.name,
+      sourceId: src.id,
+      kind,
+    }))
   )
   .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
 
@@ -189,7 +216,11 @@ if (okCount < MIN_OK_SOURCES) {
 }
 
 const { stories, watch } = buildResumen(items);
-console.log(`Historias: ${stories.length} (${stories.filter((s) => s.items.length > 1).length} con más de un medio) · para ver: ${watch.length}`);
+console.log(`Historias: ${stories.length} (${stories.filter((s) => s.items.length > 1).length} con más de un medio, ${stories.filter((s) => s.items.some((i) => i.resumen)).length} con resumen) · para ver: ${watch.length}`);
+for (const r of results.filter((r) => r.ok && r.kind === "news")) {
+  const con = r.items.filter((i) => i.resumen).length;
+  console.log(`  resumen ${r.src.name}: ${r.src.sinResumen ? "no se usa" : `${con}/${r.items.length}`}`);
+}
 
 if (REPORT) {
   // Para revisar a ojo que el agrupado no mezcle hechos distintos.

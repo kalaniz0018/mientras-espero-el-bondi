@@ -17,13 +17,14 @@ export type TopicId =
   | "estilo"
   | "otros";
 
-/** Un titular de un medio. En pantalla: nombre del medio + titular + enlace. Nada más. */
+/** Un titular de un medio: nombre del medio, titular, enlace y, si lo manda, su resumen corto. */
 export type Headline = {
   title: string;
   url: string;
   publishedAt: string | null; // ISO
   source: string; // nombre del medio
   sourceId: string;
+  resumen?: string; // escrito por el medio; no todos lo mandan
 };
 
 /** La misma noticia contada por uno o varios medios */

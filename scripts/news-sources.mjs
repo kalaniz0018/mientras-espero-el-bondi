@@ -6,6 +6,7 @@
 // - `feeds`: direcciones RSS/Atom a probar, en orden.
 // - `site`: si ningún feed responde, se busca el RSS anunciado en la portada.
 // - `exclude`: descarta titulares cuya dirección coincida (ej. secciones de otros países).
+// - `sinResumen`: no mostrar el resumen que manda el medio (ver docs/derechos-feeds.md).
 // - `channelId` / `youtube`: para canales de streaming, el id o @usuario del canal
 //   de YouTube (YouTube publica un feed por canal con los últimos videos).
 //
@@ -58,15 +59,6 @@ export const SOURCES = [
     site: "https://www.cronista.com",
   },
   {
-    id: "derechadiario",
-    name: "Derecha Diario",
-    feeds: [
-      "https://derechadiario.com.ar/rss",
-      "https://derechadiario.com.ar/feed",
-    ],
-    site: "https://derechadiario.com.ar",
-  },
-  {
     id: "pagina12",
     name: "Página/12",
     feeds: [
@@ -83,6 +75,7 @@ export const SOURCES = [
   {
     id: "c5n",
     name: "C5N",
+    sinResumen: true,
     feeds: [
       "https://www.c5n.com/rss/pages/home.xml",
       "https://www.c5n.com/rss/pages/ultimas-noticias.xml",
@@ -110,6 +103,7 @@ export const SOURCES = [
   {
     id: "perfil",
     name: "Perfil",
+    sinResumen: true,
     feeds: ["https://www.perfil.com/feed"],
     site: "https://www.perfil.com",
   },

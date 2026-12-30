@@ -8,8 +8,13 @@
 
 - Lee el RSS público de cada medio **una vez cada ~15 minutos**, desde GitHub Actions.
 - Se presenta con nombre propio (`mientras-espero-el-bondi/1.0 (lector RSS; …)`), no como un navegador.
-- Muestra **solo** el nombre del medio, el titular tal cual y el enlace a la nota original.
-- **No** muestra fotos, bajadas, resúmenes ni texto de la nota. No usa IA.
+- Muestra el nombre del medio, el titular tal cual y el enlace a la nota original.
+- En el modo historias suma el **resumen corto que escribió el propio medio** (el `description` de su
+  RSS, hasta 280 caracteres), con el nombre del medio y el enlace. Desde el 29/12/2026.
+- **No** muestra resumen de **Perfil** (su licencia habla de títulos y enlaces) ni de **C5N** (pide
+  autorización escrita): tienen `sinResumen` en `scripts/news-sources.mjs`. Para los demás medios
+  no revisamos si sus términos permiten mostrarlo.
+- **No** muestra fotos ni el texto de la nota. No usa IA.
 - No pone etiquetas políticas ni puntajes a los medios.
 
 ## Medios con sitio propio
@@ -22,7 +27,6 @@
 | TN | **No pudimos abrir el sitio** desde nuestro entorno (mismo grupo que Clarín). | Pendiente revisar a mano. |
 | Ámbito | `robots.txt` solo bloquea `/preview/`. | No revisamos los términos del sitio. |
 | El Cronista | `robots.txt` permite `/`; el feed no está bloqueado. | No revisamos los términos del sitio. |
-| Derecha Diario | `robots.txt` permite `/`. | No revisamos los términos del sitio. |
 | Página/12 | `robots.txt` permite todo. | No revisamos los términos del sitio. |
 | El Destape | `robots.txt` permite `/`, pide `Crawl-delay: 10`. | Cumplimos (1 pedido cada 15 min). |
 | C5N | `robots.txt` no bloquea `/rss/`. Sus términos dicen que no se pueden poner enlaces hacia el sitio ni usar sus contenidos en otros sitios **sin autorización escrita**. | **Duda fuerte**: cláusula muy amplia (es común en medios argentinos). Consultar antes de monetizar o pedir permiso. |
