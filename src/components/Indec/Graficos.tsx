@@ -205,7 +205,9 @@ const GraficoSigno: React.FC<{ g: Signo }> = ({ g }) => {
   const minimo = Math.min(0, ...valores);
   const x = (i: number) => 14 + (i * 272) / (n - 1);
   const y = (v: number) => 24 + ((maximo - v) / (maximo - minimo || 1)) * 112;
-  const v = valores[sel];
+  // El número es más ancho que su barra: también tiene que quedar fuera de las de al lado.
+  const cercanos = valores.slice(Math.max(0, sel - 1), sel + 2);
+  const yNumero = valores[sel] < 0 ? y(Math.min(...cercanos)) + 17 : y(Math.max(...cercanos)) - 7;
   return (
     <>
       <svg viewBox={`0 0 ${ANCHO} 184`} className="w-full" role="img" aria-label={describir(g.titulo, g.puntos, {})}>
@@ -222,8 +224,8 @@ const GraficoSigno: React.FC<{ g: Signo }> = ({ g }) => {
           />
         ))}
         <line x1="0" x2={ANCHO} y1={y(0)} y2={y(0)} strokeWidth="1.5" className="stroke-tinta" />
-        <Numero x={x(sel)} y={v < 0 ? y(v) + 17 : y(v) - 7} borde={24}>
-          {porciento(v)}
+        <Numero x={x(sel)} y={yNumero} borde={27}>
+          {porciento(valores[sel])}
         </Numero>
         <Fechas puntos={g.puntos} x={x} y={167} />
         <Toques n={n} x={x} ancho={24} alto={184} onTocar={setSel} />

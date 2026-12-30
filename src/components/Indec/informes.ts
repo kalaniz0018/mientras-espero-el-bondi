@@ -183,6 +183,15 @@ function temaCanasta(c: Informes["canasta"], clases: Informes["clases"]): Tema {
       {
         ...costo("Para ser clase alta, una familia de 4", "El mínimo, cada mes", clases.alta),
         ...deLaCiudad,
+        grafico: {
+          tipo: "barras",
+          titulo: "Desde cuánto se es de cada clase",
+          enPesos: true,
+          filas: [
+            { nombre: "Clase media", valor: ultimo(clases.media) },
+            { nombre: "Clase alta", valor: ultimo(clases.alta) },
+          ],
+        },
         aclaracion: "Con casa propia, sin contar alquiler. El IDECBA los llama “sectores acomodados”.",
       },
     ],
