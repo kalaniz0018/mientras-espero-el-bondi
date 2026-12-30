@@ -4,36 +4,21 @@
 //
 // --csv y --xls sirven para armarlo con archivos bajados a mano, si el INDEC no responde.
 // Si algo falla, queda el último dato bueno.
-import { readFile } from "node:fs/promises";
 import XLSX from "xlsx";
+import { ESPERA_MS, MESES, leer, opcion, redondear } from "./archivos-indec.mjs";
 import { consultadoHace, guardar } from "./previo.mjs";
 
-const opcion = (nombre) =>
-  process.argv.find((a) => a.startsWith(`--${nombre}=`))?.slice(nombre.length + 3);
 const SALIDA = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "public/inflacion.json";
 const PREVIO = opcion("previo");
 const BASE = "https://www.indec.gob.ar/ftp/cuadros/economia";
 const CSV = opcion("csv") ?? `${BASE}/serie_ipc_divisiones.csv`;
 const XLS = opcion("xls") ?? `${BASE}/sh_ipc_precios_promedio.xls`;
 
-const ESPERA_MS = 60 * 60_000; // el dato sale una vez por mes: alcanza con mirar cada hora
-const TIMEOUT_MS = 60_000;
-const UA = "mientras-espero-el-bondi/1.0 (+https://github.com/kalaniz0018/mientras-espero-el-bondi)";
 const REGIONES = { GBA: "Gran Buenos Aires", Pampeana: "Pampeana", Noreste: "Noreste", Noroeste: "Noroeste", Cuyo: "Cuyo", Patagonia: "Patagonia" };
 const RUBROS = 12;
 const PRODUCTOS = 3; // cuántos se muestran de cada lado
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
-const redondear = (n) => Math.round(n * 10) / 10;
 const cambio = (ahora, antes) => redondear((ahora / antes - 1) * 100);
 const numero = (s) => (/^-?\d+(,\d+)?$/.test(s) ? Number(s.replace(",", ".")) : null);
-
-async function leer(origen) {
-  if (!origen.startsWith("http")) return readFile(origen);
-  const res = await fetch(origen, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`HTTP ${res.status} en ${origen}`);
-  return Buffer.from(await res.arrayBuffer());
-}
 
 /** Índices, rubros y regiones. Falla si el archivo cambió de forma. */
 export function leerIndices(contenido) {

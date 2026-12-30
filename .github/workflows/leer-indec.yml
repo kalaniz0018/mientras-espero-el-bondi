@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: 20
       - run: npm ci --ignore-scripts
-      - run: node scripts/leer-indec.mjs
+      - run: node scripts/informes.mjs /tmp/informes.json; echo; echo JSON $(cat /tmp/informes.json)
