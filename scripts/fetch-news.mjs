@@ -7,7 +7,7 @@
 // resultado junto con la app en GitHub Pages. Gratis y sin cuentas nuevas.
 //
 // Uso:
-//   node scripts/fetch-news.mjs [salida.json] [--report]
+//   node scripts/fetch-news.mjs [salida.json] [--report] [--previo=URL]
 //   (por defecto escribe public/news.json, para probar en local con `npm run dev`)
 
 import { writeFile, mkdir } from "node:fs/promises";
@@ -19,6 +19,7 @@ import { buildResumen } from "./agrupar.mjs";
 const args = process.argv.slice(2);
 const REPORT = args.includes("--report");
 const OUT = args.find((a) => !a.startsWith("--")) ?? "public/news.json";
+const PREVIO = args.find((a) => a.startsWith("--previo="))?.slice("--previo=".length);
 
 // Titulares por medio. Para "Tu resumen de hoy" hacen falta varios por medio
 // (para poder agrupar la misma noticia contada por distintos medios).
@@ -216,6 +217,20 @@ if (okCount < MIN_OK_SOURCES) {
 }
 
 const { stories, watch } = buildResumen(items);
+
+// Si un canal no respondió (YouTube a veces falla), se conservan sus últimos videos publicados.
+if (PREVIO) {
+  try {
+    const previo = JSON.parse(await getText(PREVIO));
+    const caidas = new Set(results.filter((r) => !r.ok).map((r) => r.src.id));
+    const limite = Date.now() - MAX_AGE_DAYS.stream * 86_400_000;
+    const guardados = (previo.watch ?? []).filter((v) => caidas.has(v.sourceId) && Date.parse(v.publishedAt) >= limite);
+    watch.push(...guardados);
+    if (guardados.length) console.log(`Para ver: ${guardados.length} videos de la publicación anterior`);
+  } catch (err) {
+    console.error(`Sin publicación anterior: ${err.message}`);
+  }
+}
 console.log(`Historias: ${stories.length} (${stories.filter((s) => s.items.length > 1).length} con más de un medio, ${stories.filter((s) => s.items.some((i) => i.resumen)).length} con resumen) · para ver: ${watch.length}`);
 for (const r of results.filter((r) => r.ok && r.kind === "news")) {
   const con = r.items.filter((i) => i.resumen).length;
