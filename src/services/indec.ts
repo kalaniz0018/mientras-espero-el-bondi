@@ -18,10 +18,12 @@ export type Precios = {
 /** Del período más viejo al más nuevo. Período: "2026-11", "2026-T3" (trimestre) o "2026-S1" (semestre). */
 export type Serie = [periodo: string, valor: number][];
 
-/** Lo arma scripts/informes.mjs con los archivos del INDEC. */
+/** Lo arma scripts/informes.mjs con los archivos del INDEC y del IDECBA. */
 export type Informes = {
   version: 1;
-  canasta: { periodo: string; total: Serie; comida: Serie; adulto: Serie; de3: number; de5: number };
+  canasta: { periodo: string; total: Serie; comida: Serie; de3: Serie; de5: number };
+  /** Desde cuánto gana una familia de 4 con casa propia, en la Ciudad de Buenos Aires (IDECBA). */
+  clases: { periodo: string; media: Serie; alta: Serie };
   sueldos: { periodo: string; mensual: Serie; total: Serie; privados: Serie; publicos: Serie; negro: Serie };
   trabajo: { periodo: string; desocupacion: Serie; empleo: Serie; informalidad: Serie; porEdad: Valor[]; porRegion: Valor[] };
   pobreza: { periodo: string; pobreza: Serie; indigencia: Serie; porEdad: Valor[]; porRegion: Valor[] };
@@ -31,7 +33,7 @@ export type Informes = {
 
 export type DatosIndec = { precios: Precios; informes: Informes };
 
-export const INDEC_CACHE_KEY = "indec@v2";
+export const INDEC_CACHE_KEY = "indec@v3";
 export const INDEC_TTL_MS = 60 * 60_000;
 
 export async function fetchIndec(signal: AbortSignal): Promise<DatosIndec> {
@@ -42,7 +44,7 @@ export async function fetchIndec(signal: AbortSignal): Promise<DatosIndec> {
   ]);
   if (precios?.version !== 1 || !precios.meses?.length || !precios.rubros?.length)
     throw new Error("inflacion.json con formato inesperado");
-  if (informes?.version !== 1 || !informes.supermercados?.ventas?.length)
+  if (informes?.version !== 1 || !informes.supermercados?.ventas?.length || !informes.clases?.media?.length)
     throw new Error("informes.json con formato inesperado");
   return { precios, informes };
 }

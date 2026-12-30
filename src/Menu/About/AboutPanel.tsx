@@ -6,6 +6,7 @@ const FUENTES = [
   { dato: "Dólar", fuente: "DolarAPI" },
   { dato: "Feriados", fuente: "ArgentinaDatos" },
   { dato: "Precios, sueldos, canasta, trabajo, pobreza y economía", fuente: "INDEC" },
+  { dato: "Clase media y clase alta", fuente: "IDECBA, Ciudad de Buenos Aires" },
   { dato: "Pobreza y cómo vivimos", fuente: "UCA, Observatorio de la Deuda Social Argentina" },
   { dato: "Clima", fuente: "Open-Meteo" },
   { dato: "Efemérides", fuente: "Wikipedia" },
