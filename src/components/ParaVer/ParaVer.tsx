@@ -85,7 +85,8 @@ export const ParaVer: React.FC<{ className?: string }> = ({
 
   return (
     <div className={className}>
-      <Card title="Para ver" icon="📺">
+      <Card title="Para ver" icon="📺"
+        accion={remote.data && <span className="text-xs text-gray-400">Actualizado {cuando(remote.data.generatedAt)}</span>}>
         {remote.failed && (
           <DataNotice
             showingCached={!!remote.data}
