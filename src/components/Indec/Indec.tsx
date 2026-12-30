@@ -18,6 +18,8 @@ export const Indec: React.FC<{ className?: string }> = ({ className = "" }) => {
   const posicion = temas.findIndex((t) => t.id === elegido);
   const tema = temas[posicion];
   const [principal, ...otros] = tema?.datos ?? [];
+  const enCard = otros.slice(0, FILAS_EN_CARD);
+  const fuentes = tema && [...new Set([tema.fuente, ...enCard.map((d) => d.fuente ?? tema.fuente)])];
 
   return (
     <div className={className}>
@@ -59,7 +61,7 @@ export const Indec: React.FC<{ className?: string }> = ({ className = "" }) => {
               {principal.nota}
             </p>
             <ul className="mt-1 divide-y divide-gray-700">
-              {otros.slice(0, FILAS_EN_CARD).map((d) => (
+              {enCard.map((d) => (
                 <li key={d.nombre} className="flex items-center justify-between gap-3 py-2.5 text-base">
                   <span>{d.nombre}</span>
                   <span className={`whitespace-nowrap rounded-lg px-2 py-0.5 font-bold tabular-nums ${TONO[d.tono]}`}>
@@ -79,7 +81,7 @@ export const Indec: React.FC<{ className?: string }> = ({ className = "" }) => {
           </>
         )}
         <p className="mt-3 text-center text-xs text-gray-400">
-          {tema && `${tema.cobertura} · `}Fuente: {tema?.fuente ?? "INDEC"}
+          {tema && `${tema.cobertura} · `}{fuentes && fuentes.length > 1 ? "Fuentes" : "Fuente"}: {fuentes?.join(" · ") ?? "INDEC"}
         </p>
       </Card>
 

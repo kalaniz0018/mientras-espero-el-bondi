@@ -1,4 +1,4 @@
-// Arma los temas del INDEC con los datos que trae scripts/informes.mjs. Todo se calcula: no hay números a mano.
+// Arma los temas del INDEC (y las clases sociales del IDECBA) con los datos que trae scripts/informes.mjs. Todo se calcula: no hay números a mano.
 import {
   mesYAnio,
   nombreMes,
@@ -130,8 +130,8 @@ function temaSueldos(s: Informes["sueldos"], { indices }: Precios): Tema {
 
 // --- Canasta -------------------------------------------------------------
 
-function temaCanasta(c: Informes["canasta"]): Tema {
-  const costo = (nombre: string, serie: Serie): Dato => {
+function temaCanasta(c: Informes["canasta"], clases: Informes["clases"]): Tema {
+  const costo = (nombre: string, titulo: string, serie: Serie): Dato => {
     const cambio = redondear((ultimo(serie) / serie[serie.length - 2][1] - 1) * 100);
     return {
       nombre,
@@ -141,8 +141,14 @@ function temaCanasta(c: Informes["canasta"]): Tema {
         : cambio > 0
           ? { tono: "peor", nota: `▲ Subió ${porciento(cambio)} en el mes` }
           : { tono: "mejor", nota: `▼ Bajó ${porciento(-cambio)} en el mes` }),
-      grafico: curva("Cuánto hacía falta cada mes", serie, true),
+      grafico: curva(titulo, serie, true),
     };
+  };
+  const cadaMes = "Cuánto hacía falta cada mes";
+  const deLaCiudad = {
+    fuente: "IDECBA, Ciudad de Buenos Aires",
+    periodo: nombrePeriodo(clases.periodo),
+    cobertura: "Ciudad de Buenos Aires",
   };
   return {
     id: "canasta",
@@ -151,21 +157,33 @@ function temaCanasta(c: Informes["canasta"]): Tema {
     cobertura: "Gran Buenos Aires",
     fuente: INDEC,
     datos: [
-      costo("Para no ser pobre, una familia de 4", c.total),
-      costo("Solo la comida, una familia de 4", c.comida),
       {
-        ...costo("Para no ser pobre, un adulto", c.adulto),
+        ...costo("Lo mínimo para no ser pobre, una familia de 4", cadaMes, c.total),
+        aclaracion: "Es el piso que calcula el INDEC, no lo que hace falta para vivir bien.",
+      },
+      costo("Solo la comida, una familia de 4", cadaMes, c.comida),
+      {
+        ...costo("Lo mínimo para no ser pobre, una familia de 3", cadaMes, c.de3),
         grafico: {
           tipo: "barras",
           titulo: "Según cuántos son en casa",
           enPesos: true,
           filas: [
-            { nombre: "Un adulto", valor: ultimo(c.adulto) },
-            { nombre: "Familia de 3", valor: c.de3 },
+            { nombre: "Familia de 3", valor: ultimo(c.de3) },
             { nombre: "Familia de 4", valor: ultimo(c.total) },
             { nombre: "Familia de 5", valor: c.de5 },
           ],
         },
+      },
+      {
+        ...costo("Para ser clase media, una familia de 4", "El mínimo, cada mes", clases.media),
+        ...deLaCiudad,
+        aclaracion: `Con casa propia, sin contar alquiler. Llega hasta ${pesos(ultimo(clases.alta))}.`,
+      },
+      {
+        ...costo("Para ser clase alta, una familia de 4", "El mínimo, cada mes", clases.alta),
+        ...deLaCiudad,
+        aclaracion: "Con casa propia, sin contar alquiler. El IDECBA los llama “sectores acomodados”.",
       },
     ],
   };
@@ -262,7 +280,7 @@ function temaEconomia(a: Informes["actividad"], s: Informes["supermercados"]): T
 
 export const temasDeInformes = ({ precios, informes }: DatosIndec) => ({
   sueldos: temaSueldos(informes.sueldos, precios),
-  canasta: temaCanasta(informes.canasta),
+  canasta: temaCanasta(informes.canasta, informes.clases),
   trabajo: temaTrabajo(informes.trabajo),
   pobreza: temaPobreza(informes.pobreza),
   economia: temaEconomia(informes.actividad, informes.supermercados),

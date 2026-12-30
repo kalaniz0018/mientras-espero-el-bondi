@@ -22,6 +22,7 @@ export const PantallaDato: React.FC<{ dato: Dato; pie: string }> = ({ dato, pie 
     </p>
     {dato.cien && <DeCadaCien {...dato.cien} tono={dato.tono} />}
     {dato.grafico && <VerGrafico grafico={dato.grafico} tono={dato.tono} />}
+    {dato.aclaracion && <p className="mt-2 text-pretty text-base font-semibold leading-snug">{dato.aclaracion}</p>}
     <p className="mt-2 text-sm text-gray-300">{pie}</p>
   </>
 );

@@ -33,6 +33,8 @@ export type Dato = {
   /** Personitas: "Unas N de cada 100 …" */
   cien?: { cuantos: number; texto: string };
   grafico?: Grafico;
+  /** Para entender bien el dato; va abajo del gráfico */
+  aclaracion?: string;
   /** Si no son los del tema */
   fuente?: string;
   periodo?: string;
