@@ -24,12 +24,27 @@ const PREVIO = args.find((a) => a.startsWith("--previo="))?.slice("--previo=".le
 // Titulares por medio. Para "Tu resumen de hoy" hacen falta varios por medio
 // (para poder agrupar la misma noticia contada por distintos medios).
 const PER_SOURCE = { news: 25, stream: 6 };
-const MAX_AGE_DAYS = { news: 2, stream: 10 }; // descartar lo muy viejo
+// Descartar lo muy viejo. Los canales de streaming no vencen: si no hay nada nuevo, queda lo último.
+const MAX_AGE_DAYS = { news: 2, stream: Infinity };
+const DIAS_VIDEOS_DE_MEDIOS = 10;
+const REINTENTOS_YOUTUBE = 3; // YouTube devuelve errores sueltos que se van al volver a pedir
 const MIN_OK_SOURCES = 3; // si responden menos, algo anda mal: no publicar
 const TIMEOUT_MS = 15_000;
 // Nos presentamos con nombre propio (no como un navegador): somos un lector de RSS
 // que lee cada feed una vez cada ~15 minutos. Ver docs/derechos-feeds.md.
 const UA = "mientras-espero-el-bondi/1.0 (lector RSS; +https://github.com/kalaniz0018/mientras-espero-el-bondi)";
+
+async function getText(url) {
+  const intentos = url.includes("youtube.com/") ? REINTENTOS_YOUTUBE : 1;
+  for (let i = 1; ; i++) {
+    try {
+      return await pedirTexto(url);
+    } catch (err) {
+      if (i >= intentos) throw err;
+      await new Promise((listo) => setTimeout(listo, i * 2000));
+    }
+  }
+}
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -38,7 +53,7 @@ const parser = new XMLParser({
   trimValues: true,
 });
 
-async function getText(url) {
+async function pedirTexto(url) {
   const res = await fetch(url, {
     headers: { "User-Agent": UA, "Accept-Language": "es-AR,es;q=0.9", Accept: "*/*" },
     redirect: "follow",
@@ -223,8 +238,11 @@ if (PREVIO) {
   try {
     const previo = JSON.parse(await getText(PREVIO));
     const caidas = new Set(results.filter((r) => !r.ok).map((r) => r.src.id));
-    const limite = Date.now() - MAX_AGE_DAYS.stream * 86_400_000;
-    const guardados = (previo.watch ?? []).filter((v) => caidas.has(v.sourceId) && Date.parse(v.publishedAt) >= limite);
+    const canales = new Set(results.filter((r) => r.kind === "stream").map((r) => r.src.id));
+    const limite = Date.now() - DIAS_VIDEOS_DE_MEDIOS * 86_400_000;
+    const guardados = (previo.watch ?? []).filter(
+      (v) => caidas.has(v.sourceId) && (canales.has(v.sourceId) || Date.parse(v.publishedAt) >= limite)
+    );
     watch.push(...guardados);
     if (guardados.length) console.log(`Para ver: ${guardados.length} videos de la publicación anterior`);
   } catch (err) {

@@ -37,8 +37,14 @@ function mezclarPorCanal(items: Headline[]): Headline[] {
 }
 
 // "Ver todos": una pestaña por canal, ordenadas según quién publicó último.
-function PorCanal({ videos }: { videos: Headline[] }) {
-  const canales = [...new Map(videos.map((h) => [h.sourceId, h.source]))];
+// Los canales habilitados aparecen siempre, aunque todavía no se hayan podido leer sus videos.
+function PorCanal({ videos, habilitados }: { videos: Headline[]; habilitados: { id: string; name: string }[] }) {
+  const canales = [
+    ...new Map([
+      ...videos.map((h) => [h.sourceId, h.source] as const),
+      ...habilitados.map((s) => [s.id, s.name] as const),
+    ]),
+  ];
   const [elegido, elegir] = useState(canales[0]?.[0]);
   const actual = canales.some(([id]) => id === elegido) ? elegido : canales[0]?.[0];
   const delCanal = videos
@@ -62,6 +68,9 @@ function PorCanal({ videos }: { videos: Headline[] }) {
           ))}
         </ChipScroller>
       </div>
+    {delCanal.length === 0 && (
+      <p className="px-1 py-4 text-sm text-gray-400">Todavía no pudimos traer los videos de este canal.</p>
+    )}
     <ul className="divide-y divide-gray-700/40">
       {delCanal.map((h) => (
         <li key={h.url} className="flex items-center gap-3 px-1 py-3">
@@ -111,7 +120,9 @@ export const ParaVer: React.FC<{ className?: string }> = ({
     [remote.data, hidden],
   );
   const visibles = videos.slice(0, EN_CARD);
-  const hayMas = videos.length > EN_CARD;
+  const habilitados = (remote.data?.sources ?? []).filter((s) => s.kind === "stream" && !hidden.includes(s.id));
+  // También hay que poder entrar a los canales que todavía no tienen videos.
+  const hayMas = videos.length > EN_CARD || habilitados.some((s) => !videos.some((v) => v.sourceId === s.id));
   const fila = useRef<HTMLDivElement>(null);
   const [actual, setActual] = useState(0);
   const [alFinal, setAlFinal] = useState(false);
@@ -251,7 +262,7 @@ export const ParaVer: React.FC<{ className?: string }> = ({
           subtitulo={`${videos.length} videos de los canales de streaming`}
           onCerrar={() => setPanelOpen(false)}
         >
-          <PorCanal videos={videos} />
+          <PorCanal videos={videos} habilitados={habilitados} />
         </Panel>
       )}
     </div>
