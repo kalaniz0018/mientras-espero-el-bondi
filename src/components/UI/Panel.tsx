@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useAtras } from "../../hooks/useAtras";
 
 type PanelProps = {
   titulo: string;
@@ -19,6 +20,7 @@ export const Panel: React.FC<PanelProps> = ({
   onCerrar,
   children,
 }) => {
+  useAtras(onCerrar);
   const hoja = useRef<HTMLDivElement>(null);
   const cuerpo = useRef<HTMLDivElement>(null);
   const cerrarBtn = useRef<HTMLButtonElement>(null);

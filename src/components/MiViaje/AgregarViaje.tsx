@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useAtras } from "../../hooks/useAtras";
 import {
   COLECTIVOS_FRECUENTES,
   MAX_FAVORITOS,
@@ -96,6 +97,7 @@ export const AgregarViaje: React.FC<{
   onCerrar: () => void;
   onGuardar: (lista: Favorito[]) => void;
 }> = ({ favoritos, onCerrar, onGuardar }) => {
+  useAtras(onCerrar);
   const [elegidos, setElegidos] = useState<Favorito[]>(favoritos);
   const [pestania, setPestania] = useState<Pestania>(favoritos[0]?.tipo ?? "subte");
   const [paso, setPaso] = useState(1);

@@ -22,6 +22,7 @@ import {
   type Ranked,
 } from "../../services/resumen";
 import { ComoLoCuenta } from "./StoryParts";
+import { Historias } from "./Historias";
 
 const EN_CARD = 5;
 
@@ -84,6 +85,7 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
   const temas = useTemas();
   const [openId, setOpenId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [historiasOpen, setHistoriasOpen] = useState(false);
 
   const raw = remote.data;
   const tema = temas.actual;
@@ -159,6 +161,41 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
     temas.elegir(t);
   };
 
+  // Modo historias: las ya vistas quedan atrás y se sigue por la primera sin ver.
+  const pendientes = all.filter((r) => r.status !== "vista");
+  const vistas = all.filter((r) => r.status === "vista");
+  const soloNuevas =
+    !!tema && visitas.terminados.includes(tema) && vistas.length > 0 && pendientes.length > 0;
+  const empezarDeCero = pendientes.length === 0 || soloNuevas;
+  const recorrido = pendientes.length === 0 ? all : soloNuevas ? pendientes : [...vistas, ...pendientes];
+  const nombre = tema ? TOPIC_LABEL[tema] : "";
+  const textoBoton =
+    pendientes.length === 0
+      ? `Volver a ver · ${plural(all.length, "historia", "historias")} de ${nombre}`
+      : soloNuevas
+        ? `Empezar · ${plural(pendientes.length, "historia nueva", "historias nuevas")} de ${nombre}`
+        : vistas.length > 0
+          ? `Seguir · ${pendientes.length === 1 ? "queda 1" : `quedan ${pendientes.length}`} de ${nombre}`
+          : `Empezar · ${plural(all.length, "historia", "historias")} de ${nombre}`;
+
+  // Al terminar un tema se ofrece el próximo que tenga algo sin ver.
+  const proximoTema = () => {
+    if (!historiasOpen || !tema) return null;
+    const desde = temas.visibles.indexOf(tema) + 1;
+    const otros = [...temas.visibles.slice(desde), ...temas.visibles.slice(0, desde - 1)];
+    for (const t of otros) {
+      const n = rankStories(stories, [t], visitas.statusOf, Date.now()).filter(
+        (r) => r.status !== "vista",
+      ).length;
+      if (n > 0)
+        return {
+          texto: `Seguir con ${TOPIC_LABEL[t]} · ${plural(n, "historia", "historias")}`,
+          ir: () => elegirTema(t),
+        };
+    }
+    return null;
+  };
+
   // Con todos los medios desactivados, la tarjeta no se muestra.
   const todos = raw?.sources.filter((s) => s.kind === "news") ?? [];
   if (todos.length > 0 && todos.every((s) => fuentes.hidden.includes(s.id))) return null;
@@ -216,6 +253,17 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
                   })}
                 </ChipScroller>
 
+                {all.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setHistoriasOpen(true)}
+                    aria-haspopup="dialog"
+                    className="mt-3 min-h-[48px] w-full rounded-xl bg-emerald-400 px-3 py-2 font-semibold leading-snug text-gray-900 hover:bg-emerald-300"
+                  >
+                    {textoBoton}
+                  </button>
+                )}
+
                 {/* Lista del tema */}
                 {list.length === 0 ? (
                   <p className="px-2 py-6 text-sm text-gray-400">
@@ -251,6 +299,19 @@ export const News: React.FC<{ className?: string }> = ({ className = "" }) => {
         >
           <ul className="divide-y divide-gray-700/40">{all.map(fila)}</ul>
         </Panel>
+      )}
+
+      {historiasOpen && tema && recorrido.length > 0 && (
+        <Historias
+          key={tema}
+          tema={nombre}
+          historias={recorrido.map((r) => r.story)}
+          inicio={empezarDeCero ? 0 : vistas.length}
+          siguiente={proximoTema()}
+          onVista={visitas.markSeen}
+          onTerminar={() => visitas.terminar(tema)}
+          onCerrar={() => setHistoriasOpen(false)}
+        />
       )}
 
     </div>

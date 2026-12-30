@@ -3,10 +3,10 @@
 // tienen novedades. Todo queda en este navegador (localStorage), sin cuentas.
 //
 // Importante: abrir la app NO marca nada como visto. Una historia queda vista
-// solo cuando la pasaste en el modo resumen, la abriste en la vista rápida
+// solo cuando la viste en el modo historias, la abriste en la vista rápida
 // o tocaste el enlace a un medio.
 import { useCallback, useState } from "react";
-import type { Story } from "../services/noticias";
+import type { Story, TopicId } from "../services/noticias";
 
 export type StoryStatus = "nueva" | "vista" | "actualizada";
 
@@ -15,6 +15,8 @@ type Stored = {
   /** dirección de cada nota vista → cuándo la viste (ms) */
   seen: Record<string, number>;
   lastVisit: number | null;
+  /** temas que recorriste hasta el final: lo que llegue después es nuevo */
+  terminados?: TopicId[];
 };
 
 const KEY = "meeb:noticias:visto";
@@ -76,6 +78,14 @@ export function useVisitas() {
     setSeen({ ...s.seen });
   }, []);
 
+  const [terminados, setTerminados] = useState<TopicId[]>(() => read().terminados ?? []);
+  const terminar = useCallback((tema: TopicId) => {
+    const s = read();
+    const nuevos = [...new Set([...(s.terminados ?? []), tema])];
+    write({ ...s, terminados: nuevos });
+    setTerminados(nuevos);
+  }, []);
+
   const statusOf = useCallback((story: Story) => statusFrom(seen, story), [seen]);
 
   return {
@@ -85,5 +95,7 @@ export function useVisitas() {
     hasHistory: Object.keys(seen).length > 0,
     statusOf,
     markSeen,
+    terminados,
+    terminar,
   };
 }

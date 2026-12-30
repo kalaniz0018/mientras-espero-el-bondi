@@ -4,6 +4,7 @@ import { AboutPanel } from "./About/AboutPanel";
 import { ContactoPanel } from "./Contacto/ContactoPanel";
 import { SECCIONES, type Panel } from "./secciones";
 import { type WidgetId } from "../widgets/registry";
+import { useAtras } from "../hooks/useAtras";
 
 type Props = {
   visibleById: Record<WidgetId, boolean>;
@@ -29,6 +30,7 @@ export const Launcher: React.FC<Props> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<Panel>("config");
   const [isMobile, setIsMobile] = useState(false);
+  useAtras(() => setIsOpen(false), isOpen);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 640px)");
