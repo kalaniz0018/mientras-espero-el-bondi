@@ -108,7 +108,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
           Descuentos
         </button>
         <button type="button" role="tab" aria-selected={pestana === "ofertas"} onClick={() => elegirPestana("ofertas")}>
-          2x1
+          Ofertas
         </button>
       </div>
 
@@ -156,7 +156,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
               {ofertas.slice(0, MAX_FILAS).map(g => <FilaGrupo key={g.id} grupo={g} leida={leida} />)}
             </ul>
           ) : (
-            <p className="py-6 text-center text-sm text-gray-300" role="status">Por ahora no hay ofertas 2x1.</p>
+            <p className="py-6 text-center text-sm text-gray-300" role="status">Por ahora no hay ofertas.</p>
           )}
           {hayMasOfertas && (
             <button type="button" className="descuentos-todas" aria-haspopup="dialog" onClick={() => verTodas(true)}>
@@ -164,7 +164,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
             </button>
           )}
           {todas && (
-            <Panel titulo="Ofertas 2x1" subtitulo={resultados(totalOfertas)} onCerrar={() => verTodas(false)}>
+            <Panel titulo="Ofertas" subtitulo={resultados(totalOfertas)} onCerrar={() => verTodas(false)}>
               <div className="descuentos">
               {ofertas.map(g => (
                 <section key={g.id} className="mb-4">
