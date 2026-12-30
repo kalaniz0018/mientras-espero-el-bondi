@@ -1,7 +1,9 @@
 // Pantallas del "Ver más" de Datos del INDEC.
 import React, { useState } from "react";
 import { mesYAnio, nombreRubro, pesos, porciento, type Precios, type Valor } from "../../services/indec";
-import { TONO, tonoContra, type Dato, type Tono } from "./temas";
+import { DeCadaCien, VerGrafico } from "./Graficos";
+import { tonoContra } from "./temas";
+import { TONO, type Dato, type Tono } from "./tipos";
 
 const Titulo: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h2 className="mb-3 text-pretty text-2xl font-bold leading-snug">{children}</h2>
@@ -9,16 +11,18 @@ const Titulo: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 
 export const PantallaDato: React.FC<{ dato: Dato; pie: string }> = ({ dato, pie }) => (
   <>
-    <h2 className="text-pretty text-2xl font-bold leading-snug">{dato.nombre}</h2>
+    <h2 className="text-pretty text-xl font-bold leading-snug">{dato.nombre}</h2>
     <p
-      className={`mt-1 whitespace-nowrap font-extrabold leading-tight tabular-nums ${dato.valor.length > 7 ? "text-[min(3rem,13vw)]" : "text-[min(5.5rem,23vw)]"}`}
+      className={`mt-1 whitespace-nowrap font-extrabold leading-tight tabular-nums ${dato.valor.length > 7 ? "text-[min(2.75rem,12vw)]" : "text-[min(3.5rem,16vw)]"}`}
     >
       {dato.valor}
     </p>
-    <p className={`mt-3 text-pretty rounded-2xl px-4 py-4 text-xl font-semibold leading-snug ${TONO[dato.tono]}`}>
+    <p className={`mt-1 text-pretty rounded-xl px-3.5 py-2 text-base font-semibold leading-snug ${TONO[dato.tono]}`}>
       {dato.nota}
     </p>
-    <p className="mt-4 text-base text-gray-300">{pie}</p>
+    {dato.cien && <DeCadaCien {...dato.cien} tono={dato.tono} />}
+    {dato.grafico && <VerGrafico grafico={dato.grafico} tono={dato.tono} />}
+    <p className="mt-2 text-sm text-gray-300">{pie}</p>
   </>
 );
 
@@ -87,12 +91,17 @@ const Lista: React.FC<{ titulo: string; tono: Tono; filas: Valor[] }> = ({ titul
     </div>
   );
 
-export const Productos: React.FC<{ productos: NonNullable<Precios["productos"]> }> = ({ productos }) => (
+export const SubenYBajan: React.FC<{
+  titulo: string;
+  suben: { titulo: string; tono: Tono; filas: Valor[] };
+  bajan: { titulo: string; tono: Tono; filas: Valor[] };
+  pie: string;
+}> = ({ titulo, suben, bajan, pie }) => (
   <>
-    <Titulo>Los productos que más cambiaron</Titulo>
-    <Lista titulo="▲ Más caros" tono="peor" filas={productos.suben} />
-    <Lista titulo="▼ Más baratos" tono="mejor" filas={productos.bajan} />
-    <p className="mt-3 text-sm text-gray-300">Precios promedio en Gran Buenos Aires</p>
+    <Titulo>{titulo}</Titulo>
+    <Lista {...suben} />
+    <Lista {...bajan} />
+    <p className="mt-2 text-sm text-gray-300">{pie}</p>
   </>
 );
 

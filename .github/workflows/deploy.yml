@@ -34,6 +34,8 @@ jobs:
       - run: node scripts/datos.mjs deportes --carpeta=dist --previo=https://kalaniz0018.github.io/mientras-espero-el-bondi || true
       # Precios del INDEC: si no responde, queda el último dato bueno
       - run: node scripts/inflacion.mjs dist/inflacion.json --previo=https://kalaniz0018.github.io/mientras-espero-el-bondi/inflacion.json || true
+      # Canasta, sueldos, trabajo, pobreza y economía: lo mismo, tema por tema
+      - run: node scripts/informes.mjs dist/informes.json --previo=https://kalaniz0018.github.io/mientras-espero-el-bondi/informes.json || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist

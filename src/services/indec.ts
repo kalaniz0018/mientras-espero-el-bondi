@@ -15,14 +15,36 @@ export type Precios = {
   indices: [mes: string, indice: number][];
 };
 
-export const PRECIOS_CACHE_KEY = "indec-precios@v1";
-export const PRECIOS_TTL_MS = 60 * 60_000;
+/** Del período más viejo al más nuevo. Período: "2026-11", "2026-T3" (trimestre) o "2026-S1" (semestre). */
+export type Serie = [periodo: string, valor: number][];
 
-export async function fetchPrecios(signal: AbortSignal): Promise<Precios> {
-  const datos = await getJson<Precios>(`${import.meta.env.BASE_URL}inflacion.json`, signal);
-  if (datos?.version !== 1 || !datos.meses?.length || !datos.rubros?.length)
+/** Lo arma scripts/informes.mjs con los archivos del INDEC. */
+export type Informes = {
+  version: 1;
+  canasta: { periodo: string; total: Serie; comida: Serie; adulto: Serie; de3: number; de5: number };
+  sueldos: { periodo: string; mensual: Serie; total: Serie; privados: Serie; publicos: Serie; negro: Serie };
+  trabajo: { periodo: string; desocupacion: Serie; empleo: Serie; informalidad: Serie; porEdad: Valor[]; porRegion: Valor[] };
+  pobreza: { periodo: string; pobreza: Serie; indigencia: Serie; porEdad: Valor[]; porRegion: Valor[] };
+  actividad: { periodo: string; actividad: Serie; suben: Valor[]; bajan: Valor[] };
+  supermercados: { periodo: string; ventas: Serie };
+};
+
+export type DatosIndec = { precios: Precios; informes: Informes };
+
+export const INDEC_CACHE_KEY = "indec@v2";
+export const INDEC_TTL_MS = 60 * 60_000;
+
+export async function fetchIndec(signal: AbortSignal): Promise<DatosIndec> {
+  const base = import.meta.env.BASE_URL;
+  const [precios, informes] = await Promise.all([
+    getJson<Precios>(`${base}inflacion.json`, signal),
+    getJson<Informes>(`${base}informes.json`, signal),
+  ]);
+  if (precios?.version !== 1 || !precios.meses?.length || !precios.rubros?.length)
     throw new Error("inflacion.json con formato inesperado");
-  return datos;
+  if (informes?.version !== 1 || !informes.supermercados?.ventas?.length)
+    throw new Error("informes.json con formato inesperado");
+  return { precios, informes };
 }
 
 const MESES = [
