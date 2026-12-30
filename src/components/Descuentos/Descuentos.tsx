@@ -90,6 +90,36 @@ function ItemSuelto({ item }: { item: ItemOferta }) {
   );
 }
 
+// "Ver todas" de ofertas: una solapa por empresa.
+function OfertasPorEmpresa({ ofertas, leida }: { ofertas: GrupoOfertas[]; leida: string }) {
+  const empresas = [...new Set(ofertas.map(g => g.comercio))];
+  const [elegida, elegir] = useState(empresas[0]);
+  const actual = empresas.includes(elegida) ? elegida : empresas[0];
+
+  return (
+    <div className="descuentos">
+      <div className="sticky -top-1 z-10 bg-gray-800 py-2">
+        <ChipScroller label="Empresas" className="">
+          {empresas.map(nombre => (
+            <button key={nombre} type="button" aria-pressed={actual === nombre} onClick={() => elegir(nombre)}
+              className="min-h-[44px] shrink-0 snap-start whitespace-nowrap rounded-full border border-gray-600 px-4 text-sm text-gray-300 transition aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/10 aria-pressed:text-emerald-200">
+              {nombre}
+            </button>
+          ))}
+        </ChipScroller>
+      </div>
+      {ofertas.filter(g => g.comercio === actual).map(g => (
+        <section key={g.id} className="mb-4">
+          <ul className="descuentos-lista">
+            {g.items.map(i => <ItemSuelto key={i.oferta + i.producto} item={i} />)}
+          </ul>
+          <p className="text-xs text-gray-400">Fuente: {g.fuente} · {leida}</p>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
   const [pestana, elegirPestana] = useState<"descuentos" | "ofertas">("descuentos");
   const [categoria, elegir] = useState(categorias[0]);
@@ -165,17 +195,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
           )}
           {todas && (
             <Panel titulo="Ofertas" subtitulo={resultados(totalOfertas)} onCerrar={() => verTodas(false)}>
-              <div className="descuentos">
-              {ofertas.map(g => (
-                <section key={g.id} className="mb-4">
-                  <h4 className="flex items-center gap-2 font-semibold"><Inicial nombre={g.comercio} />{g.comercio}</h4>
-                  <ul className="descuentos-lista">
-                    {g.items.map(i => <ItemSuelto key={i.oferta + i.producto} item={i} />)}
-                  </ul>
-                  <p className="text-xs text-gray-400">Fuente: {g.fuente} · {leida}</p>
-                </section>
-              ))}
-              </div>
+              <OfertasPorEmpresa ofertas={ofertas} leida={leida} />
             </Panel>
           )}
         </div>
