@@ -4,7 +4,7 @@ import { News } from "../components/News/News";
 import { ParaVer } from "../components/ParaVer/ParaVer";
 import { NextFeriado } from "../components/NextFeriado/NextFeriado";
 import { Dolar } from "../components/Dolar/Dolar";
-import { Inflacion } from "../components/Inflacion/Inflacion";
+import { Indec } from "../components/Indec/Indec";
 import { Descuentos } from "../components/Descuentos/Descuentos";
 import { Efemerides } from "../components/Efemerides/Efemerides";
 import { Deportes } from "../components/Deportes/Deportes";
@@ -37,7 +37,7 @@ export type WidgetDef = {
 export const WIDGETS: WidgetDef[] = [
   /*  { id: "miviaje", label: "Mi viaje", component: MiViaje }, */
   { id: "dolar", label: "Cotización del Dólar", component: Dolar },
-  { id: "inflacion", label: "Inflación", component: Inflacion },
+  { id: "inflacion", label: "Datos del INDEC", component: Indec },
   { id: "feriado", label: "Próximo Feriado", component: NextFeriado },
   /*  { id: "horoscopo", label: "Horóscopo", component: Horoscopo }, */
   { id: "clima", label: "Clima", component: Weather },

@@ -11,6 +11,7 @@
     "noticias": "node scripts/fetch-news.mjs public/news.json --report",
     "descuentos": "node scripts/fetch-promos.mjs public/promos.json",
     "deportes": "node scripts/datos.mjs deportes",
+    "inflacion": "node scripts/inflacion.mjs",
     "datos": "node scripts/datos.mjs"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "tailwindcss": "^3.4.1",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.35.1",
-    "vite": "^4.4.9"
+    "vite": "^4.4.9",
+    "xlsx": "^0.18.5"
   }
 }

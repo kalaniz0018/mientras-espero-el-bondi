@@ -90,6 +90,7 @@
 .descuentos-parcial .descuentos-inicial,
 .descuentos-parcial .descuentos-porcentaje,
 .descuentos-parcial > div > p:first-child { opacity: .7; }
+:root[data-tema="claro"] .descuentos-parcial :is(.descuentos-inicial, .descuentos-porcentaje, p) { opacity: 1; }
 .descuentos-parcial .descuentos-logo {
   overflow: hidden;
   background: white;

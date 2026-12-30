@@ -39,37 +39,46 @@
 
 :root[data-tema="claro"] {
   color-scheme: light;
-  --c-tinta: 17 24 39;
-  --c-gray-100: 17 24 39;
-  --c-gray-200: 31 41 55;
-  --c-gray-300: 55 65 81;
-  --c-gray-400: 75 85 99;
-  --c-gray-500: 91 100 114;
+  --c-tinta: 0 0 0;
+  --c-gray-100: 0 0 0;
+  --c-gray-200: 0 0 0;
+  --c-gray-300: 0 0 0;
+  --c-gray-400: 0 0 0;
+  --c-gray-500: 0 0 0;
   --c-gray-600: 139 147 161;
   --c-gray-700: 217 221 227;
   --c-gray-800: 255 255 255;
   --c-gray-900: 243 244 246;
   --c-gray-950: 229 231 235;
-  --c-emerald-100: 6 78 59;
-  --c-emerald-200: 6 78 59;
-  --c-emerald-300: 6 95 70;
-  --c-emerald-400: 6 95 70;
-  --c-emerald-500: 4 120 87;
-  --c-emerald-600: 4 120 87;
-  --c-emerald-700: 4 120 87;
-  --c-emerald-800: 6 95 70;
+  --c-emerald-100: 0 0 0;
+  --c-emerald-200: 0 0 0;
+  --c-emerald-300: 0 112 47;
+  --c-emerald-400: 0 112 47;
+  --c-emerald-500: 0 128 55;
+  --c-emerald-600: 0 128 55;
+  --c-emerald-700: 0 128 55;
+  --c-emerald-800: 0 112 47;
   --c-emerald-900: 209 250 229;
-  --c-red-200: 153 27 27;
-  --c-red-300: 153 27 27;
-  --c-red-400: 153 27 27;
-  --c-amber-200: 146 64 14;
-  --c-amber-300: 146 64 14;
-  --c-amber-400: 180 83 9;
-  --c-sky-300: 7 89 133;
-  --c-sky-400: 3 105 161;
-  --c-blue-400: 29 78 216;
-  --c-green-400: 22 101 52;
-  --c-slate-300: 51 65 85;
+  --c-red-200: 196 0 0;
+  --c-red-300: 196 0 0;
+  --c-red-400: 196 0 0;
+  --c-amber-200: 154 63 0;
+  --c-amber-300: 154 63 0;
+  --c-amber-400: 154 63 0;
+  --c-sky-300: 0 80 200;
+  --c-sky-400: 0 80 200;
+  --c-blue-400: 0 56 208;
+  --c-green-400: 0 112 47;
+  --c-slate-300: 0 0 0;
+}
+
+/* Tema claro: la letra va siempre en negro, también arriba de los botones verdes. */
+:root[data-tema="claro"] :is(.bg-emerald-400.text-gray-900, .bg-emerald-700.text-white, .bg-emerald-800.text-white) {
+  background-color: #22c55e;
+  color: #000;
+}
+:root[data-tema="claro"] :is(.bg-emerald-400.text-gray-900, .bg-emerald-700.text-white):hover {
+  background-color: #16a34a;
 }
 
 @keyframes subir {

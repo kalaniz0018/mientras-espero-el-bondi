@@ -4,7 +4,8 @@ const POR_QUE_EXISTE = "Acá va por qué existe la app. Escribilo vos.";
 
 const FUENTES = [
   { dato: "Dólar", fuente: "DolarAPI" },
-  { dato: "Feriados e inflación", fuente: "ArgentinaDatos" },
+  { dato: "Feriados", fuente: "ArgentinaDatos" },
+  { dato: "Precios, sueldos, canasta, trabajo, pobreza y economía", fuente: "INDEC" },
   { dato: "Clima", fuente: "Open-Meteo" },
   { dato: "Efemérides", fuente: "Wikipedia" },
   { dato: "Noticias", fuente: "Los medios, desde sus feeds públicos" },

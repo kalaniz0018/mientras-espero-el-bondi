@@ -63,7 +63,7 @@ export const Alta: React.FC<{
         type="submit"
         disabled={!texto.trim()}
         aria-label="Agregar"
-        className="h-12 w-12 shrink-0 rounded-xl bg-emerald-400 text-2xl font-bold text-gray-900 transition hover:bg-emerald-300 disabled:opacity-40"
+        className="h-12 w-12 shrink-0 rounded-xl bg-emerald-400 text-2xl font-bold text-gray-900 transition hover:bg-emerald-300 disabled:opacity-40 claro:disabled:opacity-100"
       >
         +
       </button>
