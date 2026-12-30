@@ -1,5 +1,5 @@
-// Canasta, sueldos, trabajo, pobreza, economía y supermercados: lee los archivos
-// del INDEC y deja un informes.json chico para la app.
+// Canasta, sueldos, trabajo, pobreza, economía y supermercados (INDEC), y clases sociales
+// (IDECBA, Ciudad de Buenos Aires): lee sus archivos y deja un informes.json chico para la app.
 //
 //   node scripts/informes.mjs [salida.json] [--previo=URL]
 //
@@ -13,6 +13,7 @@ const SALIDA = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "public
 const PREVIO = opcion("previo");
 const SOCIEDAD = "https://www.indec.gob.ar/ftp/cuadros/sociedad";
 const ECONOMIA = "https://www.indec.gob.ar/ftp/cuadros/economia";
+const IDECBA = "https://www.estadisticaciudad.gob.ar/eyc";
 
 const REGIONES = ["Gran Buenos Aires", "Cuyo", "Noreste", "Noroeste", "Pampeana", "Patagonia"];
 const EDADES_POBREZA = { "0-14": "Hasta 14 años", "15-29": "De 15 a 29 años", "30-64": "De 30 a 64 años", "65 y más": "65 años o más" };
@@ -107,25 +108,21 @@ const igualPeriodo = (...series) => {
 // --- Canasta -------------------------------------------------------------
 
 export function leerCanasta(contenido) {
-  const hoja = abrir(contenido);
-  const mensual = (nombre, columna) =>
+  const hogares = abrir(contenido)("Hogares");
+  const mensual = (columna) =>
     ultimos(
-      hoja(nombre)
+      hogares
         .filter((f) => mesDeFecha(f[0]) && numero(f[columna]) > 0)
         .map((f) => [mesDeFecha(f[0]), Math.round(f[columna])]),
       12,
     );
-  const hogares = hoja("Hogares");
   exigir([1, 2, 3, 5, 6, 7].every((c) => texto(hogares[4][c]) === `Hogar ${((c - 1) % 4) + 1}`), "cambiaron los hogares");
-  const adultos = hoja("CBA-CBT");
-  exigir(texto(adultos[3][3]) === "Canasta básica total", "cambió la canasta por adulto");
-  const total = mensual("Hogares", 6);
-  const comida = mensual("Hogares", 2);
-  const adulto = mensual("CBA-CBT", 3);
-  const de3 = mensual("Hogares", 5);
-  const de5 = mensual("Hogares", 7);
+  const total = mensual(6);
+  const comida = mensual(2);
+  const de3 = mensual(5);
+  const de5 = mensual(7);
   exigir(comida.every(([, v], i) => v < total[i][1]), "la comida no puede costar más que el total");
-  return { periodo: igualPeriodo(total, comida, adulto, de3, de5), total, comida, adulto, de3: de3.at(-1)[1], de5: de5.at(-1)[1] };
+  return { periodo: igualPeriodo(total, comida, de3, de5), total, comida, de3, de5: de5.at(-1)[1] };
 }
 
 // --- Sueldos -------------------------------------------------------------
@@ -273,6 +270,41 @@ export function leerSupermercados(contenido) {
   return { periodo: ventas.at(-1)[0], ventas };
 }
 
+// --- Clases sociales, según el IDECBA ------------------------------------
+
+// Cuántas canastas totales hacen falta. Lo define el IDECBA en sus informes mensuales.
+const CLASE_MEDIA = 1.25;
+const CLASE_ALTA = 4;
+
+/** Familia de 4 con casa propia (Hogar 1). Un mes por columna. */
+export function leerClases(contenido) {
+  const filas = abrir(contenido)("Canasta_cons_hogar1");
+  const canasta = fila(filas, "Canasta total");
+  const alimentos = filas.find((f) => texto(f[0]).startsWith("Canasta Alimentaria y de Servicios"));
+  exigir(alimentos, "cambió la canasta de la Ciudad");
+  const meses = ultimos(
+    filas[2].flatMap((celda, i) => (mesDeFecha(celda) && numero(canasta[i]) > numero(alimentos[i]) ? [[mesDeFecha(celda), numero(canasta[i])]] : [])),
+    12,
+  );
+  const desde = (canastas) => meses.map(([mes, valor]) => [mes, Math.round(valor * canastas)]);
+  return { periodo: meses.at(-1)[0], media: desde(CLASE_MEDIA), alta: desde(CLASE_ALTA) };
+}
+
+/** El archivo cambia de carpeta cada tanto: se busca en la página de la serie. */
+async function archivoDeClases() {
+  const enlace = async (pagina, patron, que) => {
+    const url = String(await leer(pagina)).match(patron)?.[1];
+    exigir(url, `no encuentro ${que} en la página del IDECBA`);
+    return url;
+  };
+  const serie = await enlace(
+    `${IDECBA}/categoria-banco-datos/valor-de-las-canastas/`,
+    /href="(https:\/\/www\.estadisticaciudad\.gob\.ar\/eyc\/banco-datos\/[^"]*hogar-1\/)"/,
+    "la serie",
+  );
+  return leer(await enlace(serie, /href="(https:\/\/www\.estadisticaciudad\.gob\.ar\/[^"]*hogar1[^"]*\.xlsx)"/i, "el archivo"));
+}
+
 // --- De dónde sale cada uno ----------------------------------------------
 
 /** Algunos archivos llevan en el nombre el mes en que salieron: se busca el más nuevo. */
@@ -302,6 +334,7 @@ const TEMAS = {
       await leer(`${ECONOMIA}/sh_emae_mensual_base2004.xls`),
       await leer(`${ECONOMIA}/sh_emae_actividad_base2004.xls`),
     ),
+  clases: async () => leerClases(await archivoDeClases()),
   supermercados: async () => leerSupermercados(await leer(`${ECONOMIA}/serie_supermercados.xlsx`)),
 };
 
