@@ -37,7 +37,7 @@ export type WidgetDef = {
 export const WIDGETS: WidgetDef[] = [
   /*  { id: "miviaje", label: "Mi viaje", component: MiViaje }, */
   { id: "dolar", label: "Cotización del Dólar", component: Dolar },
-  { id: "inflacion", label: "Datos del INDEC", component: Indec },
+  { id: "inflacion", label: "Datos del INDEC y la UCA", component: Indec },
   { id: "feriado", label: "Próximo Feriado", component: NextFeriado },
   /*  { id: "horoscopo", label: "Horóscopo", component: Horoscopo }, */
   { id: "clima", label: "Clima", component: Weather },

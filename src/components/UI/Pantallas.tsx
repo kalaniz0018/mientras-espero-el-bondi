@@ -117,7 +117,7 @@ export const Pantallas: React.FC<Props> = ({
         >
           <div
             key={clave}
-            className="flex min-h-full flex-col justify-center px-6 py-4 motion-safe:animate-[pasar_250ms_ease-out]"
+            className="flex min-h-full flex-col justify-center px-6 py-2 motion-safe:animate-[pasar_250ms_ease-out]"
           >
             {children}
           </div>

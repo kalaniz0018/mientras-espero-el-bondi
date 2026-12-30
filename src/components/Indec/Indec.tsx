@@ -2,30 +2,28 @@ import React, { useMemo, useState } from "react";
 import { Card } from "../UI/Card";
 import { DataNotice, Loading } from "../UI/DataNotice";
 import { useCachedFetch } from "../../hooks/useCachedFetch";
-import { PRECIOS_CACHE_KEY, PRECIOS_TTL_MS, fetchPrecios } from "../../services/indec";
-import { TEMAS_FIJOS, TONO, temaPrecios } from "./temas";
+import { INDEC_CACHE_KEY, INDEC_TTL_MS, fetchIndec } from "../../services/indec";
+import { TEMAS, armarTemas } from "./temas";
+import { TONO } from "./tipos";
 import { VerMas } from "./VerMas";
 
-const PRECIOS = { id: "precios", nombre: "Precios" };
+const FILAS_EN_CARD = 4;
 
 export const Indec: React.FC<{ className?: string }> = ({ className = "" }) => {
-  const remote = useCachedFetch(PRECIOS_CACHE_KEY, PRECIOS_TTL_MS, fetchPrecios);
-  const [elegido, setElegido] = useState(PRECIOS.id);
+  const remote = useCachedFetch(INDEC_CACHE_KEY, INDEC_TTL_MS, fetchIndec);
+  const [elegido, setElegido] = useState(TEMAS[0].id);
   const [abierto, setAbierto] = useState(false);
 
-  const temas = useMemo(
-    () => (remote.data ? [temaPrecios(remote.data), ...TEMAS_FIJOS] : TEMAS_FIJOS),
-    [remote.data],
-  );
+  const temas = useMemo(() => (remote.data ? armarTemas(remote.data) : []), [remote.data]);
   const posicion = temas.findIndex((t) => t.id === elegido);
   const tema = temas[posicion];
   const [principal, ...otros] = tema?.datos ?? [];
 
   return (
     <div className={className}>
-      <Card title="Datos del INDEC" icon="📊">
+      <Card title="Datos del INDEC y la UCA" icon="📊">
         <div className="mb-4 mt-3 flex flex-wrap gap-2" role="group" aria-label="Temas">
-          {[PRECIOS, ...TEMAS_FIJOS].map((t) => (
+          {TEMAS.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -42,7 +40,7 @@ export const Indec: React.FC<{ className?: string }> = ({ className = "" }) => {
           ))}
         </div>
 
-        {elegido === PRECIOS.id && remote.failed && (
+        {remote.failed && (
           <DataNotice showingCached={!!remote.data} savedAt={remote.savedAt} onRetry={remote.retry} />
         )}
         {!tema && !remote.failed && <Loading />}
@@ -61,7 +59,7 @@ export const Indec: React.FC<{ className?: string }> = ({ className = "" }) => {
               {principal.nota}
             </p>
             <ul className="mt-1 divide-y divide-gray-700">
-              {otros.map((d) => (
+              {otros.slice(0, FILAS_EN_CARD).map((d) => (
                 <li key={d.nombre} className="flex items-center justify-between gap-3 py-2.5 text-base">
                   <span>{d.nombre}</span>
                   <span className={`whitespace-nowrap rounded-lg px-2 py-0.5 font-bold tabular-nums ${TONO[d.tono]}`}>
@@ -81,15 +79,15 @@ export const Indec: React.FC<{ className?: string }> = ({ className = "" }) => {
           </>
         )}
         <p className="mt-3 text-center text-xs text-gray-400">
-          {tema && `${tema.cobertura} · `}Fuente: INDEC
+          {tema && `${tema.cobertura} · `}Fuente: {tema?.fuente ?? "INDEC"}
         </p>
       </Card>
 
-      {abierto && tema && (
+      {abierto && tema && remote.data && (
         <VerMas
           tema={tema}
           siguiente={temas[(posicion + 1) % temas.length]}
-          precios={remote.data}
+          datos={remote.data}
           onTema={setElegido}
           onCerrar={() => setAbierto(false)}
         />
