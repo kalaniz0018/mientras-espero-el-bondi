@@ -1,5 +1,5 @@
 // src/Menu/Settings/FuentesPanel.tsx
-// Elegir qué medios y qué canales de streaming mostrar en las tarjetas Noticias y Para ver.
+// Elegir qué medios y qué canales de streaming mostrar en las tarjetas Noticias y Streaming.
 // Solo el nombre del medio, sin etiquetas. Se guarda al tocar (en este navegador).
 import React from "react";
 import { useCachedFetch } from "../../hooks/useCachedFetch";

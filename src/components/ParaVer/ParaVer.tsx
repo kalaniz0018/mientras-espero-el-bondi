@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Card } from "../UI/Card";
+import { ChipScroller } from "../UI/ChipScroller";
 import { suave } from "../UI/suave";
 import { DataNotice, Loading } from "../UI/DataNotice";
 import { Panel } from "../UI/Panel";
@@ -33,6 +34,62 @@ function mezclarPorCanal(items: Headline[]): Headline[] {
     );
   }
   return out;
+}
+
+// "Ver todos": una pestaña por canal, ordenadas según quién publicó último.
+function PorCanal({ videos }: { videos: Headline[] }) {
+  const canales = [...new Map(videos.map((h) => [h.sourceId, h.source]))];
+  const [elegido, elegir] = useState(canales[0]?.[0]);
+  const actual = canales.some(([id]) => id === elegido) ? elegido : canales[0]?.[0];
+  const delCanal = videos
+    .filter((h) => h.sourceId === actual)
+    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
+
+  return (
+    <>
+      <div className="sticky -top-1 z-10 bg-gray-800 py-2">
+        <ChipScroller label="Canales" className="">
+          {canales.map(([id, nombre]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={actual === id}
+              onClick={() => elegir(id)}
+              className="min-h-[44px] shrink-0 snap-start whitespace-nowrap rounded-full border border-gray-600 px-4 text-sm text-gray-300 transition aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/10 aria-pressed:text-emerald-200"
+            >
+              {nombre}
+            </button>
+          ))}
+        </ChipScroller>
+      </div>
+    <ul className="divide-y divide-gray-700/40">
+      {delCanal.map((h) => (
+        <li key={h.url} className="flex items-center gap-3 px-1 py-3">
+          <div className="min-w-0 flex-1">
+            <span className="text-xs text-gray-400">
+              <span className="font-semibold text-emerald-300">
+                {h.source}
+              </span>
+              {cuando(h.publishedAt) ? ` · ${cuando(h.publishedAt)}` : ""}
+            </span>
+            <span className="mt-0.5 block text-sm leading-snug text-gray-100 break-words">
+              {h.title}
+            </span>
+          </div>
+          <a
+            href={h.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Ver "${h.title}" en ${h.source} (abre en otra pestaña)`}
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 px-4 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25"
+          >
+            Ver ▶
+          </a>
+        </li>
+      ))}
+    </ul>
+    </>
+  );
 }
 
 export const ParaVer: React.FC<{ className?: string }> = ({
@@ -85,7 +142,7 @@ export const ParaVer: React.FC<{ className?: string }> = ({
 
   return (
     <div className={className}>
-      <Card title="Para ver" icon="📺"
+      <Card title="Streaming" icon="📺"
         accion={remote.data && <span className="text-xs text-gray-400">Actualizado {cuando(remote.data.generatedAt)}</span>}>
         {remote.failed && (
           <DataNotice
@@ -190,36 +247,11 @@ export const ParaVer: React.FC<{ className?: string }> = ({
 
       {panelOpen && (
         <Panel
-          titulo="Para ver"
+          titulo="Streaming"
           subtitulo={`${videos.length} videos de los canales de streaming`}
           onCerrar={() => setPanelOpen(false)}
         >
-          <ul className="divide-y divide-gray-700/40">
-            {videos.map((h) => (
-              <li key={h.url} className="flex items-center gap-3 px-1 py-3">
-                <div className="min-w-0 flex-1">
-                  <span className="text-xs text-gray-400">
-                    <span className="font-semibold text-emerald-300">
-                      {h.source}
-                    </span>
-                    {cuando(h.publishedAt) ? ` · ${cuando(h.publishedAt)}` : ""}
-                  </span>
-                  <span className="mt-0.5 block text-sm leading-snug text-gray-100 break-words">
-                    {h.title}
-                  </span>
-                </div>
-                <a
-                  href={h.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Ver "${h.title}" en ${h.source} (abre en otra pestaña)`}
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 px-4 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25"
-                >
-                  Ver ▶
-                </a>
-              </li>
-            ))}
-          </ul>
+          <PorCanal videos={videos} />
         </Panel>
       )}
     </div>

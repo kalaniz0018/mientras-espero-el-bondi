@@ -11,7 +11,7 @@ const FUENTES = [
   { dato: "Clima", fuente: "Open-Meteo" },
   { dato: "Efemérides", fuente: "Wikipedia" },
   { dato: "Noticias", fuente: "Los medios, desde sus feeds públicos" },
-  { dato: "Para ver", fuente: "Los canales de YouTube de cada streaming" },
+  { dato: "Streaming", fuente: "Los canales de YouTube de cada streaming" },
   { dato: "Descuentos", fuente: "MODO y las páginas públicas de cada comercio" },
 ];
 

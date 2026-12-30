@@ -42,7 +42,7 @@ export const WIDGETS: WidgetDef[] = [
   /*  { id: "horoscopo", label: "Horóscopo", component: Horoscopo }, */
   { id: "clima", label: "Clima", component: Weather },
   { id: "news", label: "Noticias", component: News },
-  { id: "paraver", label: "Para ver (streaming)", component: ParaVer },
+  { id: "paraver", label: "Streaming", component: ParaVer },
   { id: "descuentos", label: "Descuentos", component: Descuentos },
   { id: "deportes", label: "Deportes", component: Deportes },
   { id: "recordatorio", label: "Recordatorios", component: Recordatorio },
