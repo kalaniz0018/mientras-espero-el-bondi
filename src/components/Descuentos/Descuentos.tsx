@@ -3,7 +3,7 @@ import { Card } from "../UI/Card";
 import { ChipScroller } from "../UI/ChipScroller";
 import { Panel } from "../UI/Panel";
 import {
-  MAX_FILAS, actualizado, logos, categorias, fechaCorta, filtrarHoy, hoyEnArgentina, primeraFecha, traerPromos,
+  MAX_FILAS, actualizado, logos, categorias, fechaCorta, filtrarHoy, hoyEnArgentina, porComercio, primeraFecha, traerPromos,
   type Descuento, type GrupoOfertas, type ItemOferta, type Promos,
 } from "./promociones";
 import "./Descuentos.css";
@@ -25,14 +25,14 @@ function Inicial({ nombre }: { nombre: string }) {
   return <span className="descuentos-inicial" aria-hidden="true">{nombre[0]}</span>;
 }
 
-function FilaDescuento({ promo, leida }: { promo: Descuento; leida: string }) {
+function FilaDescuento({ promo, leida, agrupada }: { promo: Descuento; leida: string; agrupada?: boolean }) {
   const [abierto, abrir] = useState(false);
   const detalle = [promo.detalle, promo.hasta && "Hasta " + fechaCorta(promo.hasta)].filter(Boolean).join(" · ");
   return (
     <li className={"descuentos-item" + (promo.parcial ? " descuentos-parcial" : "")}>
-      <Inicial nombre={promo.comercio} />
+      {!agrupada && <Inicial nombre={promo.comercio} />}
       <div className="min-w-0 flex-1">
-        <p className="font-semibold leading-tight">{promo.comercio}</p>
+        {!agrupada && <p className="font-semibold leading-tight">{promo.comercio}</p>}
         <p className="text-sm leading-snug text-gray-300">{detalle}</p>
         <p className="mt-0.5 text-xs text-gray-400">Fuente: {promo.fuente} · {leida}</p>
         {promo.parcial && (
@@ -97,6 +97,7 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
   const { descuentos, ofertas } = filtrarHoy(promos, hoy);
   const leida = fechaCorta(hoyEnArgentina(new Date(promos.generado)));
   const lista = categoria === "Todos" ? descuentos : descuentos.filter(d => d.categoria === categoria);
+  const grupos = porComercio(lista);
   const totalOfertas = ofertas.reduce((n, g) => n + g.items.length, 0);
   const hayMasOfertas = ofertas.length > MAX_FILAS || ofertas.some(g => g.items.length > 2);
 
@@ -123,12 +124,12 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
           </ChipScroller>
           {lista.length ? (
             <ul className="descuentos-lista">
-              {lista.slice(0, MAX_FILAS).map(p => <FilaDescuento key={p.id} promo={p} leida={leida} />)}
+              {grupos.slice(0, MAX_FILAS).map(([p]) => <FilaDescuento key={p.id} promo={p} leida={leida} />)}
             </ul>
           ) : (
             <p className="py-6 text-center text-sm text-gray-300" role="status">Por ahora no hay promos de {categoria}.</p>
           )}
-          {lista.length > MAX_FILAS && (
+          {lista.length > Math.min(grupos.length, MAX_FILAS) && (
             <button type="button" className="descuentos-todas" aria-haspopup="dialog" onClick={() => verTodas(true)}>
               Ver todas ({lista.length})
             </button>
@@ -136,9 +137,14 @@ function Contenido({ promos, hoy }: { promos: Promos; hoy: string }) {
           {todas && (
             <Panel titulo={categoria === "Todos" ? "Descuentos" : categoria} subtitulo={resultados(lista.length)} onCerrar={() => verTodas(false)}>
               <div className="descuentos">
-                <ul className="descuentos-lista">
-                  {lista.map(p => <FilaDescuento key={p.id} promo={p} leida={leida} />)}
-                </ul>
+                {grupos.map(grupo => (
+                  <section key={grupo[0].comercio} className="mb-4">
+                    <h4 className="flex items-center gap-2 font-semibold"><Inicial nombre={grupo[0].comercio} />{grupo[0].comercio}</h4>
+                    <ul className="descuentos-lista">
+                      {grupo.map(p => <FilaDescuento key={p.id} promo={p} leida={leida} agrupada />)}
+                    </ul>
+                  </section>
+                ))}
               </div>
             </Panel>
           )}

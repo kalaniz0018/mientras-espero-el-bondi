@@ -102,14 +102,17 @@ export function filtrarHoy(promos: Promos, hoy: string) {
   const descuentos = promos.descuentos
     .filter(d => !caidas.has(d.fuente) && vigenteHoy(d.desde, d.hasta, hoy) && d.porcentaje > 0 && d.porcentaje <= 100)
     .sort((a, b) => Number(a.parcial) - Number(b.parcial) || b.porcentaje - a.porcentaje || a.comercio.localeCompare(b.comercio, "es"));
-  const vistos = new Set<string>();
-  const primeros = descuentos.filter(d => !vistos.has(d.comercio) && vistos.add(d.comercio));
-  const ordenados = [...primeros, ...descuentos.filter(d => !primeros.includes(d))];
   const ofertas = promos.ofertas
     .filter(g => !caidas.has(g.fuente))
     .map(g => ({ ...g, items: g.items.filter(i => vigenteHoy(null, i.hasta, hoy)) }))
     .filter(g => g.items.length > 0);
-  return { descuentos: ordenados, ofertas };
+  return { descuentos, ofertas };
+}
+
+export function porComercio(descuentos: Descuento[]) {
+  const grupos = new Map<string, Descuento[]>();
+  for (const d of descuentos) grupos.set(d.comercio, [...(grupos.get(d.comercio) ?? []), d]);
+  return [...grupos.values()];
 }
 
 export function primeraFecha(items: ItemOferta[]) {
